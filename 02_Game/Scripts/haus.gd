@@ -34,6 +34,7 @@ func build(d: Dictionary, parent: Node3D) -> void:
 		lo = minf(lo, y)
 		hi = maxf(hi, y)
 	var level := maxf(lo + 0.5, hi + 0.15)
+	var art: String = d.get("art", "wohnhaus")
 	var floors := clampi(roundi(d["height"] / 3.2), 1, 3)
 	var fh := clampf(d["height"] / floors, 2.6, 3.1)
 	var fw: bool = d.get("style", "") == "fachwerk"
@@ -50,7 +51,7 @@ func build(d: Dictionary, parent: Node3D) -> void:
 	var y0 := level
 	var walls := ["fachwerk_a", "fachwerk_b"]
 	for f in range(floors):
-		if f > 0 and fw:
+		if f > 0 and fw and art == "wohnhaus":
 			jut += 0.2
 			var wide := _grow(fp, cen, jut)
 			for i in range(4):
@@ -61,6 +62,8 @@ func build(d: Dictionary, parent: Node3D) -> void:
 			tex = walls[(rng.randi() + f) % 2]
 			if f == 0 and rng.randf() < 0.3:
 				tex = "putz_a"
+			if art != "wohnhaus":
+				tex = "fachwerk_scheune"
 		for i in range(4):
 			var a := ring[i]
 			var c := ring[(i + 1) % 4]
@@ -68,12 +71,12 @@ func build(d: Dictionary, parent: Node3D) -> void:
 			var out := _out(a, c, cen)
 			b.quad(w.tex(tex), v3(a, y0), v3(c, y0), v3(c, y0 + fh), v3(a, y0 + fh), v3(out, 0), Rect2(0.5 * (rng.randi() % 2), 0, n * 0.5, 1), tint)
 		if f == 0:
-			_door(ring, cen, y0, fh, fw, tint, rng)
+			_door(ring, cen, y0, fh, fw, tint, rng, art == "scheune")
 		y0 += fh
 	_roof(ring, cen, y0, d, fw, tint, rng)
 	# Kollision: Baukörper mit Dach als konvexe Form (Kamera und Figur stoßen sauber an)
 	var pts := PackedVector3Array()
-	var rh := lz * 0.5
+	var rh := _ridge(lz)
 	for p in ring:
 		pts.append(v3(p, lo - 1.0))
 		pts.append(v3(p, y0))
@@ -98,7 +101,11 @@ static func _out(a: Vector2, c: Vector2, cen: Vector2) -> Vector2:
 	var o := Vector2(d.y, -d.x)
 	return o if o.dot((a + c) * 0.5 - cen) > 0.0 else -o
 
-func _door(ring: Array[Vector2], cen: Vector2, y0: float, fh: float, fw: bool, tint: Color, rng: RandomNumberGenerator) -> void:
+## Firsthöhe: 45°, bei breiten Hallen flacher
+static func _ridge(lz: float) -> float:
+	return minf(lz * 0.5, 4.6 + lz * 0.12)
+
+func _door(ring: Array[Vector2], cen: Vector2, y0: float, fh: float, fw: bool, tint: Color, rng: RandomNumberGenerator, barn := false) -> void:
 	var best := 0
 	var bd := 1e9
 	for i in range(4):
@@ -114,11 +121,13 @@ func _door(ring: Array[Vector2], cen: Vector2, y0: float, fh: float, fw: bool, t
 	var out := _out(a, c, cen)
 	var p := a + dir * bw * (n / 2) + out * 0.04
 	var q := p + dir * bw
-	b.quad(w.tex("fachwerk_tuer" if fw else "putz_tuer"), v3(p, y0), v3(q, y0), v3(q, y0 + fh), v3(p, y0 + fh), v3(out, 0), Rect2(0, 0, 1, 1), tint)
+	b.quad(w.tex("scheunentor" if barn else ("fachwerk_tuer" if fw else "putz_tuer")), v3(p, y0), v3(q, y0), v3(q, y0 + fh), v3(p, y0 + fh), v3(out, 0), Rect2(0, 0, 1, 1), tint)
 	# Stufen bis zum Boden
 	var m := (p + q) * 0.5
 	var ground := w.terrain.surface(m.x + out.x, m.y + out.y)
 	var steps := clampi(ceili((y0 - ground) / 0.2), 1, 6)
+	if barn:
+		return
 	for s in range(steps):
 		var top := y0 - s * 0.2
 		var hgt := top - ground + 0.6
@@ -132,13 +141,14 @@ func _roof(r: Array[Vector2], cen: Vector2, top: float, d: Dictionary, fw: bool,
 	var v := (r[2] - r[1]).normalized()
 	var lx := r[0].distance_to(r[1])
 	var lz := r[1].distance_to(r[2])
-	var rh := lz * 0.5
+	var rh := _ridge(lz)
 	var over := 0.55
+	var art: String = d.get("art", "wohnhaus")
 	var hip: bool = d.get("roof", "gable") == "hip"
 	var slate: bool = Color(d.get("roof_color", "#7A2B30")).r < 0.4 or (not fw and rng.randf() < 0.25)
 	var m := w.tex("schiefer" if slate else "dachziegel")
 	var col := Color.WHITE if slate else Color(DACH[rng.randi() % DACH.size()])
-	var ey := top - over
+	var ey := top - over * rh / (lz * 0.5)
 	var inset := lz * 0.45 if hip else -0.45
 	var r0 := v3(cen - u * (lx * 0.5 - inset), top + rh)
 	var r1 := v3(cen + u * (lx * 0.5 - inset), top + rh)
@@ -168,7 +178,9 @@ func _roof(r: Array[Vector2], cen: Vector2, top: float, d: Dictionary, fw: bool,
 	b.quad(under, e0, e1, r1, r0, Vector3.DOWN + nv * 0.5)
 	b.quad(under, e2, e3, r0, r1, Vector3.DOWN - nv * 0.5)
 	# Gauben auf einer Dachseite
-	if lx > 9.0 and rng.randf() < 0.45 or hip:
+	if art != "wohnhaus":
+		return
+	if lz < 11.0 and (lx > 9.0 and rng.randf() < 0.45 or hip):
 		var cnt := 3 if hip else 2
 		for side in ([-1.0, 1.0] if hip else [-1.0 if rng.randf() < 0.5 else 1.0]):
 			for k in range(cnt):

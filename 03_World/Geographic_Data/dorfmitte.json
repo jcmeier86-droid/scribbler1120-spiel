@@ -1,434 +1,798 @@
 {
  "area": "dorfmitte",
  "name": "Dorfmitte",
- "source": "Lage nach OpenStreetMap (© OpenStreetMap-Mitwirkende), Gebäude vereinfacht; Beispieldaten aus dem Browser-Prototyp; Dachfarben und Fachwerkanteil nach Luftbildern der Ortsmitte; Gestaltung nach Art-Direction „Living Sketchbook“",
+ "source": "Lage der Straßen, der Wirme und der Gebäude im Ortskern nach dem Lageplan 1:500 (Liegenschaftskarte, Hessisches Landesamt für Bodenmanagement und Geoinformation, Stand 2011), Dachfarben nach dem Luftbild; Umrisse vereinfacht. Außerhalb des Plans geschätzt nach OpenStreetMap (© OpenStreetMap-Mitwirkende). Fachwerk, Höhen und Gelände sind Gestaltung nach Art-Direction „Living Sketchbook“.",
  "units": "Meter, x nach Osten, z nach Süden",
  "start": [
-  -41.5,
-  -63
+  -42.91,
+  -81.49
  ],
  "valley_extra": [
   [
    [
-    -97,
-    -114
+    71.39,
+    -21.17
    ],
    [
-    -200,
-    -260
+    66.1,
+    -38.1
+   ],
+   [
+    61.86,
+    -46.99
+   ],
+   [
+    52.34,
+    -53.97
+   ],
+   [
+    41.75,
+    -57.15
+   ],
+   [
+    22.7,
+    -60.11
+   ],
+   [
+    4.71,
+    -66.89
    ]
   ],
   [
    [
-    94,
-    135
+    -35.5,
+    -78.95
    ],
    [
-    200,
-    300
+    -42.91,
+    -93.13
+   ],
+   [
+    -64.7,
+    -161.4
    ]
   ],
   [
    [
-    -97,
-    -4
+    -122.8,
+    -162.1
    ],
    [
-    -260,
-    120
+    -267.0,
+    -366.5
+   ]
+  ],
+  [
+   [
+    -122.8,
+    -8.1
+   ],
+   [
+    -267.0,
+    123.5
    ]
   ]
  ],
  "roads": [
   {
    "name": "Bredelarer Straße",
-   "width": 7,
+   "width": 6.5,
    "main": true,
    "points": [
     [
-     -64.8,
-     -149.4
+     -77.7,
+     -211.7
     ],
     [
-     -54.9,
-     -124.2
+     -63.9,
+     -176.4
     ],
     [
-     -45.9,
-     -95.4
+     -46.94,
+     -135.47
     ],
     [
-     -39.6,
-     -75.6
+     -44.61,
+     -124.88
+    ],
+    [
+     -41.01,
+     -110.07
     ]
    ]
   },
   {
    "name": "Arolser Straße",
-   "width": 7,
+   "width": 6.5,
    "main": true,
    "points": [
     [
-     -39.6,
-     -75.6
+     -41.01,
+     -110.07
     ],
     [
-     -21.6,
-     -75.24
+     -18.57,
+     -105.83
     ],
     [
-     3.6,
-     -70.2
+     4.71,
+     -99.91
     ],
     [
-     28.8,
-     -63.9
+     30.11,
+     -93.98
     ],
     [
-     46.8,
-     -73.8
+     49.16,
+     -91.65
     ],
     [
-     59.4,
-     -99
+     66.1,
+     -93.56
     ],
     [
-     70.2,
-     -127.8
+     79.86,
+     -100.54
     ],
     [
-     97.2,
-     -147.6
+     89.38,
+     -112.18
+    ],
+    [
+     92.98,
+     -124.88
+    ],
+    [
+     111.3,
+     -181.4
+    ],
+    [
+     149.1,
+     -209.1
     ]
    ]
   },
   {
    "name": "Hauptstraße",
-   "width": 7,
+   "width": 6.5,
    "main": true,
    "points": [
     [
-     -39.6,
-     -75.6
+     -41.01,
+     -110.07
     ],
     [
-     -41.04,
-     -57.6
+     -41.01,
+     -91.02
     ],
     [
-     -48.24,
-     -37.8
+     -45.03,
+     -73.02
     ],
     [
-     -61.2,
-     -21.6
+     -53.5,
+     -56.09
     ],
     [
-     -81,
-     -9
+     -67.26,
+     -39.16
     ],
     [
-     -97.2,
-     -3.6
+     -84.19,
+     -26.03
+    ],
+    [
+     -105.36,
+     -16.3
+    ],
+    [
+     -128.64,
+     -11.01
+    ],
+    [
+     -145.15,
+     -7.41
+    ],
+    [
+     -158.27,
+     -11.01
+    ],
+    [
+     -171.4,
+     -17.99
+    ],
+    [
+     -194.26,
+     -31.75
     ]
    ]
   },
   {
    "name": "Gartenstraße",
-   "width": 5.5,
+   "width": 4.5,
    "main": false,
    "points": [
     [
-     -97.2,
-     -34.2
+     -43.97,
+     -109.01
     ],
     [
-     -75.6,
-     -55.8
+     -54.56,
+     -101.6
     ],
     [
-     -54,
-     -69.84
+     -69.37,
+     -95.25
     ],
     [
-     -39.6,
-     -74.7
+     -87.79,
+     -88.05
+    ],
+    [
+     -96.89,
+     -80.43
+    ],
+    [
+     -108.53,
+     -61.38
+    ],
+    [
+     -116.36,
+     -47.62
+    ],
+    [
+     -121.23,
+     -31.75
+    ],
+    [
+     -126.1,
+     -13.76
+    ]
+   ]
+  },
+  {
+   "name": "Flechtdorfer Straße",
+   "width": 6,
+   "main": true,
+   "points": [
+    [
+     -145.15,
+     -7.41
+    ],
+    [
+     -148.75,
+     4.24
+    ],
+    [
+     -156.16,
+     20.11
+    ],
+    [
+     -163.57,
+     38.1
+    ],
+    [
+     -171.4,
+     59.27
+    ],
+    [
+     -179.44,
+     82.55
+    ],
+    [
+     -190.02,
+     110.07
     ]
    ]
   },
   {
    "name": "Hauptstraße",
    "width": 6,
-   "main": false,
+   "main": true,
    "points": [
     [
-     -86.4,
-     -8.1
+     -102.18,
+     -16.93
     ],
     [
-     -77.4,
-     14.4
+     -95.83,
+     -6.35
     ],
     [
-     -66.6,
-     37.8
+     -93.71,
+     10.59
     ],
     [
-     -55.8,
-     59.4
+     -88.42,
+     29.64
     ],
     [
-     -37.8,
-     77.4
+     -79.96,
+     50.8
     ],
     [
-     -14.4,
-     95.4
+     -70.43,
+     70.91
     ],
     [
-     3.6,
-     113.4
+     -58.79,
+     85.73
     ],
     [
-     18,
-     133.2
+     -46.09,
+     96.31
     ],
     [
-     32.4,
-     153
+     -29.15,
+     105.84
+    ],
+    [
+     -15.61,
+     116.84
+    ],
+    [
+     -0.58,
+     131.45
+    ],
+    [
+     20.59,
+     149.23
+    ],
+    [
+     58.4,
+     211.7
+    ],
+    [
+     66.2,
+     229.9
     ]
    ]
   },
   {
    "name": "Am Kahlenberg",
-   "width": 5.5,
+   "width": 4.5,
    "main": false,
    "points": [
     [
-     -25.2,
-     82.8
+     -19.63,
+     111.55
     ],
     [
-     -12.6,
-     55.8
+     -12.22,
+     97.37
     ],
     [
-     -1.8,
-     27
+     -3.33,
+     81.07
     ],
     [
-     0,
-     9
+     8.1,
+     66.25
     ],
     [
-     14.4,
-     -1.8
+     19.53,
+     52.92
     ],
     [
-     41.4,
-     -18.9
+     22.07,
+     45.51
+    ],
+    [
+     15.3,
+     33.87
+    ],
+    [
+     11.06,
+     16.94
+    ],
+    [
+     10.0,
+     4.24
+    ],
+    [
+     16.35,
+     -2.12
+    ],
+    [
+     30.11,
+     -5.93
+    ],
+    [
+     42.81,
+     -12.7
+    ],
+    [
+     55.51,
+     -22.22
+    ],
+    [
+     72.45,
+     -32.81
     ]
    ]
   },
   {
    "name": "Am Kahlenberg",
-   "width": 5.5,
+   "width": 4.5,
    "main": false,
    "points": [
     [
-     -0.9,
-     32.4
+     22.07,
+     46.15
     ],
     [
-     28.8,
-     30.6
+     38.58,
+     44.88
     ],
     [
-     57.6,
-     25.2
+     61.86,
+     41.28
+    ],
+    [
+     87.26,
+     38.53
+    ],
+    [
+     100.39,
+     44.03
+    ]
+   ]
+  },
+  {
+   "name": "Kattwinkel",
+   "width": 5,
+   "main": false,
+   "points": [
+    [
+     57.21,
+     -92.07
+    ],
+    [
+     61.86,
+     -78.32
+    ],
+    [
+     70.97,
+     -59.9
+    ],
+    [
+     74.14,
+     -35.98
+    ],
+    [
+     82.4,
+     -13.33
+    ],
+    [
+     91.5,
+     14.82
+    ],
+    [
+     101.02,
+     40.22
+    ],
+    [
+     109.49,
+     60.33
+    ],
+    [
+     113.72,
+     80.44
+    ],
+    [
+     114.78,
+     103.72
+    ],
+    [
+     117.32,
+     129.12
+    ],
+    [
+     125.36,
+     151.35
+    ],
+    [
+     133.83,
+     169.34
+    ]
+   ]
+  },
+  {
+   "name": "Heimberg",
+   "width": 5,
+   "main": false,
+   "points": [
+    [
+     90.44,
+     -115.36
+    ],
+    [
+     104.2,
+     -111.13
+    ],
+    [
+     119.01,
+     -99.48
+    ],
+    [
+     135.95,
+     -81.49
+    ],
+    [
+     147.59,
+     -65.62
+    ],
+    [
+     161.35,
+     -44.45
+    ],
+    [
+     174.05,
+     -24.34
+    ],
+    [
+     186.75,
+     -12.7
+    ],
+    [
+     205.8,
+     -6.77
+    ],
+    [
+     233.74,
+     -5.29
+    ],
+    [
+     258.72,
+     -4.23
+    ]
+   ]
+  },
+  {
+   "name": "Burgweg",
+   "width": 3.5,
+   "main": false,
+   "points": [
+    [
+     16.99,
+     -96.31
+    ],
+    [
+     15.3,
+     -82.55
+    ],
+    [
+     10.0,
+     -67.73
+    ],
+    [
+     2.6,
+     -53.97
+    ],
+    [
+     -4.81,
+     -42.33
+    ],
+    [
+     -7.56,
+     -29.63
+    ],
+    [
+     -3.75,
+     -12.7
+    ],
+    [
+     6.83,
+     -1.06
+    ]
+   ]
+  },
+  {
+   "name": "Kirchweg",
+   "width": 2.4,
+   "main": false,
+   "points": [
+    [
+     -91.6,
+     3.6
+    ],
+    [
+     -79.96,
+     3.6
+    ],
+    [
+     -72.34,
+     13.13
+    ],
+    [
+     -50.32,
+     15.03
+    ],
+    [
+     -25.34,
+     15.03
+    ],
+    [
+     -22.38,
+     3.6
+    ],
+    [
+     -18.57,
+     2.54
+    ],
+    [
+     -14.34,
+     -2.96
+    ],
+    [
+     -3.75,
+     -4.23
+    ],
+    [
+     6.83,
+     -1.69
     ]
    ]
   },
   {
    "name": "Bergstraße",
-   "width": 5.5,
+   "width": 4.5,
    "main": false,
    "points": [
     [
-     -25.2,
-     -145.8
+     -63.9,
+     -176.4
     ],
     [
-     10.8,
-     -147.6
+     -22.3,
+     -188.4
     ],
     [
-     57.6,
-     -140.4
-    ]
-   ]
-  },
-  {
-   "name": "Hauptstraße",
-   "width": 5,
-   "main": false,
-   "points": [
-    [
-     29.7,
-     -63
+     28.1,
+     -195.1
     ],
     [
-     39.6,
-     -36
+     93.6,
+     -187.9
     ],
     [
-     46.8,
-     -9
-    ],
-    [
-     52.2,
-     9
-    ],
-    [
-     59.4,
-     30.6
-    ],
-    [
-     68.4,
-     55.8
-    ],
-    [
-     79.2,
-     81
-    ],
-    [
-     97.2,
-     113.4
-    ]
-   ]
-  },
-  {
-   "name": "Hauptstraße",
-   "width": 4,
-   "main": false,
-   "points": [
-    [
-     -65.7,
-     45
-    ],
-    [
-     -28.8,
-     41.76
+     105.4,
+     -178.9
     ]
    ]
   },
   {
    "name": "Winkelkamp",
-   "width": 5,
+   "width": 4.5,
    "main": false,
    "points": [
     [
-     -97.2,
-     127.8
+     -123.1,
+     176.4
     ],
     [
-     -52.2,
-     117
+     -60.1,
+     166.9
     ],
     [
-     -3.6,
-     110.16
+     8.0,
+     161.3
+    ],
+    [
+     8.95,
+     137.59
     ]
    ]
   },
   {
    "name": "Schöne Aussicht",
-   "width": 5,
+   "width": 4.5,
    "main": false,
    "points": [
     [
-     -3.6,
-     110.16
+     8.0,
+     161.3
     ],
     [
-     -1.44,
-     153
+     11.0,
+     197.7
     ]
    ]
   }
  ],
  "water": [
   {
-   "name": "Bicke",
+   "name": "Wirme",
    "points": [
     [
-     -37.8,
-     -56.7
+     93.61,
+     169.34
     ],
     [
-     -21.6,
-     -53.1
+     90.02,
+     150.29
     ],
     [
-     3.6,
-     -43.2
+     89.59,
+     129.12
     ],
     [
-     28.8,
-     -31.5
+     90.86,
+     107.95
     ],
     [
-     39.6,
-     -18
+     97.85,
+     95.25
     ],
     [
-     46.8,
-     5.4
+     106.74,
+     80.44
     ],
     [
-     55.8,
-     36
+     107.58,
+     65.62
     ],
     [
-     64.8,
-     63
+     101.02,
+     52.92
     ],
     [
-     75.6,
-     99
+     95.31,
+     41.28
     ],
     [
-     93.6,
-     135
+     85.57,
+     12.7
+    ],
+    [
+     77.74,
+     -6.35
+    ],
+    [
+     71.39,
+     -21.17
     ]
    ]
   },
   {
-   "name": "Bicke",
+   "name": "Wirme",
    "points": [
     [
-     -97.2,
-     -114.3
+     4.71,
+     -66.89
     ],
     [
-     -75.6,
-     -117
+     -14.34,
+     -69.21
     ],
     [
-     -56.16,
-     -112.5
+     -25.98,
+     -73.66
     ],
     [
-     -50.04,
-     -88.2
+     -35.5,
+     -78.95
+    ]
+   ]
+  },
+  {
+   "name": "Wirme",
+   "points": [
+    [
+     -64.7,
+     -161.4
     ],
     [
-     -47.16,
-     -62.1
+     -92.8,
+     -166.3
     ],
     [
-     -37.8,
-     -56.7
+     -123.1,
+     -162.5
+    ],
+    [
+     -155.0,
+     -170.5
     ]
    ]
   }
@@ -468,1991 +832,9412 @@
    "style": "masonry"
   },
   {
-   "id": "gemeindeamt",
-   "name": "Gemeindeamt",
+   "id": "plan_1a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
    "footprint": [
     [
-     18.7,
-     1.2
+     144.3,
+     36.52
     ],
     [
-     40.7,
-     1.2
+     123.64,
+     0.27
     ],
     [
-     40.7,
-     13.2
+     137.44,
+     -7.59
     ],
     [
-     18.7,
-     13.2
-    ]
-   ],
-   "height": 9,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "tower": null,
-   "landmark": true,
-   "style": "fachwerk"
-  },
-  {
-   "id": "herrenhaus",
-   "name": "Hofdomäne – Haupthaus",
-   "footprint": [
-    [
-     0.8,
-     -27.1
-    ],
-    [
-     20.8,
-     -27.1
-    ],
-    [
-     20.8,
-     -16.1
-    ],
-    [
-     0.8,
-     -16.1
-    ]
-   ],
-   "height": 8,
-   "roof": "hip",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "tower": null,
-   "landmark": true,
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_1",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -10.59,
-     -130.8
-    ],
-    [
-     -18.58,
-     -130.4
-    ],
-    [
-     -19.17,
-     -142.15
-    ],
-    [
-     -11.18,
-     -142.55
-    ]
-   ],
-   "height": 6.22,
-   "roof": "gable",
-   "wall": "#F3EFE6",
-   "roof_color": "#7A2B30",
-   "style": "putz"
-  },
-  {
-   "id": "haus_2",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     8.33,
-     -132.32
-    ],
-    [
-     -0.3,
-     -131.89
-    ],
-    [
-     -0.85,
-     -143.06
-    ],
-    [
-     7.77,
-     -143.49
-    ]
-   ],
-   "height": 6.83,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_3",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     19.56,
-     -130.87
-    ],
-    [
-     10.67,
-     -132.23
-    ],
-    [
-     12.39,
-     -143.36
-    ],
-    [
-     21.27,
-     -141.99
-    ]
-   ],
-   "height": 7.39,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_4",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     32.82,
-     -129.03
-    ],
-    [
-     23.31,
-     -130.5
-    ],
-    [
-     24.99,
-     -141.42
-    ],
-    [
-     34.5,
-     -139.96
-    ]
-   ],
-   "height": 7.09,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_5",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     49.42,
-     -125.8
-    ],
-    [
-     39.1,
-     -127.39
-    ],
-    [
-     40.58,
-     -137
-    ],
-    [
-     50.9,
-     -135.41
-    ]
-   ],
-   "height": 6.44,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "putz"
-  },
-  {
-   "id": "haus_6",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -7.27,
-     -106.31
-    ],
-    [
-     -17.38,
-     -105.81
-    ],
-    [
-     -17.93,
-     -116.89
-    ],
-    [
-     -7.82,
-     -117.39
-    ]
-   ],
-   "height": 5.63,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_7",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     5.28,
-     -112.06
-    ],
-    [
-     -4.76,
-     -111.55
-    ],
-    [
-     -5.28,
-     -121.94
-    ],
-    [
-     4.76,
-     -122.45
-    ]
-   ],
-   "height": 7.81,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_8",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     6.8,
-     -106.55
-    ],
-    [
-     16.95,
-     -104.17
-    ],
-    [
-     14.8,
-     -95.05
-    ],
-    [
-     4.65,
-     -97.43
-    ]
-   ],
-   "height": 6.78,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_9",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     31.48,
-     -108.91
-    ],
-    [
-     20.84,
-     -110.55
-    ],
-    [
-     22.52,
-     -121.49
-    ],
-    [
-     33.16,
-     -119.85
-    ]
-   ],
-   "height": 7.11,
-   "roof": "gable",
-   "wall": "#EFEBE2",
-   "roof_color": "#7A2B30",
-   "style": "putz"
-  },
-  {
-   "id": "haus_10",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     34.2,
-     -105.5
-    ],
-    [
-     37.61,
-     -114.62
-    ],
-    [
-     48.6,
-     -110.5
-    ],
-    [
-     45.19,
-     -101.38
-    ]
-   ],
-   "height": 7.77,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_11",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     48.32,
-     -111.34
-    ],
-    [
-     51.52,
-     -119.87
-    ],
-    [
-     60.89,
-     -116.36
-    ],
-    [
-     57.69,
-     -107.82
-    ]
-   ],
-   "height": 7.59,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_12",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -33.2,
-     -91.22
-    ],
-    [
-     -24.21,
-     -91.04
-    ],
-    [
-     -24.4,
-     -81.58
-    ],
-    [
-     -33.39,
-     -81.76
-    ]
-   ],
-   "height": 6.24,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_13",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -17.98,
-     -97.56
-    ],
-    [
-     -8.88,
-     -95.74
-    ],
-    [
-     -10.82,
-     -86.04
-    ],
-    [
-     -19.92,
-     -87.86
-    ]
-   ],
-   "height": 7.84,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_14",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     7.47,
-     -94.8
-    ],
-    [
-     16.85,
-     -92.45
-    ],
-    [
-     14.13,
-     -81.6
-    ],
-    [
-     4.75,
-     -83.95
-    ]
-   ],
-   "height": 7.69,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_15",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     20.63,
-     -86.76
-    ],
-    [
-     28.56,
-     -84.77
-    ],
-    [
-     26.17,
-     -75.24
-    ],
-    [
-     18.24,
-     -77.23
-    ]
-   ],
-   "height": 6.9,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_16",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     28.38,
-     -93.43
-    ],
-    [
-     32.64,
-     -101.96
-    ],
-    [
-     41.82,
-     -97.37
-    ],
-    [
-     37.56,
-     -88.84
-    ]
-   ],
-   "height": 5.98,
-   "roof": "gable",
-   "wall": "#EFEBE2",
-   "roof_color": "#8A3A36",
-   "style": "putz"
-  },
-  {
-   "id": "haus_17",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -81.97,
-     -92.51
-    ],
-    [
-     -85.17,
-     -102.75
-    ],
-    [
-     -76.43,
-     -105.49
-    ],
-    [
-     -73.23,
-     -95.25
-    ]
-   ],
-   "height": 6.41,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_18",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -93.18,
-     -83.15
-    ],
-    [
-     -85.61,
-     -88.07
-    ],
-    [
-     -79.62,
-     -78.85
-    ],
-    [
-     -87.19,
-     -73.93
-    ]
-   ],
-   "height": 7.81,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_19",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -78.59,
-     -71.58
-    ],
-    [
-     -70.59,
-     -76.78
-    ],
-    [
-     -65.41,
-     -68.82
-    ],
-    [
-     -73.41,
-     -63.62
-    ]
-   ],
-   "height": 6.51,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_20",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -64.67,
-     -82.45
-    ],
-    [
-     -67.35,
-     -90.89
-    ],
-    [
-     -57.73,
-     -93.95
-    ],
-    [
-     -55.05,
-     -85.51
-    ]
-   ],
-   "height": 6.56,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_21",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -80.69,
-     -118.08
-    ],
-    [
-     -83.98,
-     -126.45
-    ],
-    [
-     -74.11,
-     -130.32
-    ],
-    [
-     -70.82,
-     -121.95
-    ]
-   ],
-   "height": 7.04,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "putz"
-  },
-  {
-   "id": "haus_22",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -99.21,
-     -60.18
-    ],
-    [
-     -92.58,
-     -66.81
-    ],
-    [
-     -84.39,
-     -58.62
-    ],
-    [
-     -91.02,
-     -51.99
-    ]
-   ],
-   "height": 7.09,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_23",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -62.75,
-     -48.15
-    ],
-    [
-     -69.75,
-     -41.15
-    ],
-    [
-     -77.21,
-     -48.61
-    ],
-    [
-     -70.21,
-     -55.61
-    ]
-   ],
-   "height": 6.76,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_24",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -77.96,
-     -35.76
-    ],
-    [
-     -71.67,
-     -43.62
-    ],
-    [
-     -62.44,
-     -36.24
-    ],
-    [
-     -68.73,
-     -28.38
-    ]
-   ],
-   "height": 6.49,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_25",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -79.37,
-     -27.13
-    ],
-    [
-     -86.53,
-     -19.97
-    ],
-    [
-     -93.43,
-     -26.87
-    ],
-    [
-     -86.27,
-     -34.03
-    ]
-   ],
-   "height": 6.97,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_26",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -87.73,
-     8.71
-    ],
-    [
-     -96.31,
-     11.57
-    ],
-    [
-     -99.47,
-     2.09
-    ],
-    [
-     -90.89,
-     -0.77
-    ]
-   ],
-   "height": 6.48,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_27",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -97.07,
-     26.78
-    ],
-    [
-     -100.93,
-     17.14
-    ],
-    [
-     -90.13,
-     12.82
-    ],
-    [
-     -86.27,
-     22.46
-    ]
-   ],
-   "height": 5.78,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "putz"
-  },
-  {
-   "id": "haus_28",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -93.8,
-     39.08
-    ],
-    [
-     -98.18,
-     29.59
-    ],
-    [
-     -89.8,
-     25.72
-    ],
-    [
-     -85.42,
-     35.21
-    ]
-   ],
-   "height": 6.52,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_29",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -81.62,
-     41.78
-    ],
-    [
-     -85.16,
-     34.09
-    ],
-    [
-     -76.78,
-     30.22
-    ],
-    [
-     -73.24,
-     37.91
-    ]
-   ],
-   "height": 7.99,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_30",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -85.31,
-     54.06
-    ],
-    [
-     -87.3,
-     45.63
-    ],
-    [
-     -76.69,
-     43.14
-    ],
-    [
-     -74.7,
-     51.57
-    ]
-   ],
-   "height": 5.86,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_31",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -76.52,
-     67.8
-    ],
-    [
-     -80.72,
-     59.42
-    ],
-    [
-     -71.08,
-     54.6
-    ],
-    [
-     -66.88,
-     62.98
-    ]
-   ],
-   "height": 5.84,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_32",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -72.78,
-     81.69
-    ],
-    [
-     -79.93,
-     73.65
-    ],
-    [
-     -71.22,
-     65.91
-    ],
-    [
-     -64.07,
-     73.95
-    ]
-   ],
-   "height": 7.73,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_33",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -74.18,
-     96.11
-    ],
-    [
-     -81.71,
-     88.58
-    ],
-    [
-     -73.42,
-     80.29
-    ],
-    [
-     -65.89,
-     87.82
-    ]
-   ],
-   "height": 7.4,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_34",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -75.55,
-     101.04
-    ],
-    [
-     -66.96,
-     98.98
-    ],
-    [
-     -64.85,
-     107.76
-    ],
-    [
-     -73.44,
-     109.82
-    ]
-   ],
-   "height": 6.12,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_35",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -59.77,
-     98.93
-    ],
-    [
-     -51.69,
-     97.42
-    ],
-    [
-     -50.03,
-     106.27
-    ],
-    [
-     -58.11,
-     107.78
-    ]
-   ],
-   "height": 7.04,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_36",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -53.99,
-     88.04
-    ],
-    [
-     -60.14,
-     81.89
-    ],
-    [
-     -52.21,
-     73.96
-    ],
-    [
-     -46.06,
-     80.11
-    ]
-   ],
-   "height": 6.72,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_37",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -30.05,
-     101.14
-    ],
-    [
-     -38.03,
-     95
-    ],
-    [
-     -32.1,
-     87.3
-    ],
-    [
-     -24.13,
-     93.44
-    ]
-   ],
-   "height": 7.71,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "putz"
-  },
-  {
-   "id": "haus_38",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -33.45,
-     61.5
-    ],
-    [
-     -27.3,
-     67.65
-    ],
-    [
-     -34.45,
-     74.81
-    ],
-    [
-     -40.61,
-     68.65
-    ]
-   ],
-   "height": 7.74,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_40",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -61.56,
-     30.16
-    ],
-    [
-     -50.83,
-     29.22
-    ],
-    [
-     -50.04,
-     38.24
-    ],
-    [
-     -60.77,
-     39.18
-    ]
-   ],
-   "height": 7.75,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_41",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -44.39,
-     25.04
-    ],
-    [
-     -35.85,
-     24.3
-    ],
-    [
-     -34.81,
-     36.16
-    ],
-    [
-     -43.35,
-     36.9
-    ]
-   ],
-   "height": 6.91,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_42",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -37.54,
-     55.7
-    ],
-    [
-     -47.54,
-     56.57
-    ],
-    [
-     -48.4,
-     46.81
-    ],
-    [
-     -38.4,
-     45.93
-    ]
-   ],
-   "height": 6.06,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "putz"
-  },
-  {
-   "id": "haus_43",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -28.35,
-     -17.45
-    ],
-    [
-     -21.8,
-     -23.07
-    ],
-    [
-     -14.85,
-     -14.95
-    ],
-    [
-     -21.4,
-     -9.33
-    ]
-   ],
-   "height": 5.63,
-   "roof": "gable",
-   "wall": "#EFEBE2",
-   "roof_color": "#6E2A2C",
-   "style": "putz"
-  },
-  {
-   "id": "haus_44",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -24.04,
-     13.58
-    ],
-    [
-     -23.01,
-     3.32
-    ],
-    [
-     -11.96,
-     4.42
-    ],
-    [
-     -12.99,
-     14.68
-    ]
-   ],
-   "height": 7.29,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "putz"
-  },
-  {
-   "id": "haus_45",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -21.23,
-     27.15
-    ],
-    [
-     -17.89,
-     18.26
-    ],
-    [
-     -9.37,
-     21.45
-    ],
-    [
-     -12.71,
-     30.34
-    ]
-   ],
-   "height": 5.78,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_46",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -29.17,
-     54.34
-    ],
-    [
-     -24.91,
-     45.22
-    ],
-    [
-     -14.33,
-     50.16
-    ],
-    [
-     -18.58,
-     59.28
-    ]
-   ],
-   "height": 5.59,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_47",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -8.51,
-     -53.58
-    ],
-    [
-     -18.96,
-     -55.66
-    ],
-    [
-     -16.69,
-     -67.02
-    ],
-    [
-     -6.24,
-     -64.94
-    ]
-   ],
-   "height": 7.98,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_48",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -20.78,
-     -57.25
-    ],
-    [
-     -31.64,
-     -57.46
-    ],
-    [
-     -31.42,
-     -68.75
-    ],
-    [
-     -20.56,
-     -68.54
-    ]
-   ],
-   "height": 6.55,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_49",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     19.18,
-     -40.33
-    ],
-    [
-     8.83,
-     -42.91
-    ],
-    [
-     11.42,
-     -53.27
-    ],
-    [
-     21.77,
-     -50.69
-    ]
-   ],
-   "height": 6.38,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_50",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     46.02,
-     -61.79
-    ],
-    [
-     49.42,
-     -52.53
-    ],
-    [
-     38.9,
-     -48.67
-    ],
-    [
-     35.5,
-     -57.93
-    ]
-   ],
-   "height": 6.34,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_51",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     5.36,
-     17.78
-    ],
-    [
-     15.52,
-     17.16
-    ],
-    [
-     16.14,
-     27.41
-    ],
-    [
-     5.98,
-     28.03
-    ]
-   ],
-   "height": 6,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_52",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     27.84,
-     46.59
-    ],
-    [
-     18.92,
-     47.13
-    ],
-    [
-     18.19,
-     35.2
-    ],
-    [
-     27.11,
-     34.66
-    ]
-   ],
-   "height": 7.99,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_53",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     42.83,
-     49.8
-    ],
-    [
-     33.11,
-     51.62
-    ],
-    [
-     30.97,
-     40.2
-    ],
-    [
-     40.69,
-     38.38
-    ]
-   ],
-   "height": 7.8,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_54",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     29.82,
-     70
-    ],
-    [
-     21.24,
-     70.52
-    ],
-    [
-     20.58,
-     59.6
-    ],
-    [
-     29.16,
-     59.08
-    ]
-   ],
-   "height": 5.84,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_55",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -3.96,
-     71.76
-    ],
-    [
-     -7.97,
-     80.36
-    ],
-    [
-     -17.64,
-     75.84
-    ],
-    [
-     -13.63,
-     67.24
-    ]
-   ],
-   "height": 7.43,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#6E2A2C",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_56",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -10.11,
-     79.86
-    ],
-    [
-     -1.52,
-     86.46
-    ],
-    [
-     -7.89,
-     94.74
-    ],
-    [
-     -16.48,
-     88.14
+     158.1,
+     28.65
     ]
    ],
    "height": 5.97,
    "roof": "gable",
-   "wall": "#F3EFE6",
-   "roof_color": "#83323A",
-   "style": "putz"
+   "roof_color": "#7A2B30"
   },
   {
-   "id": "haus_57",
-   "name": "Wohnhaus",
+   "id": "plan_1b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
    "footprint": [
     [
-     3.66,
-     87.84
+     144.3,
+     36.52
     ],
     [
-     10.26,
-     94.44
+     132.6,
+     16.0
     ],
     [
-     3.54,
-     101.16
+     154.17,
+     3.7
     ],
     [
-     -3.06,
-     94.56
+     165.87,
+     24.23
     ]
    ],
-   "height": 7.16,
+   "height": 5.97,
    "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
+   "roof_color": "#7A2B30"
   },
   {
-   "id": "haus_58",
-   "name": "Wohnhaus",
+   "id": "plan_2a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
    "footprint": [
     [
-     22.21,
-     108.19
+     155.33,
+     37.0
     ],
     [
-     27.83,
-     115.93
+     167.89,
+     29.95
     ],
     [
-     19.19,
-     122.21
+     177.89,
+     47.76
     ],
     [
-     13.57,
-     114.47
+     165.33,
+     54.82
     ]
    ],
-   "height": 6.77,
+   "height": 6.34,
    "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
+   "roof_color": "#7A2B30"
   },
   {
-   "id": "haus_59",
-   "name": "Wohnhaus",
+   "id": "plan_2b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
    "footprint": [
     [
-     10.17,
-     126.35
+     155.33,
+     37.0
     ],
     [
-     10.69,
-     136.61
+     176.98,
+     24.84
     ],
     [
-     0.61,
-     137.12
+     182.35,
+     34.4
     ],
     [
-     0.09,
-     126.86
+     160.69,
+     46.56
     ]
    ],
-   "height": 7.38,
+   "height": 6.34,
    "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
+   "roof_color": "#7A2B30"
   },
   {
-   "id": "haus_60",
-   "name": "Wohnhaus",
+   "id": "plan_2c",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
    "footprint": [
     [
-     35.83,
-     110.82
+     159.91,
+     53.29
     ],
     [
-     40.58,
-     117.36
+     172.04,
+     46.48
     ],
     [
-     32.57,
-     123.18
+     177.17,
+     55.6
     ],
     [
-     27.82,
-     116.64
+     165.04,
+     62.41
     ]
    ],
-   "height": 6.85,
+   "height": 6.34,
    "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "putz"
+   "roof_color": "#7A2B30"
   },
   {
-   "id": "haus_61",
-   "name": "Wohnhaus",
+   "id": "gemeindeamt_a",
+   "name": "Dorfgemeinschaftshaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
    "footprint": [
     [
-     59.52,
-     -19.01
+     71.28,
+     -5.57
     ],
     [
-     61.74,
-     -10.69
+     76.66,
+     4.03
     ],
     [
-     50.95,
-     -7.81
+     54.29,
+     16.56
     ],
     [
-     48.73,
-     -16.13
+     48.91,
+     6.96
     ]
    ],
-   "height": 6.23,
+   "height": 6.6,
    "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#83323A",
-   "style": "fachwerk"
+   "roof_color": "#7A2B30"
   },
   {
-   "id": "haus_62",
-   "name": "Wohnhaus",
+   "id": "gemeindeamt",
+   "name": "Dorfgemeinschaftshaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
    "footprint": [
     [
-     66.83,
-     4.93
+     63.45,
+     -19.53
     ],
     [
-     69.58,
-     13.19
+     84.48,
+     18.0
     ],
     [
-     59.17,
-     16.67
+     79.66,
+     20.7
     ],
     [
-     56.42,
-     8.41
+     58.63,
+     -16.83
     ]
    ],
-   "height": 6.57,
+   "height": 6.6,
    "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
+   "roof_color": "#7A2B30"
   },
   {
-   "id": "haus_63",
-   "name": "Wohnhaus",
+   "id": "gemeindeamt_b",
+   "name": "Dorfgemeinschaftshaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
    "footprint": [
     [
-     50.34,
-     68.16
+     66.52,
+     -21.25
     ],
     [
-     46.66,
-     58.36
+     77.04,
+     -2.49
     ],
     [
-     57.66,
-     54.24
+     69.14,
+     1.93
     ],
     [
-     61.34,
-     64.04
+     58.63,
+     -16.83
     ]
    ],
-   "height": 7.78,
+   "height": 6.6,
    "roof": "gable",
-   "wall": "#EFEBE2",
-   "roof_color": "#7A2B30",
-   "style": "putz"
+   "roof_color": "#7A2B30"
   },
   {
-   "id": "haus_64",
-   "name": "Wohnhaus",
+   "id": "plan_4a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
    "footprint": [
     [
-     55.92,
-     89.75
+     -36.2,
+     12.46
     ],
     [
-     51.96,
-     80.52
+     -59.71,
+     11.83
     ],
     [
-     62.88,
-     75.85
+     -59.24,
+     -5.71
     ],
     [
-     66.84,
-     85.08
-    ]
-   ],
-   "height": 5.56,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_65",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     84.36,
-     43.74
-    ],
-    [
-     87.82,
-     53.43
-    ],
-    [
-     77.64,
-     57.06
-    ],
-    [
-     74.18,
-     47.37
-    ]
-   ],
-   "height": 7.31,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_66",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     84.34,
-     58.45
-    ],
-    [
-     88.55,
-     68.28
-    ],
-    [
-     80.17,
-     71.87
-    ],
-    [
-     75.96,
-     62.04
-    ]
-   ],
-   "height": 5.84,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "putz"
-  },
-  {
-   "id": "haus_67",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     74.51,
-     -56.08
-    ],
-    [
-     69.23,
-     -49.74
-    ],
-    [
-     62.29,
-     -55.52
-    ],
-    [
-     67.57,
-     -61.86
-    ]
-   ],
-   "height": 7.01,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_68",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     62.01,
-     -58.98
-    ],
-    [
-     52.72,
-     -53.41
-    ],
-    [
-     47.79,
-     -61.62
-    ],
-    [
-     57.08,
-     -67.19
-    ]
-   ],
-   "height": 5.83,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_69",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     50.26,
-     -49.71
-    ],
-    [
-     53.22,
-     -41.63
-    ],
-    [
-     42.87,
-     -37.83
-    ],
-    [
-     39.91,
-     -45.92
-    ]
-   ],
-   "height": 6.11,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_70",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     87.19,
-     -24.21
-    ],
-    [
-     89.88,
-     -15.23
-    ],
-    [
-     78.41,
-     -11.79
-    ],
-    [
-     75.72,
-     -20.77
-    ]
-   ],
-   "height": 6.56,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_71",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     94.44,
-     11.88
-    ],
-    [
-     96.61,
-     21.66
-    ],
-    [
-     85.56,
-     24.12
-    ],
-    [
-     83.39,
-     14.34
-    ]
-   ],
-   "height": 6.49,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#7A2B30",
-   "style": "fachwerk"
-  },
-  {
-   "id": "haus_72",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     77.05,
-     -39.85
-    ],
-    [
-     79.43,
-     -30.91
-    ],
-    [
-     70.55,
-     -28.55
-    ],
-    [
-     68.17,
-     -37.49
+     -35.73,
+     -5.09
     ]
    ],
    "height": 6.08,
    "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_4b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -27.56,
+     7.67
+    ],
+    [
+     -67.08,
+     6.62
+    ],
+    [
+     -66.89,
+     -0.4
+    ],
+    [
+     -27.37,
+     0.65
+    ]
+   ],
+   "height": 6.08,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_5a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     138.92,
+     107.36
+    ],
+    [
+     148.87,
+     138.76
+    ],
+    [
+     138.9,
+     141.92
+    ],
+    [
+     128.96,
+     110.52
+    ]
+   ],
+   "height": 7.02,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_5b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     143.44,
+     121.63
+    ],
+    [
+     147.06,
+     133.05
+    ],
+    [
+     126.65,
+     139.52
+    ],
+    [
+     123.04,
+     128.1
+    ]
+   ],
+   "height": 7.02,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_6a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -98.85,
+     52.99
+    ],
+    [
+     -89.46,
+     65.19
+    ],
+    [
+     -97.79,
+     71.6
+    ],
+    [
+     -107.18,
+     59.4
+    ]
+   ],
+   "height": 6.26,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_6b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -111.94,
+     52.41
+    ],
+    [
+     -102.85,
+     64.22
+    ],
+    [
+     -110.39,
+     70.02
+    ],
+    [
+     -119.48,
+     58.21
+    ]
+   ],
+   "height": 6.26,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_6c",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -105.93,
+     65.96
+    ],
+    [
+     -101.69,
+     71.47
+    ],
+    [
+     -110.81,
+     78.5
+    ],
+    [
+     -115.05,
+     72.99
+    ]
+   ],
+   "height": 6.26,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_7a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -149.18,
+     76.46
+    ],
+    [
+     -142.09,
+     103.57
+    ],
+    [
+     -153.67,
+     106.6
+    ],
+    [
+     -160.76,
+     79.48
+    ]
+   ],
+   "height": 6.19,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_8a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     6.35,
+     -54.31
+    ],
+    [
+     17.24,
+     -76.28
+    ],
+    [
+     27.91,
+     -70.99
+    ],
+    [
+     17.03,
+     -49.02
+    ]
+   ],
+   "height": 6.56,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_9a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -109.34,
+     -101.33
+    ],
+    [
+     -100.03,
+     -95.55
+    ],
+    [
+     -110.44,
+     -78.78
+    ],
+    [
+     -119.75,
+     -84.56
+    ]
+   ],
+   "height": 5.93,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_9b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -109.34,
+     -101.33
+    ],
+    [
+     -92.84,
+     -91.08
+    ],
+    [
+     -98.18,
+     -82.48
+    ],
+    [
+     -114.68,
+     -92.73
+    ]
+   ],
+   "height": 5.93,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_10a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     48.99,
+     -126.76
+    ],
+    [
+     56.47,
+     -105.42
+    ],
+    [
+     45.48,
+     -101.56
+    ],
+    [
+     38.0,
+     -122.9
+    ]
+   ],
+   "height": 6.84,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_11a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     122.7,
+     12.05
+    ],
+    [
+     103.5,
+     24.65
+    ],
+    [
+     96.58,
+     14.09
+    ],
+    [
+     115.78,
+     1.5
+    ]
+   ],
+   "height": 6.08,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_12a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -80.74,
+     -114.53
+    ],
+    [
+     -77.4,
+     -94.52
+    ],
+    [
+     -87.38,
+     -92.85
+    ],
+    [
+     -90.71,
+     -112.87
+    ]
+   ],
+   "height": 6.53,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_12b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -85.39,
+     -114.76
+    ],
+    [
+     -82.95,
+     -100.11
+    ],
+    [
+     -91.42,
+     -98.7
+    ],
+    [
+     -93.86,
+     -113.35
+    ]
+   ],
+   "height": 6.53,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_13a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     18.59,
+     123.15
+    ],
+    [
+     40.74,
+     109.11
+    ],
+    [
+     46.04,
+     117.48
+    ],
+    [
+     23.89,
+     131.53
+    ]
+   ],
+   "height": 6.41,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_14a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -15.56,
+     -98.57
+    ],
+    [
+     1.5,
+     -94.97
+    ],
+    [
+     -1.0,
+     -83.12
+    ],
+    [
+     -18.06,
+     -86.72
+    ]
+   ],
+   "height": 6.22,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_14b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -5.81,
+     -96.51
+    ],
+    [
+     1.5,
+     -94.97
+    ],
+    [
+     -1.84,
+     -79.17
+    ],
+    [
+     -9.15,
+     -80.71
+    ]
+   ],
+   "height": 6.22,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_15a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -129.06,
+     -75.77
+    ],
+    [
+     -150.63,
+     -85.71
+    ],
+    [
+     -146.59,
+     -94.47
+    ],
+    [
+     -125.03,
+     -84.53
+    ]
+   ],
+   "height": 6.15,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_16a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     81.74,
+     91.71
+    ],
+    [
+     94.51,
+     76.15
+    ],
+    [
+     103.3,
+     83.36
+    ],
+    [
+     90.53,
+     98.92
+    ]
+   ],
+   "height": 7.1,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_17a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -132.39,
+     -126.68
+    ],
+    [
+     -119.36,
+     -126.68
+    ],
+    [
+     -119.36,
+     -119.06
+    ],
+    [
+     -132.39,
+     -119.06
+    ]
+   ],
+   "height": 6.35,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_17b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -125.87,
+     -124.65
+    ],
+    [
+     -115.86,
+     -124.65
+    ],
+    [
+     -115.86,
+     -116.01
+    ],
+    [
+     -125.87,
+     -116.01
+    ]
+   ],
+   "height": 6.35,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_17c",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -137.39,
+     -127.19
+    ],
+    [
+     -120.36,
+     -127.19
+    ],
+    [
+     -120.36,
+     -121.6
+    ],
+    [
+     -137.39,
+     -121.6
+    ]
+   ],
+   "height": 6.35,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_18a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -63.97,
+     107.94
+    ],
+    [
+     -60.4,
+     99.19
+    ],
+    [
+     -49.9,
+     103.47
+    ],
+    [
+     -53.46,
+     112.22
+    ]
+   ],
+   "height": 6.26,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_18b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -71.37,
+     115.67
+    ],
+    [
+     -68.75,
+     109.22
+    ],
+    [
+     -60.52,
+     112.57
+    ],
+    [
+     -63.15,
+     119.02
+    ]
+   ],
+   "height": 6.26,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_18c",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -65.28,
+     111.17
+    ],
+    [
+     -60.22,
+     98.73
+    ],
+    [
+     -54.28,
+     101.15
+    ],
+    [
+     -59.34,
+     113.59
+    ]
+   ],
+   "height": 6.26,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_19a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -85.55,
+     88.51
+    ],
+    [
+     -97.49,
+     74.09
+    ],
+    [
+     -88.41,
+     66.57
+    ],
+    [
+     -76.47,
+     81.0
+    ]
+   ],
+   "height": 6.04,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_20a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -142.45,
+     -69.87
+    ],
+    [
+     -125.13,
+     -62.63
+    ],
+    [
+     -129.67,
+     -51.78
+    ],
+    [
+     -146.98,
+     -59.01
+    ]
+   ],
+   "height": 6.48,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_21a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     56.52,
+     54.31
+    ],
+    [
+     72.57,
+     49.17
+    ],
+    [
+     76.26,
+     60.7
+    ],
+    [
+     60.21,
+     65.84
+    ]
+   ],
+   "height": 6.92,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_22a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     30.3,
+     2.57
+    ],
+    [
+     46.79,
+     14.95
+    ],
+    [
+     41.63,
+     21.83
+    ],
+    [
+     25.14,
+     9.45
+    ]
+   ],
+   "height": 5.74,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_22b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     28.38,
+     4.29
+    ],
+    [
+     37.23,
+     10.94
+    ],
+    [
+     32.06,
+     17.82
+    ],
+    [
+     23.22,
+     11.18
+    ]
+   ],
+   "height": 5.74,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_23a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     27.53,
+     92.79
+    ],
+    [
+     20.07,
+     75.2
+    ],
+    [
+     28.07,
+     71.81
+    ],
+    [
+     35.53,
+     89.39
+    ]
+   ],
+   "height": 6.11,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_23b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     29.88,
+     91.79
+    ],
+    [
+     20.66,
+     70.04
+    ],
+    [
+     26.3,
+     67.65
+    ],
+    [
+     35.53,
+     89.39
+    ]
+   ],
+   "height": 6.11,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_24a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     41.65,
+     21.95
+    ],
+    [
+     29.82,
+     38.13
+    ],
+    [
+     21.68,
+     32.18
+    ],
+    [
+     33.5,
+     16.0
+    ]
+   ],
+   "height": 7.06,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_25a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -44.03,
+     -18.15
+    ],
+    [
+     -40.96,
+     -34.28
+    ],
+    [
+     -32.67,
+     -32.71
+    ],
+    [
+     -35.74,
+     -16.57
+    ]
+   ],
+   "height": 6.3,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_25b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -50.07,
+     -18.28
+    ],
+    [
+     -48.12,
+     -28.55
+    ],
+    [
+     -39.83,
+     -26.97
+    ],
+    [
+     -41.78,
+     -16.71
+    ]
+   ],
+   "height": 6.3,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "herrenhaus",
+   "name": "Burggut",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     21.73,
+     -17.58
+    ],
+    [
+     7.5,
+     -28.13
+    ],
+    [
+     14.42,
+     -37.47
+    ],
+    [
+     28.66,
+     -26.92
+    ]
+   ],
+   "height": 8.0,
+   "roof": "hip",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_27a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     44.72,
+     102.79
+    ],
+    [
+     35.39,
+     77.79
+    ],
+    [
+     39.07,
+     76.41
+    ],
+    [
+     48.4,
+     101.42
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_27b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     44.72,
+     102.79
+    ],
+    [
+     42.43,
+     96.66
+    ],
+    [
+     54.4,
+     92.19
+    ],
+    [
+     56.69,
+     98.32
+    ]
+   ],
+   "height": 6.59,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_27c",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     38.56,
+     86.28
+    ],
+    [
+     35.39,
+     77.79
+    ],
+    [
+     43.22,
+     74.87
+    ],
+    [
+     46.39,
+     83.36
+    ]
+   ],
+   "height": 6.59,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_28a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     59.23,
+     -73.38
+    ],
+    [
+     68.92,
+     -50.7
+    ],
+    [
+     61.44,
+     -47.51
+    ],
+    [
+     51.76,
+     -70.19
+    ]
+   ],
+   "height": 5.96,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_29a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     8.15,
+     106.44
+    ],
+    [
+     -6.04,
+     105.83
+    ],
+    [
+     -5.45,
+     92.26
+    ],
+    [
+     8.74,
+     92.87
+    ]
+   ],
+   "height": 6.88,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_30a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -70.35,
+     48.1
+    ],
+    [
+     -69.88,
+     39.18
+    ],
+    [
+     -52.19,
+     40.11
+    ],
+    [
+     -52.66,
+     49.03
+    ]
+   ],
+   "height": 6.12,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_30b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -69.02,
+     51.64
+    ],
+    [
+     -68.34,
+     38.76
+    ],
+    [
+     -61.26,
+     39.14
+    ],
+    [
+     -61.94,
+     52.02
+    ]
+   ],
+   "height": 6.12,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_31a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -106.8,
+     29.4
+    ],
+    [
+     -106.07,
+     50.07
+    ],
+    [
+     -115.89,
+     50.42
+    ],
+    [
+     -116.62,
+     29.75
+    ]
+   ],
+   "height": 6.56,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_32a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     113.3,
+     -3.09
+    ],
+    [
+     119.34,
+     -6.74
+    ],
+    [
+     128.48,
+     8.39
+    ],
+    [
+     122.44,
+     12.03
+    ]
+   ],
+   "height": 6.44,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_32b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     113.3,
+     -3.09
+    ],
+    [
+     126.23,
+     -10.91
+    ],
+    [
+     129.89,
+     -4.86
+    ],
+    [
+     116.96,
+     2.96
+    ]
+   ],
+   "height": 6.44,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_33a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -57.51,
+     -63.36
+    ],
+    [
+     -73.78,
+     -71.96
+    ],
+    [
+     -68.79,
+     -81.39
+    ],
+    [
+     -52.52,
+     -72.79
+    ]
+   ],
+   "height": 6.25,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_34a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     42.9,
+     84.71
+    ],
+    [
+     59.46,
+     78.78
+    ],
+    [
+     63.03,
+     88.76
+    ],
+    [
+     46.48,
+     94.69
+    ]
+   ],
+   "height": 6.7,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_35a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     138.72,
+     87.03
+    ],
+    [
+     120.38,
+     89.37
+    ],
+    [
+     119.37,
+     81.39
+    ],
+    [
+     137.71,
+     79.05
+    ]
+   ],
+   "height": 7.14,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_35b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     128.51,
+     89.85
+    ],
+    [
+     120.58,
+     90.86
+    ],
+    [
+     119.18,
+     79.89
+    ],
+    [
+     127.11,
+     78.88
+    ]
+   ],
+   "height": 7.14,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_35c",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     138.72,
+     87.03
+    ],
+    [
+     131.29,
+     87.98
+    ],
+    [
+     129.95,
+     77.5
+    ],
+    [
+     137.39,
+     76.55
+    ]
+   ],
+   "height": 7.14,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_36a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     172.32,
+     80.89
+    ],
+    [
+     169.61,
+     97.47
+    ],
+    [
+     158.52,
+     95.66
+    ],
+    [
+     161.23,
+     79.07
+    ]
+   ],
+   "height": 5.92,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_37a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     92.09,
+     133.66
+    ],
+    [
+     93.27,
+     115.98
+    ],
+    [
+     103.14,
+     116.64
+    ],
+    [
+     101.96,
+     134.32
+    ]
+   ],
+   "height": 6.29,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_38a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     111.31,
+     107.33
+    ],
+    [
+     111.47,
+     114.33
+    ],
+    [
+     95.43,
+     114.69
+    ],
+    [
+     95.27,
+     107.69
+    ]
+   ],
+   "height": 6.07,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_38b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     111.31,
+     107.33
+    ],
+    [
+     111.51,
+     116.32
+    ],
+    [
+     101.99,
+     116.54
+    ],
+    [
+     101.79,
+     107.54
+    ]
+   ],
+   "height": 6.07,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_38c",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     104.25,
+     105.49
+    ],
+    [
+     104.46,
+     114.98
+    ],
+    [
+     96.95,
+     115.16
+    ],
+    [
+     96.73,
+     105.66
+    ]
+   ],
+   "height": 6.07,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_39a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -66.35,
+     -106.65
+    ],
+    [
+     -70.33,
+     -115.37
+    ],
+    [
+     -57.39,
+     -121.28
+    ],
+    [
+     -53.41,
+     -112.56
+    ]
+   ],
+   "height": 6.52,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_40a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     35.75,
+     35.0
+    ],
+    [
+     46.59,
+     22.81
+    ],
+    [
+     53.93,
+     29.33
+    ],
+    [
+     43.09,
+     41.52
+    ]
+   ],
+   "height": 6.96,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_41a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -144.37,
+     95.61
+    ],
+    [
+     -127.56,
+     91.33
+    ],
+    [
+     -125.27,
+     100.33
+    ],
+    [
+     -142.08,
+     104.61
+    ]
+   ],
+   "height": 5.77,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_42a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -77.96,
+     -16.17
+    ],
+    [
+     -70.89,
+     -27.65
+    ],
+    [
+     -61.8,
+     -22.05
+    ],
+    [
+     -68.88,
+     -10.57
+    ]
+   ],
+   "height": 6.65,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_42b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -73.08,
+     -20.21
+    ],
+    [
+     -68.11,
+     -28.28
+    ],
+    [
+     -59.89,
+     -23.21
+    ],
+    [
+     -64.87,
+     -15.14
+    ]
+   ],
+   "height": 6.65,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_43a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     76.48,
+     -28.27
+    ],
+    [
+     91.22,
+     -36.09
+    ],
+    [
+     96.08,
+     -26.92
+    ],
+    [
+     81.34,
+     -19.11
+    ]
+   ],
+   "height": 6.51,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_44a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     167.56,
+     -23.06
+    ],
+    [
+     156.59,
+     -15.11
+    ],
+    [
+     149.08,
+     -25.48
+    ],
+    [
+     160.05,
+     -33.43
+    ]
+   ],
+   "height": 6.34,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_45a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -15.44,
+     -71.98
+    ],
+    [
+     -34.77,
+     -81.84
+    ],
+    [
+     -31.52,
+     -88.22
+    ],
+    [
+     -12.19,
+     -78.36
+    ]
+   ],
+   "height": 6.78,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_45b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -19.93,
+     -74.28
+    ],
+    [
+     -34.77,
+     -81.84
+    ],
+    [
+     -31.06,
+     -89.13
+    ],
+    [
+     -16.22,
+     -81.56
+    ]
+   ],
+   "height": 6.78,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_46a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     70.04,
+     -37.65
+    ],
+    [
+     58.4,
+     -29.83
+    ],
+    [
+     51.86,
+     -39.56
+    ],
+    [
+     63.51,
+     -47.37
+    ]
+   ],
+   "height": 5.62,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_47a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -104.38,
+     -1.71
+    ],
+    [
+     -104.81,
+     12.9
+    ],
+    [
+     -116.41,
+     12.56
+    ],
+    [
+     -115.98,
+     -2.04
+    ]
+   ],
+   "height": 6.47,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_48a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -7.33,
+     118.63
+    ],
+    [
+     4.45,
+     107.99
+    ],
+    [
+     9.53,
+     113.62
+    ],
+    [
+     -2.24,
+     124.25
+    ]
+   ],
+   "height": 6.91,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_48b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     0.85,
+     118.06
+    ],
+    [
+     9.31,
+     110.42
+    ],
+    [
+     13.37,
+     114.92
+    ],
+    [
+     4.91,
+     122.56
+    ]
+   ],
+   "height": 6.91,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_49a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -75.1,
+     -45.0
+    ],
+    [
+     -92.95,
+     -53.63
+    ],
+    [
+     -89.25,
+     -61.28
+    ],
+    [
+     -71.4,
+     -52.65
+    ]
+   ],
+   "height": 6.16,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_50a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -21.01,
+     -14.06
+    ],
+    [
+     -19.02,
+     -28.01
+    ],
+    [
+     -8.41,
+     -26.5
+    ],
+    [
+     -10.4,
+     -12.55
+    ]
+   ],
+   "height": 6.6,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_51a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -105.03,
+     85.49
+    ],
+    [
+     -104.63,
+     100.42
+    ],
+    [
+     -115.56,
+     100.7
+    ],
+    [
+     -115.96,
+     85.78
+    ]
+   ],
+   "height": 6.47,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_52a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     41.44,
+     67.22
+    ],
+    [
+     28.42,
+     73.02
+    ],
+    [
+     23.72,
+     62.47
+    ],
+    [
+     36.74,
+     56.67
+    ]
+   ],
+   "height": 5.84,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_53a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -6.67,
+     19.93
+    ],
+    [
+     -6.4,
+     2.8
+    ],
+    [
+     3.19,
+     2.95
+    ],
+    [
+     2.91,
+     20.08
+    ]
+   ],
+   "height": 6.73,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_54a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -6.72,
+     66.33
+    ],
+    [
+     -7.98,
+     79.5
+    ],
+    [
+     -19.1,
+     78.43
+    ],
+    [
+     -17.83,
+     65.26
+    ]
+   ],
+   "height": 7.18,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_55a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -77.41,
+     31.72
+    ],
+    [
+     -78.26,
+     15.31
+    ],
+    [
+     -68.7,
+     14.82
+    ],
+    [
+     -67.85,
+     31.23
+    ]
+   ],
+   "height": 6.42,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_56a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     70.25,
+     -108.12
+    ],
+    [
+     81.66,
+     -124.34
+    ],
+    [
+     87.12,
+     -120.51
+    ],
+    [
+     75.7,
+     -104.28
+    ]
+   ],
+   "height": 6.32,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_56b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     71.09,
+     -107.53
+    ],
+    [
+     83.93,
+     -125.78
+    ],
+    [
+     88.55,
+     -122.53
+    ],
+    [
+     75.7,
+     -104.28
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_57a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -53.75,
+     67.08
+    ],
+    [
+     -53.31,
+     58.19
+    ],
+    [
+     -37.37,
+     58.97
+    ],
+    [
+     -37.8,
+     67.86
+    ]
+   ],
+   "height": 6.11,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_58a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -34.22,
+     87.59
+    ],
+    [
+     -22.56,
+     93.97
+    ],
+    [
+     -28.11,
+     104.13
+    ],
+    [
+     -39.78,
+     97.74
+    ]
+   ],
+   "height": 6.55,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_59a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -116.2,
+     -64.53
+    ],
+    [
+     -128.73,
+     -70.8
+    ],
+    [
+     -124.05,
+     -80.15
+    ],
+    [
+     -111.52,
+     -73.89
+    ]
+   ],
+   "height": 7.0,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_60a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     225.17,
+     76.72
+    ],
+    [
+     216.69,
+     67.51
+    ],
+    [
+     225.57,
+     59.33
+    ],
+    [
+     234.05,
+     68.53
+    ]
+   ],
+   "height": 6.24,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_61a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -137.86,
+     -25.37
+    ],
+    [
+     -147.82,
+     -30.03
+    ],
+    [
+     -142.11,
+     -42.24
+    ],
+    [
+     -132.15,
+     -37.58
+    ]
+   ],
+   "height": 6.17,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_62a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -97.32,
+     104.2
+    ],
+    [
+     -89.46,
+     117.37
+    ],
+    [
+     -95.93,
+     121.23
+    ],
+    [
+     -103.79,
+     108.06
+    ]
+   ],
+   "height": 6.54,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_62b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -97.32,
+     104.2
+    ],
+    [
+     -92.51,
+     112.27
+    ],
+    [
+     -101.57,
+     117.68
+    ],
+    [
+     -106.38,
+     109.61
+    ]
+   ],
+   "height": 6.54,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_63a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -107.47,
+     14.55
+    ],
+    [
+     -107.01,
+     27.34
+    ],
+    [
+     -118.71,
+     27.76
+    ],
+    [
+     -119.17,
+     14.97
+    ]
+   ],
+   "height": 6.37,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_64a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -102.83,
+     115.39
+    ],
+    [
+     -115.94,
+     123.1
+    ],
+    [
+     -120.84,
+     114.77
+    ],
+    [
+     -107.72,
+     107.07
+    ]
+   ],
+   "height": 6.28,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_65a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     49.36,
+     160.82
+    ],
+    [
+     39.81,
+     160.82
+    ],
+    [
+     39.81,
+     151.71
+    ],
+    [
+     49.36,
+     151.71
+    ]
+   ],
+   "height": 5.65,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_65b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     50.36,
+     158.8
+    ],
+    [
+     38.3,
+     158.8
+    ],
+    [
+     38.3,
+     153.23
+    ],
+    [
+     50.36,
+     153.23
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_66a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -98.6,
+     -107.77
+    ],
+    [
+     -109.32,
+     -115.01
+    ],
+    [
+     -104.5,
+     -122.13
+    ],
+    [
+     -93.79,
+     -114.88
+    ]
+   ],
+   "height": 6.5,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_66b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -95.72,
+     -105.82
+    ],
+    [
+     -109.32,
+     -115.01
+    ],
+    [
+     -106.48,
+     -119.2
+    ],
+    [
+     -92.89,
+     -110.0
+    ]
+   ],
+   "height": 6.5,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_67a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -18.7,
+     -127.19
+    ],
+    [
+     -7.69,
+     -127.19
+    ],
+    [
+     -7.69,
+     -121.7
+    ],
+    [
+     -18.7,
+     -121.7
+    ]
+   ],
+   "height": 6.95,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_67b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -21.7,
+     -125.69
+    ],
+    [
+     -12.69,
+     -125.69
+    ],
+    [
+     -12.69,
+     -119.21
+    ],
+    [
+     -21.7,
+     -119.21
+    ]
+   ],
+   "height": 6.95,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_67c",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -18.7,
+     -127.19
+    ],
+    [
+     -3.69,
+     -127.19
+    ],
+    [
+     -3.69,
+     -123.7
+    ],
+    [
+     -18.7,
+     -123.7
+    ]
+   ],
+   "height": 3.0,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_68a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -116.33,
+     36.75
+    ],
+    [
+     -115.81,
+     49.32
+    ],
+    [
+     -126.82,
+     49.77
+    ],
+    [
+     -127.33,
+     37.2
+    ]
+   ],
+   "height": 5.76,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_69a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -115.78,
+     -41.11
+    ],
+    [
+     -100.01,
+     -36.42
+    ],
+    [
+     -101.56,
+     -31.2
+    ],
+    [
+     -117.34,
+     -35.89
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_69b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -110.61,
+     -37.51
+    ],
+    [
+     -94.36,
+     -32.67
+    ],
+    [
+     -95.49,
+     -28.87
+    ],
+    [
+     -111.74,
+     -33.71
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_69c",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -115.08,
+     -43.49
+    ],
+    [
+     -108.38,
+     -41.49
+    ],
+    [
+     -110.65,
+     -33.9
+    ],
+    [
+     -117.34,
+     -35.89
+    ]
+   ],
+   "height": 6.13,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_70a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -156.42,
+     -29.9
+    ],
+    [
+     -145.37,
+     -21.79
+    ],
+    [
+     -151.38,
+     -13.6
+    ],
+    [
+     -162.43,
+     -21.72
+    ]
+   ],
+   "height": 7.08,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_71a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     29.73,
+     -77.5
+    ],
+    [
+     18.31,
+     -80.62
+    ],
+    [
+     21.32,
+     -91.62
+    ],
+    [
+     32.74,
+     -88.5
+    ]
+   ],
+   "height": 6.32,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_72a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     120.15,
+     -111.03
+    ],
+    [
+     130.47,
+     -112.03
+    ],
+    [
+     131.24,
+     -104.02
+    ],
+    [
+     120.91,
+     -103.03
+    ]
+   ],
+   "height": 6.77,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_72b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     124.57,
+     -111.46
+    ],
+    [
+     130.47,
+     -112.03
+    ],
+    [
+     131.58,
+     -100.51
+    ],
+    [
+     125.68,
+     -99.95
+    ]
+   ],
+   "height": 6.77,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_72c",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     116.21,
+     -110.66
+    ],
+    [
+     130.47,
+     -112.03
+    ],
+    [
+     130.9,
+     -107.52
+    ],
+    [
+     116.64,
+     -106.15
+    ]
+   ],
+   "height": 3.0,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_73a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     5.64,
+     74.28
+    ],
+    [
+     14.75,
+     65.52
+    ],
+    [
+     22.16,
+     73.23
+    ],
+    [
+     13.06,
+     81.99
+    ]
+   ],
+   "height": 6.01,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_74a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     187.76,
+     -22.2
+    ],
+    [
+     177.49,
+     -28.42
+    ],
+    [
+     182.43,
+     -36.57
+    ],
+    [
+     192.69,
+     -30.34
+    ]
+   ],
+   "height": 6.46,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_74b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     189.89,
+     -20.9
+    ],
+    [
+     177.49,
+     -28.42
+    ],
+    [
+     181.39,
+     -34.85
+    ],
+    [
+     193.79,
+     -27.33
+    ]
+   ],
+   "height": 6.46,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_75a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     230.24,
+     11.45
+    ],
+    [
+     216.89,
+     12.71
+    ],
+    [
+     216.03,
+     3.55
+    ],
+    [
+     229.37,
+     2.29
+    ]
+   ],
+   "height": 6.9,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_76a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     190.67,
+     -42.65
+    ],
+    [
+     202.47,
+     -48.66
+    ],
+    [
+     207.06,
+     -39.64
+    ],
+    [
+     195.27,
+     -33.63
+    ]
+   ],
+   "height": 5.72,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_77a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     37.41,
+     -123.04
+    ],
+    [
+     41.93,
+     -110.85
+    ],
+    [
+     32.62,
+     -107.4
+    ],
+    [
+     28.1,
+     -119.59
+    ]
+   ],
+   "height": 6.09,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_78a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     170.87,
+     -62.76
+    ],
+    [
+     158.01,
+     -60.3
+    ],
+    [
+     156.13,
+     -70.16
+    ],
+    [
+     168.98,
+     -72.62
+    ]
+   ],
+   "height": 7.03,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_79a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     51.58,
+     -39.98
+    ],
+    [
+     58.45,
+     -29.85
+    ],
+    [
+     49.58,
+     -23.84
+    ],
+    [
+     42.71,
+     -33.97
+    ]
+   ],
+   "height": 5.83,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_80a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -73.19,
+     145.32
+    ],
+    [
+     -85.52,
+     146.34
+    ],
+    [
+     -86.36,
+     136.19
+    ],
+    [
+     -74.03,
+     135.17
+    ]
+   ],
+   "height": 6.72,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_81a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -7.25,
+     41.81
+    ],
+    [
+     5.6,
+     42.54
+    ],
+    [
+     5.04,
+     52.66
+    ],
+    [
+     -7.82,
+     51.94
+    ]
+   ],
+   "height": 7.16,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_82a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     12.51,
+     -47.77
+    ],
+    [
+     4.57,
+     -38.12
+    ],
+    [
+     -2.38,
+     -43.84
+    ],
+    [
+     5.55,
+     -53.49
+    ]
+   ],
+   "height": 5.94,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_83a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     46.34,
+     47.1
+    ],
+    [
+     55.94,
+     60.95
+    ],
+    [
+     50.06,
+     65.03
+    ],
+    [
+     40.45,
+     51.19
+    ]
+   ],
+   "height": 6.85,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_84a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     37.61,
+     -13.73
+    ],
+    [
+     24.87,
+     -7.76
+    ],
+    [
+     21.07,
+     -15.86
+    ],
+    [
+     33.82,
+     -21.83
+    ]
+   ],
+   "height": 5.68,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_85a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     133.81,
+     -35.03
+    ],
+    [
+     142.73,
+     -18.6
+    ],
+    [
+     136.94,
+     -15.45
+    ],
+    [
+     128.02,
+     -31.89
+    ]
+   ],
+   "height": 6.05,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_86a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     155.82,
+     -86.36
+    ],
+    [
+     168.05,
+     -87.61
+    ],
+    [
+     168.95,
+     -78.67
+    ],
+    [
+     156.73,
+     -77.43
+    ]
+   ],
+   "height": 6.98,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_86b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     153.86,
+     -86.17
+    ],
+    [
+     168.05,
+     -87.61
+    ],
+    [
+     168.7,
+     -81.16
+    ],
+    [
+     154.52,
+     -79.72
+    ]
+   ],
+   "height": 6.98,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_87a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     13.97,
+     -90.37
+    ],
+    [
+     12.33,
+     -82.56
+    ],
+    [
+     -0.57,
+     -85.28
+    ],
+    [
+     1.08,
+     -93.09
+    ]
+   ],
+   "height": 5.79,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_87b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     14.28,
+     -91.84
+    ],
+    [
+     12.12,
+     -81.59
+    ],
+    [
+     6.67,
+     -82.74
+    ],
+    [
+     8.83,
+     -92.99
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_88a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     178.37,
+     -10.48
+    ],
+    [
+     191.83,
+     -2.96
+    ],
+    [
+     187.93,
+     4.03
+    ],
+    [
+     174.47,
+     -3.49
+    ]
+   ],
+   "height": 6.67,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_89a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -107.32,
+     -27.71
+    ],
+    [
+     -114.51,
+     -25.59
+    ],
+    [
+     -116.2,
+     -31.3
+    ],
+    [
+     -109.01,
+     -33.42
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_89b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -111.1,
+     -28.15
+    ],
+    [
+     -116.85,
+     -26.45
+    ],
+    [
+     -118.82,
+     -33.11
+    ],
+    [
+     -113.07,
+     -34.81
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_89c",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -102.25,
+     -28.18
+    ],
+    [
+     -111.36,
+     -25.49
+    ],
+    [
+     -112.34,
+     -28.82
+    ],
+    [
+     -103.23,
+     -31.51
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_90a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -86.04,
+     -41.15
+    ],
+    [
+     -90.54,
+     -30.71
+    ],
+    [
+     -100.25,
+     -34.89
+    ],
+    [
+     -95.74,
+     -45.33
+    ]
+   ],
+   "height": 6.36,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_91a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -27.29,
+     119.63
+    ],
+    [
+     -28.35,
+     132.97
+    ],
+    [
+     -37.41,
+     132.24
+    ],
+    [
+     -36.35,
+     118.91
+    ]
+   ],
+   "height": 6.8,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_92a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     105.09,
+     -90.91
+    ],
+    [
+     101.41,
+     -77.74
+    ],
+    [
+     95.09,
+     -79.51
+    ],
+    [
+     98.77,
+     -92.68
+    ]
+   ],
+   "height": 6.05,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_92b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     105.09,
+     -90.91
+    ],
+    [
+     103.18,
+     -84.08
+    ],
+    [
+     92.48,
+     -87.07
+    ],
+    [
+     94.39,
+     -93.9
+    ]
+   ],
+   "height": 6.05,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_93a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -101.03,
+     39.02
+    ],
+    [
+     -91.26,
+     40.93
+    ],
+    [
+     -93.63,
+     53.1
+    ],
+    [
+     -103.4,
+     51.2
+    ]
+   ],
+   "height": 6.49,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_94a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -76.61,
+     -73.68
+    ],
+    [
+     -86.98,
+     -64.11
+    ],
+    [
+     -92.78,
+     -70.39
+    ],
+    [
+     -82.4,
+     -79.95
+    ]
+   ],
+   "height": 6.94,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_95a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     15.64,
+     137.2
+    ],
+    [
+     9.24,
+     127.08
+    ],
+    [
+     17.72,
+     121.72
+    ],
+    [
+     24.12,
+     131.84
+    ]
+   ],
+   "height": 6.18,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_96a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     -5.32,
+     25.56
+    ],
+    [
+     -6.08,
+     38.47
+    ],
+    [
+     -15.35,
+     37.92
+    ],
+    [
+     -14.59,
+     25.01
+    ]
+   ],
+   "height": 6.62,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_97a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     149.38,
+     120.01
+    ],
+    [
+     152.04,
+     107.06
+    ],
+    [
+     160.85,
+     108.87
+    ],
+    [
+     158.18,
+     121.82
+    ]
+   ],
+   "height": 7.07,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_98a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     152.91,
+     105.9
+    ],
+    [
+     141.42,
+     103.29
+    ],
+    [
+     143.57,
+     93.85
+    ],
+    [
+     155.06,
+     96.46
+    ]
+   ],
+   "height": 6.31,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_99a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -144.61,
+     80.99
+    ],
+    [
+     -147.55,
+     81.76
+    ],
+    [
+     -151.52,
+     66.55
+    ],
+    [
+     -148.58,
+     65.78
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_99b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -146.4,
+     74.12
+    ],
+    [
+     -153.75,
+     76.04
+    ],
+    [
+     -155.03,
+     71.14
+    ],
+    [
+     -147.68,
+     69.22
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_99c",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -145.34,
+     70.18
+    ],
+    [
+     -149.75,
+     71.33
+    ],
+    [
+     -151.16,
+     65.93
+    ],
+    [
+     -146.75,
+     64.78
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_100a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -76.1,
+     96.17
+    ],
+    [
+     -83.93,
+     104.49
+    ],
+    [
+     -91.16,
+     97.69
+    ],
+    [
+     -83.33,
+     89.38
+    ]
+   ],
+   "height": 6.0,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_101a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -171.49,
+     6.63
+    ],
+    [
+     -166.62,
+     -1.67
+    ],
+    [
+     -156.09,
+     4.52
+    ],
+    [
+     -160.96,
+     12.82
+    ]
+   ],
+   "height": 6.44,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_102a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     229.02,
+     27.16
+    ],
+    [
+     219.14,
+     37.59
+    ],
+    [
+     214.53,
+     33.23
+    ],
+    [
+     224.42,
+     22.8
+    ]
+   ],
+   "height": 6.89,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_102b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     225.27,
+     31.11
+    ],
+    [
+     219.14,
+     37.59
+    ],
+    [
+     213.12,
+     31.89
+    ],
+    [
+     219.25,
+     25.42
+    ]
+   ],
+   "height": 6.89,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_103a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     26.01,
+     149.43
+    ],
+    [
+     19.15,
+     140.79
+    ],
+    [
+     27.04,
+     134.52
+    ],
+    [
+     33.91,
+     143.16
+    ]
+   ],
+   "height": 6.13,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_104a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     21.34,
+     -104.63
+    ],
+    [
+     10.17,
+     -103.02
+    ],
+    [
+     8.74,
+     -112.97
+    ],
+    [
+     19.91,
+     -114.58
+    ]
+   ],
+   "height": 6.58,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_105a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     111.4,
+     -69.02
+    ],
+    [
+     119.09,
+     -81.21
+    ],
+    [
+     125.69,
+     -77.05
+    ],
+    [
+     118.0,
+     -64.86
+    ]
+   ],
+   "height": 7.02,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_106a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     6.04,
+     -28.71
+    ],
+    [
+     -5.99,
+     -31.64
+    ],
+    [
+     -3.88,
+     -40.32
+    ],
+    [
+     8.14,
+     -37.4
+    ]
+   ],
+   "height": 5.82,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_107a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -38.68,
+     69.38
+    ],
+    [
+     -19.04,
+     71.83
+    ],
+    [
+     -19.73,
+     77.38
+    ],
+    [
+     -39.37,
+     74.92
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_108a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     93.29,
+     133.69
+    ],
+    [
+     101.79,
+     134.31
+    ],
+    [
+     101.13,
+     143.38
+    ],
+    [
+     92.63,
+     142.76
+    ]
+   ],
+   "height": 6.56,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_108b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     95.81,
+     140.46
+    ],
+    [
+     102.31,
+     140.93
+    ],
+    [
+     102.02,
+     144.97
+    ],
+    [
+     95.52,
+     144.49
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_109a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     128.34,
+     8.2
+    ],
+    [
+     142.14,
+     32.42
+    ],
+    [
+     138.72,
+     34.37
+    ],
+    [
+     124.91,
+     10.15
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_110a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     119.61,
+     116.62
+    ],
+    [
+     118.89,
+     101.5
+    ],
+    [
+     125.19,
+     101.2
+    ],
+    [
+     125.91,
+     116.32
+    ]
+   ],
+   "height": 6.84,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_111a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     99.63,
+     -27.21
+    ],
+    [
+     104.23,
+     -17.4
+    ],
+    [
+     95.62,
+     -13.36
+    ],
+    [
+     91.02,
+     -23.17
+    ]
+   ],
+   "height": 6.08,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_112a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -25.81,
+     -123.68
+    ],
+    [
+     -20.63,
+     -114.75
+    ],
+    [
+     -28.84,
+     -109.99
+    ],
+    [
+     -34.02,
+     -118.91
+    ]
+   ],
+   "height": 6.53,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_113a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     198.28,
+     41.1
+    ],
+    [
+     199.63,
+     29.2
+    ],
+    [
+     208.15,
+     30.17
+    ],
+    [
+     206.79,
+     42.07
+    ]
+   ],
+   "height": 6.97,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_114a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     82.4,
+     129.47
+    ],
+    [
+     84.21,
+     139.73
+    ],
+    [
+     76.41,
+     141.11
+    ],
+    [
+     74.59,
+     130.85
+    ]
+   ],
+   "height": 6.22,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_114b",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     81.45,
+     124.09
+    ],
+    [
+     84.21,
+     139.73
+    ],
+    [
+     80.31,
+     140.42
+    ],
+    [
+     77.55,
+     124.78
+    ]
+   ],
+   "height": 3.0,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_115a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     123.72,
+     53.8
+    ],
+    [
+     120.84,
+     43.75
+    ],
+    [
+     130.33,
+     41.03
+    ],
+    [
+     133.21,
+     51.07
+    ]
+   ],
+   "height": 6.66,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_116a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -129.73,
+     -51.72
+    ],
+    [
+     -125.34,
+     -62.25
+    ],
+    [
+     -117.88,
+     -59.13
+    ],
+    [
+     -122.27,
+     -48.61
+    ]
+   ],
+   "height": 7.1,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_117a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     48.57,
+     -75.29
+    ],
+    [
+     33.0,
+     -73.85
+    ],
+    [
+     32.41,
+     -80.23
+    ],
+    [
+     47.99,
+     -81.67
+    ]
+   ],
+   "height": 5.89,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_118a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     181.82,
+     -50.96
+    ],
+    [
+     177.3,
+     -47.74
+    ],
+    [
+     169.69,
+     -58.41
+    ],
+    [
+     174.22,
+     -61.63
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_118b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     181.82,
+     -50.96
+    ],
+    [
+     173.59,
+     -45.1
+    ],
+    [
+     170.08,
+     -50.02
+    ],
+    [
+     178.31,
+     -55.89
+    ]
+   ],
+   "height": 6.26,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_119a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -29.46,
+     158.91
+    ],
+    [
+     -39.68,
+     160.51
+    ],
+    [
+     -41.03,
+     151.9
+    ],
+    [
+     -30.81,
+     150.3
+    ]
+   ],
+   "height": 5.63,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_120a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     81.42,
+     -87.15
+    ],
+    [
+     84.06,
+     -97.17
+    ],
+    [
+     93.27,
+     -94.74
+    ],
+    [
+     90.63,
+     -84.73
+    ]
+   ],
+   "height": 6.48,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_121a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -131.83,
+     -37.32
+    ],
+    [
+     -142.02,
+     -42.2
+    ],
+    [
+     -138.21,
+     -50.14
+    ],
+    [
+     -128.03,
+     -45.26
+    ]
+   ],
+   "height": 6.37,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_122a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -136.65,
+     23.1
+    ],
+    [
+     -142.36,
+     35.51
+    ],
+    [
+     -148.8,
+     32.54
+    ],
+    [
+     -143.08,
+     20.14
+    ]
+   ],
+   "height": 6.17,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_123a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     88.46,
+     -46.52
+    ],
+    [
+     77.56,
+     -51.67
+    ],
+    [
+     81.06,
+     -59.06
+    ],
+    [
+     91.95,
+     -53.92
+    ]
+   ],
+   "height": 6.61,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_124a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -15.15,
+     130.67
+    ],
+    [
+     -26.09,
+     131.69
+    ],
+    [
+     -26.77,
+     124.36
+    ],
+    [
+     -15.83,
+     123.34
+    ]
+   ],
+   "height": 7.06,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_125a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     52.64,
+     143.55
+    ],
+    [
+     59.63,
+     154.31
+    ],
+    [
+     53.32,
+     158.41
+    ],
+    [
+     46.33,
+     147.65
+    ]
+   ],
+   "height": 5.85,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_126a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     32.56,
+     126.0
+    ],
+    [
+     46.52,
+     117.13
+    ],
+    [
+     48.13,
+     119.66
+    ],
+    [
+     34.16,
+     128.53
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_126b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     39.95,
+     107.71
+    ],
+    [
+     42.91,
+     105.83
+    ],
+    [
+     50.13,
+     117.2
+    ],
+    [
+     47.17,
+     119.08
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_127a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -109.32,
+     -101.35
+    ],
+    [
+     -115.99,
+     -90.58
+    ],
+    [
+     -122.12,
+     -94.38
+    ],
+    [
+     -115.45,
+     -105.14
+    ]
+   ],
+   "height": 6.59,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_128a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     124.52,
+     61.5
+    ],
+    [
+     126.43,
+     71.49
+    ],
+    [
+     118.11,
+     73.09
+    ],
+    [
+     116.19,
+     63.1
+    ]
+   ],
+   "height": 6.43,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_129a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     104.15,
+     141.93
+    ],
+    [
+     115.13,
+     148.51
+    ],
+    [
+     112.12,
+     153.53
+    ],
+    [
+     101.14,
+     146.95
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_130a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     107.72,
+     96.26
+    ],
+    [
+     105.03,
+     106.09
+    ],
+    [
+     97.15,
+     103.93
+    ],
+    [
+     99.84,
+     94.1
+    ]
+   ],
+   "height": 5.7,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_131a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -125.51,
+     91.9
+    ],
+    [
+     -115.65,
+     91.73
+    ],
+    [
+     -115.49,
+     100.67
+    ],
+    [
+     -125.36,
+     100.84
+    ]
+   ],
+   "height": 6.07,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_132a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     130.96,
+     -62.12
+    ],
+    [
+     140.06,
+     -53.95
+    ],
+    [
+     135.2,
+     -48.53
+    ],
+    [
+     126.09,
+     -56.7
+    ]
+   ],
+   "height": 7.01,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_133a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     33.3,
+     155.55
+    ],
+    [
+     27.37,
+     148.05
+    ],
+    [
+     34.56,
+     142.36
+    ],
+    [
+     40.5,
+     149.87
+    ]
+   ],
+   "height": 5.81,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_134a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -54.06,
+     114.1
+    ],
+    [
+     -49.76,
+     103.38
+    ],
+    [
+     -42.92,
+     106.13
+    ],
+    [
+     -47.22,
+     116.84
+    ]
+   ],
+   "height": 6.7,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_135a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -83.89,
+     107.06
+    ],
+    [
+     -78.94,
+     115.64
+    ],
+    [
+     -86.35,
+     119.92
+    ],
+    [
+     -91.31,
+     111.34
+    ]
+   ],
+   "height": 7.14,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_136a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     91.1,
+     3.59
+    ],
+    [
+     85.49,
+     -9.71
+    ],
+    [
+     91.0,
+     -12.04
+    ],
+    [
+     96.61,
+     1.27
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_137a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     173.59,
+     -45.1
+    ],
+    [
+     181.29,
+     -50.59
+    ],
+    [
+     186.61,
+     -43.12
+    ],
+    [
+     178.91,
+     -37.64
+    ]
+   ],
+   "height": 6.29,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_138a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     72.8,
+     -103.64
+    ],
+    [
+     65.02,
+     -99.49
+    ],
+    [
+     61.55,
+     -105.99
+    ],
+    [
+     69.33,
+     -110.14
+    ]
+   ],
+   "height": 5.66,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_139a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -35.84,
+     42.92
+    ],
+    [
+     -45.71,
+     42.32
+    ],
+    [
+     -45.21,
+     34.07
+    ],
+    [
+     -35.35,
+     34.66
+    ]
+   ],
+   "height": 6.52,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_140a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -86.42,
+     138.0
+    ],
+    [
+     -91.99,
+     138.45
+    ],
+    [
+     -92.94,
+     126.75
+    ],
+    [
+     -87.37,
+     126.3
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_140b",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -86.42,
+     138.0
+    ],
+    [
+     -94.01,
+     138.62
+    ],
+    [
+     -94.51,
+     132.51
+    ],
+    [
+     -86.92,
+     131.89
+    ]
+   ],
+   "height": 6.4,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_141a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     141.95,
+     -53.54
+    ],
+    [
+     148.28,
+     -47.64
+    ],
+    [
+     141.9,
+     -40.81
+    ],
+    [
+     135.57,
+     -46.71
+    ]
+   ],
+   "height": 6.2,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_142a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     153.65,
+     -40.25
+    ],
+    [
+     159.41,
+     -34.1
+    ],
+    [
+     152.99,
+     -28.09
+    ],
+    [
+     147.23,
+     -34.24
+    ]
+   ],
+   "height": 6.14,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_143a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     113.48,
+     -77.28
+    ],
+    [
+     103.77,
+     -81.56
+    ],
+    [
+     106.8,
+     -88.45
+    ],
+    [
+     116.52,
+     -84.17
+    ]
+   ],
+   "height": 7.09,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_144a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -161.16,
+     -76.3
+    ],
+    [
+     -155.53,
+     -88.28
+    ],
+    [
+     -150.1,
+     -85.73
+    ],
+    [
+     -155.73,
+     -73.75
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_145a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -119.58,
+     29.38
+    ],
+    [
+     -130.98,
+     27.62
+    ],
+    [
+     -130.09,
+     21.83
+    ],
+    [
+     -118.69,
+     23.58
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_146a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     103.95,
+     67.34
+    ],
+    [
+     95.18,
+     71.24
+    ],
+    [
+     91.88,
+     63.83
+    ],
+    [
+     100.65,
+     59.93
+    ]
+   ],
+   "height": 6.02,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_147a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     163.61,
+     -19.64
+    ],
+    [
+     172.01,
+     -12.48
+    ],
+    [
+     168.07,
+     -7.86
+    ],
+    [
+     159.67,
+     -15.02
+    ]
+   ],
+   "height": 6.47,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_148a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -161.45,
+     58.41
+    ],
+    [
+     -155.14,
+     42.51
+    ],
+    [
+     -150.91,
+     44.19
+    ],
+    [
+     -157.23,
+     60.09
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_149a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -136.52,
+     74.33
+    ],
+    [
+     -122.8,
+     77.46
+    ],
+    [
+     -124.03,
+     82.84
+    ],
+    [
+     -137.75,
+     79.71
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_150a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -134.76,
+     50.93
+    ],
+    [
+     -143.47,
+     63.12
+    ],
+    [
+     -147.14,
+     60.49
+    ],
+    [
+     -138.43,
+     48.31
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_151a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     102.71,
+     -127.19
+    ],
+    [
+     106.23,
+     -127.19
+    ],
+    [
+     106.23,
+     -117.31
+    ],
+    [
+     102.71,
+     -117.31
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_152a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     142.75,
+     74.42
+    ],
+    [
+     133.42,
+     73.86
+    ],
+    [
+     133.9,
+     65.65
+    ],
+    [
+     143.24,
+     66.2
+    ]
+   ],
+   "height": 5.84,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_153a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -89.53,
+     65.1
+    ],
+    [
+     -95.87,
+     56.85
+    ],
+    [
+     -91.1,
+     53.18
+    ],
+    [
+     -84.75,
+     61.43
+    ]
+   ],
+   "height": 6.21,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_154a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -53.41,
+     135.55
+    ],
+    [
+     -53.5,
+     143.27
+    ],
+    [
+     -63.15,
+     143.17
+    ],
+    [
+     -63.06,
+     135.44
+    ]
+   ],
+   "height": 7.18,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_155a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     71.83,
+     -76.71
+    ],
+    [
+     76.89,
+     -69.1
+    ],
+    [
+     71.14,
+     -65.28
+    ],
+    [
+     66.09,
+     -72.89
+    ]
+   ],
+   "height": 6.42,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_156a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     187.91,
+     -41.3
+    ],
+    [
+     181.15,
+     -50.69
+    ],
+    [
+     185.85,
+     -54.07
+    ],
+    [
+     192.61,
+     -44.69
+    ]
+   ],
+   "height": 3.2,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_157a",
+   "name": "Scheune",
+   "art": "scheune",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     214.84,
+     -31.37
+    ],
+    [
+     212.94,
+     -25.12
+    ],
+    [
+     205.28,
+     -27.45
+    ],
+    [
+     207.18,
+     -33.7
+    ]
+   ],
+   "height": 5.69,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_158a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     143.28,
+     -18.89
+    ],
+    [
+     147.81,
+     -10.13
+    ],
+    [
+     141.4,
+     -6.82
+    ],
+    [
+     136.87,
+     -15.58
+    ]
+   ],
+   "height": 2.88,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_159a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     136.67,
+     35.66
+    ],
+    [
+     138.62,
+     42.42
+    ],
+    [
+     131.25,
+     44.55
+    ],
+    [
+     129.3,
+     37.78
+    ]
+   ],
+   "height": 3.03,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_160a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     55.65,
+     74.96
+    ],
+    [
+     51.73,
+     67.37
+    ],
+    [
+     58.65,
+     63.8
+    ],
+    [
+     62.57,
+     71.39
+    ]
+   ],
+   "height": 2.78,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_161a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     14.0,
+     87.61
+    ],
+    [
+     20.61,
+     87.71
+    ],
+    [
+     20.51,
+     94.86
+    ],
+    [
+     13.9,
+     94.76
+    ]
+   ],
+   "height": 2.93,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_161b",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     8.91,
+     87.54
+    ],
+    [
+     20.61,
+     87.71
+    ],
+    [
+     20.56,
+     91.28
+    ],
+    [
+     8.86,
+     91.12
+    ]
+   ],
+   "height": 2.93,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_162a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "putz",
+   "footprint": [
+    [
+     206.66,
+     -22.43
+    ],
+    [
+     203.57,
+     -12.6
+    ],
+    [
+     197.23,
+     -14.6
+    ],
+    [
+     200.32,
+     -24.42
+    ]
+   ],
+   "height": 7.13,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_163a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -100.24,
+     -125.75
+    ],
+    [
+     -89.64,
+     -118.78
+    ],
+    [
+     -92.41,
+     -114.57
+    ],
+    [
+     -103.01,
+     -121.54
+    ]
+   ],
+   "height": 2.82,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_164a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -125.46,
+     76.86
+    ],
+    [
+     -138.94,
+     73.78
+    ],
+    [
+     -138.04,
+     69.84
+    ],
+    [
+     -124.56,
+     72.92
+    ]
+   ],
+   "height": 2.97,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_165a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -74.54,
+     -85.53
+    ],
+    [
+     -69.45,
+     -80.05
+    ],
+    [
+     -74.83,
+     -75.05
+    ],
+    [
+     -79.92,
+     -80.53
+    ]
+   ],
+   "height": 2.72,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_166a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -84.73,
+     -118.25
+    ],
+    [
+     -78.18,
+     -125.37
+    ],
+    [
+     -73.6,
+     -121.16
+    ],
+    [
+     -80.15,
+     -114.03
+    ]
+   ],
+   "height": 2.87,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_167a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -6.71,
+     66.33
+    ],
+    [
+     -17.47,
+     65.31
+    ],
+    [
+     -16.91,
+     59.42
+    ],
+    [
+     -6.15,
+     60.44
+    ]
+   ],
+   "height": 3.02,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_168a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -159.29,
+     85.46
+    ],
+    [
+     -156.67,
+     95.54
+    ],
+    [
+     -162.59,
+     97.08
+    ],
+    [
+     -165.22,
+     87.01
+    ]
+   ],
+   "height": 2.76,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_169a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -142.84,
+     18.17
+    ],
+    [
+     -138.38,
+     9.89
+    ],
+    [
+     -132.47,
+     13.08
+    ],
+    [
+     -136.93,
+     21.35
+    ]
+   ],
+   "height": 6.64,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_170a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -110.74,
+     -48.83
+    ],
+    [
+     -101.41,
+     -45.06
+    ],
+    [
+     -103.71,
+     -39.37
+    ],
+    [
+     -113.03,
+     -43.14
+    ]
+   ],
+   "height": 3.06,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_171a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -167.11,
+     101.16
+    ],
+    [
+     -169.41,
+     92.28
+    ],
+    [
+     -164.09,
+     90.9
+    ],
+    [
+     -161.79,
+     99.78
+    ]
+   ],
+   "height": 2.81,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_172a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -102.52,
+     14.42
+    ],
+    [
+     -102.06,
+     26.29
+    ],
+    [
+     -107.05,
+     26.49
+    ],
+    [
+     -107.52,
+     14.62
+    ]
+   ],
+   "height": 2.96,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_173a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -8.16,
+     38.34
+    ],
+    [
+     -8.71,
+     46.56
+    ],
+    [
+     -15.9,
+     46.07
+    ],
+    [
+     -15.35,
+     37.86
+    ]
+   ],
+   "height": 2.7,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_174a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -30.73,
+     150.32
+    ],
+    [
+     -41.28,
+     151.94
+    ],
+    [
+     -42.11,
+     146.52
+    ],
+    [
+     -31.57,
+     144.9
+    ]
+   ],
+   "height": 2.85,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_175a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -35.26,
+     -127.19
+    ],
+    [
+     -27.8,
+     -127.19
+    ],
+    [
+     -27.8,
+     -122.22
+    ],
+    [
+     -35.26,
+     -122.22
+    ]
+   ],
+   "height": 3.0,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_176a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -70.94,
+     -116.26
+    ],
+    [
+     -76.78,
+     -110.16
+    ],
+    [
+     -80.61,
+     -113.83
+    ],
+    [
+     -74.77,
+     -119.93
+    ]
+   ],
+   "height": 2.75,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_177a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     96.08,
+     -26.94
+    ],
+    [
+     91.21,
+     -36.08
+    ],
+    [
+     96.06,
+     -38.66
+    ],
+    [
+     100.93,
+     -29.52
+    ]
+   ],
+   "height": 2.9,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_178a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     37.69,
+     133.57
+    ],
+    [
+     31.06,
+     137.94
+    ],
+    [
+     27.56,
+     132.63
+    ],
+    [
+     34.19,
+     128.26
+    ]
+   ],
+   "height": 3.04,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_179a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     104.07,
+     -17.75
+    ],
+    [
+     99.33,
+     -27.85
+    ],
+    [
+     102.84,
+     -29.5
+    ],
+    [
+     107.58,
+     -19.39
+    ]
+   ],
+   "height": 2.79,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_180a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     152.93,
+     105.19
+    ],
+    [
+     155.01,
+     96.68
+    ],
+    [
+     161.26,
+     98.21
+    ],
+    [
+     159.19,
+     106.72
+    ]
+   ],
+   "height": 2.94,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_181a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     141.86,
+     -40.8
+    ],
+    [
+     147.3,
+     -46.62
+    ],
+    [
+     152.4,
+     -41.86
+    ],
+    [
+     146.96,
+     -36.03
+    ]
+   ],
+   "height": 3.09,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_182a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     180.09,
+     5.8
+    ],
+    [
+     171.71,
+     1.24
+    ],
+    [
+     174.27,
+     -3.48
+    ],
+    [
+     182.66,
+     1.07
+    ]
+   ],
+   "height": 2.84,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_183a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     10.98,
+     -75.88
+    ],
+    [
+     2.3,
+     -77.63
+    ],
+    [
+     3.42,
+     -83.15
+    ],
+    [
+     12.1,
+     -81.4
+    ]
+   ],
+   "height": 2.98,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_184a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -10.04,
+     -12.11
+    ],
+    [
+     -11.21,
+     -4.78
+    ],
+    [
+     -17.79,
+     -5.83
+    ],
+    [
+     -16.63,
+     -13.16
+    ]
+   ],
+   "height": 2.73,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_185a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     129.94,
+     113.15
+    ],
+    [
+     133.46,
+     124.67
+    ],
+    [
+     129.95,
+     125.74
+    ],
+    [
+     126.44,
+     114.22
+    ]
+   ],
+   "height": 2.88,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_186a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     130.46,
+     -113.69
+    ],
+    [
+     137.61,
+     -114.37
+    ],
+    [
+     138.29,
+     -107.17
+    ],
+    [
+     131.14,
+     -106.49
+    ]
+   ],
+   "height": 3.03,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_187a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     130.26,
+     41.05
+    ],
+    [
+     120.84,
+     43.76
+    ],
+    [
+     119.34,
+     38.56
+    ],
+    [
+     128.76,
+     35.85
+    ]
+   ],
+   "height": 2.78,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_188a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     134.14,
+     65.74
+    ],
+    [
+     133.53,
+     72.62
+    ],
+    [
+     127.55,
+     72.09
+    ],
+    [
+     128.16,
+     65.21
+    ]
+   ],
+   "height": 6.67,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_189a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     115.16,
+     -60.65
+    ],
+    [
+     121.37,
+     -70.51
+    ],
+    [
+     124.82,
+     -68.34
+    ],
+    [
+     118.6,
+     -58.48
+    ]
+   ],
+   "height": 3.07,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_190a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     195.32,
+     7.67
+    ],
+    [
+     187.99,
+     3.92
+    ],
+    [
+     190.57,
+     -1.13
+    ],
+    [
+     197.9,
+     2.61
+    ]
+   ],
+   "height": 2.82,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_191a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -150.87,
+     -60.72
+    ],
+    [
+     -146.38,
+     -71.52
+    ],
+    [
+     -142.43,
+     -69.88
+    ],
+    [
+     -146.92,
+     -59.08
+    ]
+   ],
+   "height": 2.97,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_192a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -43.83,
+     130.75
+    ],
+    [
+     -41.98,
+     123.86
+    ],
+    [
+     -36.6,
+     125.3
+    ],
+    [
+     -38.45,
+     132.2
+    ]
+   ],
+   "height": 2.72,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_193a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -166.96,
+     79.41
+    ],
+    [
+     -161.08,
+     77.98
+    ],
+    [
+     -159.23,
+     85.61
+    ],
+    [
+     -165.1,
+     87.04
+    ]
+   ],
+   "height": 2.86,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_194a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -13.24,
+     10.23
+    ],
+    [
+     -12.42,
+     0.51
+    ],
+    [
+     -7.49,
+     0.92
+    ],
+    [
+     -8.3,
+     10.65
+    ]
+   ],
+   "height": 3.01,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_195a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -144.45,
+     40.05
+    ],
+    [
+     -152.71,
+     36.26
+    ],
+    [
+     -150.61,
+     31.69
+    ],
+    [
+     -142.35,
+     35.48
+    ]
+   ],
+   "height": 2.76,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_196a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -95.1,
+     94.16
+    ],
+    [
+     -89.31,
+     88.0
+    ],
+    [
+     -85.44,
+     91.65
+    ],
+    [
+     -91.22,
+     97.8
+    ]
+   ],
+   "height": 2.91,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_197a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     101.54,
+     -32.49
+    ],
+    [
+     108.04,
+     -35.84
+    ],
+    [
+     110.63,
+     -30.81
+    ],
+    [
+     104.13,
+     -27.45
+    ]
+   ],
+   "height": 3.06,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_198a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     129.61,
+     146.98
+    ],
+    [
+     136.89,
+     144.85
+    ],
+    [
+     138.58,
+     150.63
+    ],
+    [
+     131.3,
+     152.76
+    ]
+   ],
+   "height": 2.8,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_199a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -46.46,
+     114.95
+    ],
+    [
+     -43.76,
+     108.2
+    ],
+    [
+     -38.79,
+     110.18
+    ],
+    [
+     -41.49,
+     116.93
+    ]
+   ],
+   "height": 2.95,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_200a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -66.28,
+     -86.61
+    ],
+    [
+     -59.92,
+     -83.51
+    ],
+    [
+     -62.56,
+     -78.1
+    ],
+    [
+     -68.91,
+     -81.2
+    ]
+   ],
+   "height": 2.7,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_201a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     112.08,
+     40.04
+    ],
+    [
+     114.32,
+     47.02
+    ],
+    [
+     108.65,
+     48.84
+    ],
+    [
+     106.41,
+     41.86
+    ]
+   ],
+   "height": 2.85,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_202a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -14.97,
+     -41.08
+    ],
+    [
+     -16.58,
+     -34.22
+    ],
+    [
+     -22.59,
+     -35.63
+    ],
+    [
+     -20.98,
+     -42.49
+    ]
+   ],
+   "height": 3.0,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_203a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     132.95,
+     -43.88
+    ],
+    [
+     126.84,
+     -49.39
+    ],
+    [
+     130.3,
+     -53.22
+    ],
+    [
+     136.41,
+     -47.71
+    ]
+   ],
+   "height": 2.74,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_204a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -156.57,
+     96.02
+    ],
+    [
+     -155.15,
+     102.75
+    ],
+    [
+     -161.13,
+     104.01
+    ],
+    [
+     -162.55,
+     97.28
+    ]
+   ],
+   "height": 2.89,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_205a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -96.1,
+     -53.41
+    ],
+    [
+     -91.13,
+     -63.6
+    ],
+    [
+     -88.52,
+     -62.33
+    ],
+    [
+     -93.49,
+     -52.13
+    ]
+   ],
+   "height": 3.04,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_206a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -115.23,
+     104.51
+    ],
+    [
+     -125.54,
+     105.41
+    ],
+    [
+     -125.89,
+     101.38
+    ],
+    [
+     -115.58,
+     100.48
+    ]
+   ],
+   "height": 2.79,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_207a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -73.7,
+     -121.47
+    ],
+    [
+     -68.29,
+     -125.05
+    ],
+    [
+     -66.07,
+     -121.7
+    ],
+    [
+     -71.48,
+     -118.12
+    ]
+   ],
+   "height": 2.94,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_208a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -65.22,
+     -126.68
+    ],
+    [
+     -59.61,
+     -122.56
+    ],
+    [
+     -61.36,
+     -120.18
+    ],
+    [
+     -66.97,
+     -124.3
+    ]
+   ],
+   "height": 3.08,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_209a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -127.82,
+     50.52
+    ],
+    [
+     -120.64,
+     51.34
+    ],
+    [
+     -121.22,
+     56.4
+    ],
+    [
+     -128.39,
+     55.58
+    ]
+   ],
+   "height": 2.83,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_210a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     169.47,
+     97.91
+    ],
+    [
+     167.74,
+     103.49
+    ],
+    [
+     162.64,
+     101.91
+    ],
+    [
+     164.37,
+     96.33
+    ]
+   ],
+   "height": 2.98,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_211a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     122.28,
+     -63.22
+    ],
+    [
+     127.04,
+     -60.49
+    ],
+    [
+     124.19,
+     -55.52
+    ],
+    [
+     119.43,
+     -58.24
+    ]
+   ],
+   "height": 2.73,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_212a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     119.83,
+     -29.01
+    ],
+    [
+     114.65,
+     -24.73
+    ],
+    [
+     111.3,
+     -28.78
+    ],
+    [
+     116.47,
+     -33.06
+    ]
+   ],
+   "height": 2.88,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_213a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     35.83,
+     112.22
+    ],
+    [
+     32.89,
+     107.38
+    ],
+    [
+     37.44,
+     104.62
+    ],
+    [
+     40.38,
+     109.46
+    ]
+   ],
+   "height": 3.02,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_214a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     18.17,
+     -127.19
+    ],
+    [
+     27.71,
+     -127.19
+    ],
+    [
+     27.71,
+     -124.8
+    ],
+    [
+     18.17,
+     -124.8
+    ]
+   ],
+   "height": 2.77,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_215a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     169.87,
+     -58.52
+    ],
+    [
+     173.94,
+     -52.8
+    ],
+    [
+     170.03,
+     -50.02
+    ],
+    [
+     165.96,
+     -55.74
+    ]
+   ],
+   "height": 2.92,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_216a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     107.73,
+     96.26
+    ],
+    [
+     102.99,
+     95.02
+    ],
+    [
+     104.15,
+     90.58
+    ],
+    [
+     108.9,
+     91.83
+    ]
+   ],
+   "height": 3.07,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_217a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     205.37,
+     -32.76
+    ],
+    [
+     202.87,
+     -37.68
+    ],
+    [
+     208.14,
+     -40.36
+    ],
+    [
+     210.64,
+     -35.44
+    ]
+   ],
+   "height": 2.82,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_218a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -67.09,
+     143.61
+    ],
+    [
+     -67.04,
+     135.44
+    ],
+    [
+     -63.34,
+     135.46
+    ],
+    [
+     -63.38,
+     143.63
+    ]
+   ],
+   "height": 2.96,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_219a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     27.45,
+     -110.98
+    ],
+    [
+     20.52,
+     -110.04
+    ],
+    [
+     19.9,
+     -114.63
+    ],
+    [
+     26.83,
+     -115.56
+    ]
+   ],
+   "height": 2.71,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_220a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     51.88,
+     16.2
+    ],
+    [
+     45.72,
+     21.61
+    ],
+    [
+     43.65,
+     19.25
+    ],
+    [
+     49.81,
+     13.85
+    ]
+   ],
+   "height": 2.86,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_221a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -93.72,
+     142.66
+    ],
+    [
+     -86.35,
+     142.07
+    ],
+    [
+     -86.01,
+     146.34
+    ],
+    [
+     -93.38,
+     146.94
+    ]
+   ],
+   "height": 3.01,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_222a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -115.63,
+     91.73
+    ],
+    [
+     -122.62,
+     91.85
+    ],
+    [
+     -122.68,
+     88.64
+    ],
+    [
+     -115.68,
+     88.52
+    ]
+   ],
+   "height": 2.76,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_223a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -127.32,
+     -46.41
+    ],
+    [
+     -122.52,
+     -44.09
+    ],
+    [
+     -125.03,
+     -38.91
+    ],
+    [
+     -129.83,
+     -41.23
+    ]
+   ],
+   "height": 2.9,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_224a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     18.07,
+     -45.67
+    ],
+    [
+     24.91,
+     -40.7
+    ],
+    [
+     22.77,
+     -37.76
+    ],
+    [
+     15.93,
+     -42.73
+    ]
+   ],
+   "height": 3.05,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_225a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     76.9,
+     -62.29
+    ],
+    [
+     81.58,
+     -59.79
+    ],
+    [
+     78.94,
+     -54.85
+    ],
+    [
+     74.26,
+     -57.35
+    ]
+   ],
+   "height": 2.8,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_226a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     23.85,
+     62.43
+    ],
+    [
+     21.05,
+     55.89
+    ],
+    [
+     25.05,
+     54.18
+    ],
+    [
+     27.86,
+     60.72
+    ]
+   ],
+   "height": 2.95,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_227a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     17.84,
+     -118.05
+    ],
+    [
+     25.86,
+     -119.19
+    ],
+    [
+     26.4,
+     -115.46
+    ],
+    [
+     18.37,
+     -114.31
+    ]
+   ],
+   "height": 3.1,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_228a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -86.35,
+     142.07
+    ],
+    [
+     -93.72,
+     142.66
+    ],
+    [
+     -94.04,
+     138.59
+    ],
+    [
+     -86.68,
+     138.0
+    ]
+   ],
+   "height": 2.84,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_229a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     176.47,
+     -41.08
+    ],
+    [
+     171.56,
+     -37.56
+    ],
+    [
+     168.68,
+     -41.59
+    ],
+    [
+     173.59,
+     -45.1
+    ]
+   ],
+   "height": 2.99,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_230a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -112.87,
+     66.78
+    ],
+    [
+     -110.71,
+     69.62
+    ],
+    [
+     -115.04,
+     72.91
+    ],
+    [
+     -117.19,
+     70.07
+    ]
+   ],
+   "height": 2.74,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_231a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     142.73,
+     74.41
+    ],
+    [
+     143.24,
+     66.19
+    ],
+    [
+     146.84,
+     66.41
+    ],
+    [
+     146.33,
+     74.64
+    ]
+   ],
+   "height": 2.89,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_232a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     73.55,
+     83.98
+    ],
+    [
+     74.06,
+     76.83
+    ],
+    [
+     78.13,
+     77.12
+    ],
+    [
+     77.62,
+     84.27
+    ]
+   ],
+   "height": 3.04,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_233a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     49.63,
+     -23.92
+    ],
+    [
+     47.95,
+     -20.34
+    ],
+    [
+     44.22,
+     -22.08
+    ],
+    [
+     45.89,
+     -25.67
+    ]
+   ],
+   "height": 2.78,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_234a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     58.86,
+     63.65
+    ],
+    [
+     51.8,
+     67.04
+    ],
+    [
+     50.5,
+     64.34
+    ],
+    [
+     57.56,
+     60.94
+    ]
+   ],
+   "height": 2.93,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_235a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     189.6,
+     8.88
+    ],
+    [
+     180.79,
+     4.39
+    ],
+    [
+     181.67,
+     2.66
+    ],
+    [
+     190.48,
+     7.15
+    ]
+   ],
+   "height": 3.08,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_236a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -151.0,
+     -31.43
+    ],
+    [
+     -147.53,
+     -38.79
+    ],
+    [
+     -144.34,
+     -37.29
+    ],
+    [
+     -147.81,
+     -29.92
+    ]
+   ],
+   "height": 2.83,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_237a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     21.64,
+     57.28
+    ],
+    [
+     23.98,
+     62.73
+    ],
+    [
+     20.39,
+     64.27
+    ],
+    [
+     18.06,
+     58.81
+    ]
+   ],
+   "height": 2.98,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_238a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -10.15,
+     -113.01
+    ],
+    [
+     -4.22,
+     -111.86
+    ],
+    [
+     -5.11,
+     -107.25
+    ],
+    [
+     -11.03,
+     -108.39
+    ]
+   ],
+   "height": 2.72,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_239a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     62.88,
+     154.39
+    ],
+    [
+     62.04,
+     147.4
+    ],
+    [
+     66.02,
+     146.92
+    ],
+    [
+     66.87,
+     153.9
+    ]
+   ],
+   "height": 2.87,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_240a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     162.95,
+     160.82
+    ],
+    [
+     155.53,
+     160.82
+    ],
+    [
+     155.53,
+     158.79
+    ],
+    [
+     162.95,
+     158.79
+    ]
+   ],
+   "height": 3.02,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_241a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     206.66,
+     -22.41
+    ],
+    [
+     201.04,
+     -24.2
+    ],
+    [
+     202.42,
+     -28.55
+    ],
+    [
+     208.04,
+     -26.76
+    ]
+   ],
+   "height": 2.77,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_242a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -57.86,
+     -108.48
+    ],
+    [
+     -53.06,
+     -109.49
+    ],
+    [
+     -52.12,
+     -105.07
+    ],
+    [
+     -56.92,
+     -104.05
+    ]
+   ],
+   "height": 2.92,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_243a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     232.02,
+     16.24
+    ],
+    [
+     226.72,
+     16.75
+    ],
+    [
+     226.25,
+     11.8
+    ],
+    [
+     231.54,
+     11.29
+    ]
+   ],
+   "height": 3.06,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_244a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     13.5,
+     64.2
+    ],
+    [
+     16.8,
+     60.61
+    ],
+    [
+     20.08,
+     63.62
+    ],
+    [
+     16.78,
+     67.21
+    ]
+   ],
+   "height": 2.81,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_245a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -48.84,
+     40.16
+    ],
+    [
+     -48.42,
+     32.42
+    ],
+    [
+     -45.11,
+     32.6
+    ],
+    [
+     -45.54,
+     40.34
+    ]
+   ],
+   "height": 2.96,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_246a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     7.25,
+     -31.9
+    ],
+    [
+     12.5,
+     -39.77
+    ],
+    [
+     14.51,
+     -38.42
+    ],
+    [
+     9.26,
+     -30.56
+    ]
+   ],
+   "height": 2.71,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_247a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -132.99,
+     12.94
+    ],
+    [
+     -137.48,
+     10.4
+    ],
+    [
+     -135.47,
+     6.85
+    ],
+    [
+     -130.98,
+     9.39
+    ]
+   ],
+   "height": 2.86,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_248a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -6.17,
+     60.57
+    ],
+    [
+     -16.83,
+     59.43
+    ],
+    [
+     -16.58,
+     57.05
+    ],
+    [
+     -5.91,
+     58.19
+    ]
+   ],
+   "height": 3.0,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_249a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     136.06,
+     -7.85
+    ],
+    [
+     130.69,
+     -4.84
+    ],
+    [
+     128.9,
+     -8.02
+    ],
+    [
+     134.28,
+     -11.03
+    ]
+   ],
+   "height": 2.75,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_250a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     149.17,
+     147.4
+    ],
+    [
+     157.0,
+     144.82
+    ],
+    [
+     157.92,
+     147.62
+    ],
+    [
+     150.09,
+     150.2
+    ]
+   ],
+   "height": 2.9,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_251a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     106.5,
+     -88.74
+    ],
+    [
+     108.7,
+     -93.26
+    ],
+    [
+     112.96,
+     -91.19
+    ],
+    [
+     110.76,
+     -86.66
+    ]
+   ],
+   "height": 3.05,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_252a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     28.54,
+     -118.49
+    ],
+    [
+     30.64,
+     -111.87
+    ],
+    [
+     27.94,
+     -111.01
+    ],
+    [
+     25.83,
+     -117.63
+    ]
+   ],
+   "height": 2.8,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_253a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     204.96,
+     14.47
+    ],
+    [
+     205.3,
+     8.6
+    ],
+    [
+     209.33,
+     8.84
+    ],
+    [
+     208.99,
+     14.7
+    ]
+   ],
+   "height": 2.94,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_254a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     208.04,
+     22.4
+    ],
+    [
+     207.72,
+     30.13
+    ],
+    [
+     205.08,
+     30.02
+    ],
+    [
+     205.4,
+     22.29
+    ]
+   ],
+   "height": 3.09,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_255a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     144.25,
+     -115.04
+    ],
+    [
+     144.85,
+     -109.01
+    ],
+    [
+     141.12,
+     -108.65
+    ],
+    [
+     140.53,
+     -114.67
+    ]
+   ],
+   "height": 2.84,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_256a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -134.66,
+     152.95
+    ],
+    [
+     -135.55,
+     147.94
+    ],
+    [
+     -131.31,
+     147.19
+    ],
+    [
+     -130.42,
+     152.19
+    ]
+   ],
+   "height": 2.99,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_257a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -59.21,
+     -108.22
+    ],
+    [
+     -58.15,
+     -103.24
+    ],
+    [
+     -62.35,
+     -102.34
+    ],
+    [
+     -63.41,
+     -107.33
+    ]
+   ],
+   "height": 2.74,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_258a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     213.01,
+     14.13
+    ],
+    [
+     212.71,
+     19.63
+    ],
+    [
+     208.73,
+     19.42
+    ],
+    [
+     209.03,
+     13.91
+    ]
+   ],
+   "height": 2.88,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_259a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     156.83,
+     84.96
+    ],
+    [
+     157.84,
+     78.73
+    ],
+    [
+     161.23,
+     79.29
+    ],
+    [
+     160.21,
+     85.51
+    ]
+   ],
+   "height": 3.03,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_260a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     53.39,
+     -72.98
+    ],
+    [
+     55.93,
+     -77.36
+    ],
+    [
+     58.07,
+     -76.12
+    ],
+    [
+     55.52,
+     -71.74
+    ]
+   ],
+   "height": 2.78,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_261a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     175.51,
+     -9.59
+    ],
+    [
+     171.65,
+     -4.97
+    ],
+    [
+     168.92,
+     -7.24
+    ],
+    [
+     172.79,
+     -11.87
+    ]
+   ],
+   "height": 2.93,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_262a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -12.26,
+     51.68
+    ],
+    [
+     -12.98,
+     57.5
+    ],
+    [
+     -16.58,
+     57.05
+    ],
+    [
+     -15.86,
+     51.23
+    ]
+   ],
+   "height": 3.08,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_263a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     89.64,
+     -58.0
+    ],
+    [
+     95.0,
+     -56.3
+    ],
+    [
+     94.09,
+     -53.43
+    ],
+    [
+     88.73,
+     -55.12
+    ]
+   ],
+   "height": 2.82,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_264a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -106.08,
+     49.77
+    ],
+    [
+     -106.31,
+     44.34
+    ],
+    [
+     -103.37,
+     44.22
+    ],
+    [
+     -103.14,
+     49.65
+    ]
+   ],
+   "height": 2.97,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_265a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     55.3,
+     29.11
+    ],
+    [
+     59.33,
+     33.6
+    ],
+    [
+     56.86,
+     35.81
+    ],
+    [
+     52.84,
+     31.32
+    ]
+   ],
+   "height": 2.72,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_266a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -151.76,
+     111.2
+    ],
+    [
+     -152.82,
+     106.56
+    ],
+    [
+     -148.71,
+     105.62
+    ],
+    [
+     -147.65,
+     110.26
+    ]
+   ],
+   "height": 2.87,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_267a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     69.36,
+     158.79
+    ],
+    [
+     63.22,
+     159.59
+    ],
+    [
+     62.8,
+     156.38
+    ],
+    [
+     68.94,
+     155.57
+    ]
+   ],
+   "height": 3.02,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_268a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     192.63,
+     -39.49
+    ],
+    [
+     188.42,
+     -37.11
+    ],
+    [
+     186.53,
+     -40.45
+    ],
+    [
+     190.74,
+     -42.83
+    ]
+   ],
+   "height": 2.76,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_269a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -19.46,
+     -115.84
+    ],
+    [
+     -14.17,
+     -118.57
+    ],
+    [
+     -13.16,
+     -116.61
+    ],
+    [
+     -18.45,
+     -113.88
+    ]
+   ],
+   "height": 2.91,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_270a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     40.06,
+     -67.12
+    ],
+    [
+     37.32,
+     -69.86
+    ],
+    [
+     40.05,
+     -72.59
+    ],
+    [
+     42.79,
+     -69.85
+    ]
+   ],
+   "height": 3.06,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_271a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -98.58,
+     122.76
+    ],
+    [
+     -101.51,
+     117.77
+    ],
+    [
+     -98.79,
+     116.18
+    ],
+    [
+     -95.86,
+     121.17
+    ]
+   ],
+   "height": 2.81,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_272a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     138.16,
+     -108.35
+    ],
+    [
+     137.56,
+     -114.37
+    ],
+    [
+     140.53,
+     -114.66
+    ],
+    [
+     141.12,
+     -108.64
+    ]
+   ],
+   "height": 2.96,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_273a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     52.02,
+     -80.77
+    ],
+    [
+     50.06,
+     -77.31
+    ],
+    [
+     47.93,
+     -78.51
+    ],
+    [
+     49.89,
+     -81.98
+    ]
+   ],
+   "height": 2.7,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_274a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     35.35,
+     77.69
+    ],
+    [
+     37.09,
+     82.34
+    ],
+    [
+     33.96,
+     83.51
+    ],
+    [
+     32.22,
+     78.86
+    ]
+   ],
+   "height": 2.85,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_275a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     180.54,
+     -38.83
+    ],
+    [
+     186.59,
+     -43.15
+    ],
+    [
+     187.98,
+     -41.2
+    ],
+    [
+     181.93,
+     -36.88
+    ]
+   ],
+   "height": 3.0,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_276a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     76.64,
+     115.18
+    ],
+    [
+     77.62,
+     122.42
+    ],
+    [
+     75.24,
+     122.74
+    ],
+    [
+     74.27,
+     115.5
+    ]
+   ],
+   "height": 2.75,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_277a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     36.89,
+     -108.99
+    ],
+    [
+     41.93,
+     -110.85
+    ],
+    [
+     43.04,
+     -107.85
+    ],
+    [
+     38.0,
+     -105.98
+    ]
+   ],
+   "height": 2.9,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_278a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     86.42,
+     -83.44
+    ],
+    [
+     82.57,
+     -82.59
+    ],
+    [
+     81.96,
+     -85.37
+    ],
+    [
+     85.81,
+     -86.22
+    ]
+   ],
+   "height": 3.04,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_279a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -97.72,
+     -81.82
+    ],
+    [
+     -100.45,
+     -77.74
+    ],
+    [
+     -103.11,
+     -79.52
+    ],
+    [
+     -100.38,
+     -83.6
+    ]
+   ],
+   "height": 2.79,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_280a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -123.92,
+     82.31
+    ],
+    [
+     -122.79,
+     77.43
+    ],
+    [
+     -120.42,
+     77.98
+    ],
+    [
+     -121.54,
+     82.86
+    ]
+   ],
+   "height": 2.94,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_281a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -26.28,
+     120.86
+    ],
+    [
+     -18.06,
+     121.41
+    ],
+    [
+     -18.2,
+     123.44
+    ],
+    [
+     -26.41,
+     122.89
+    ]
+   ],
+   "height": 3.09,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_282a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     231.64,
+     -58.14
+    ],
+    [
+     232.86,
+     -52.21
+    ],
+    [
+     230.19,
+     -51.66
+    ],
+    [
+     228.96,
+     -57.59
+    ]
+   ],
+   "height": 2.84,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_283a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     131.55,
+     -100.6
+    ],
+    [
+     131.0,
+     -106.49
+    ],
+    [
+     133.75,
+     -106.75
+    ],
+    [
+     134.31,
+     -100.86
+    ]
+   ],
+   "height": 2.98,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_284a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -79.91,
+     -80.54
+    ],
+    [
+     -74.97,
+     -75.2
+    ],
+    [
+     -76.63,
+     -73.66
+    ],
+    [
+     -81.58,
+     -78.99
+    ]
+   ],
+   "height": 2.73,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_285a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -2.71,
+     -127.19
+    ],
+    [
+     2.18,
+     -127.19
+    ],
+    [
+     2.18,
+     -125.28
+    ],
+    [
+     -2.71,
+     -125.28
+    ]
+   ],
+   "height": 2.88,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_286a",
+   "name": "Wohnhaus",
+   "art": "wohnhaus",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -171.57,
+     30.48
+    ],
+    [
+     -171.57,
+     25.93
+    ],
+    [
+     -169.47,
+     25.93
+    ],
+    [
+     -169.47,
+     30.48
+    ]
+   ],
+   "height": 3.0,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_287a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -70.9,
+     109.72
+    ],
+    [
+     -71.37,
+     115.25
+    ],
+    [
+     -74.24,
+     115.01
+    ],
+    [
+     -73.77,
+     109.48
+    ]
+   ],
+   "height": 2.78,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_288a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     -71.23,
+     143.21
+    ],
+    [
+     -71.7,
+     137.92
+    ],
+    [
+     -68.78,
+     137.66
+    ],
+    [
+     -68.32,
+     142.95
+    ]
+   ],
+   "height": 2.92,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_289a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -169.86,
+     22.19
+    ],
+    [
+     -166.45,
+     24.5
+    ],
+    [
+     -168.14,
+     27.0
+    ],
+    [
+     -171.56,
+     24.68
+    ]
+   ],
+   "height": 3.07,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_290a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     206.32,
+     4.77
+    ],
+    [
+     206.62,
+     -0.06
+    ],
+    [
+     209.71,
+     0.14
+    ],
+    [
+     209.41,
+     4.96
+    ]
+   ],
+   "height": 2.82,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
+  },
+  {
+   "id": "plan_291a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -104.72,
+     -60.68
+    ],
+    [
+     -101.8,
+     -65.22
+    ],
+    [
+     -99.56,
+     -63.77
+    ],
+    [
+     -102.48,
+     -59.24
+    ]
+   ],
+   "height": 2.97,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_292a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "putz",
+   "footprint": [
+    [
+     177.32,
+     -77.74
+    ],
+    [
+     176.47,
+     -81.59
+    ],
+    [
+     180.03,
+     -82.38
+    ],
+    [
+     180.88,
+     -78.52
+    ]
+   ],
+   "height": 2.72,
+   "roof": "gable",
+   "roof_color": "#7A2B30"
+  },
+  {
+   "id": "plan_293a",
+   "name": "Anbau",
+   "art": "anbau",
+   "style": "fachwerk",
+   "footprint": [
+    [
+     -124.46,
+     -79.33
+    ],
+    [
+     -126.92,
+     -74.42
+    ],
+    [
+     -129.32,
+     -75.62
+    ],
+    [
+     -126.87,
+     -80.54
+    ]
+   ],
+   "height": 2.86,
+   "roof": "gable",
+   "roof_color": "#3A3B40"
   }
  ],
  "stations": [
   {
    "id": "bicke",
-   "title": "An der Bicke",
+   "title": "An der Wirme",
    "pos": [
-    -35,
-    -50.5
+    -27.46,
+    -67.73
    ],
    "text": [
-    "Hör mal, wie es gluckert! Durch Adorf fließen Bäche, und zu einem erzählt man sich eine Sage: dem Stück, das „Glockenbicke“ heißt.",
+    "Hör mal, wie es gluckert! Das ist die Wirme, sie fließt mitten durchs Dorf. Zu einem anderen Bach erzählt man sich eine Sage: zur „Glockenbicke“.",
     "Die Adorfer hatten eine neue Glocke bekommen und vergessen, sie weihen zu lassen. Als sie in der Neujahrsnacht kräftig läuteten, flog die Glocke einfach davon und verschwand hinter dem Lingelscheid im Bach."
    ],
    "quiz": {
@@ -2472,8 +10257,8 @@
    "id": "platz",
    "title": "Am Dorfplatz",
    "pos": [
-    -31.5,
-    -36
+    -19.63,
+    -58.21
    ],
    "text": [
     "Willkommen in der Mitte von Adorf! Heute steht hier ein öffentlicher Bücherschrank. Jeder darf ein Buch herausnehmen oder eins hineinstellen.",
@@ -2497,8 +10282,8 @@
    "id": "muehle",
    "title": "Unterwegs zur Mühle",
    "pos": [
-    -91.5,
-    -11
+    -118.06,
+    -7.41
    ],
    "text": [
     "Hier geht es hinaus zur Rhene. Dort klapperte die Adorfer Mühle. Und wenn sie nicht genug mahlen konnte oder die Rhene zu wenig Wasser führte?",
@@ -2521,8 +10306,8 @@
    "id": "kirchhof",
    "title": "Der Wehrkirchhof",
    "pos": [
-    -75.6,
-    7.2
+    -89.27,
+    7.41
    ],
    "text": [
     "Diese Mauer sollte nicht nur die Schafe draußen halten. Sie entstand in der Zeit des Abtes Frowein, zwischen 1463 und 1473, und war etwa einen Meter dick.",
@@ -2546,8 +10331,8 @@
    "id": "kirche",
    "title": "St.-Johannis-Kirche",
    "pos": [
-    -62.9,
-    12.6
+    -65.56,
+    13.13
    ],
    "text": [
     "Schau mal nach oben! Unsere Kirche ist eine romanische Basilika aus dem 12. Jahrhundert, gebaut aus Kalkstein und Johannes dem Täufer geweiht. Der Turm steht im Westen, die runde Apsis im Osten.",
@@ -2571,8 +10356,8 @@
    "id": "schule",
    "title": "Die erste Schule",
    "pos": [
-    -33.2,
-    17.2
+    -4.18,
+    0.0
    ],
    "text": [
     "Direkt am Kirchhof bekam Adorf seine erste Schule. Am 12. und 13. Juni 1590 wurde ihr Holzgerüst aufgerichtet. Kinder aus dem ganzen Kirchspiel sollten hier lernen.",
@@ -2596,8 +10381,8 @@
    "id": "brand",
    "title": "Der große Brand",
    "pos": [
-    -9,
-    -1.8
+    5.98,
+    15.24
    ],
    "text": [
     "Hier werde ich leise. Am 27. August 1802, einem Freitag, brach gegen Mittag in Adorf ein Feuer aus. In kurzer Zeit brannten 62 Gebäude nieder, mehr als die Hälfte des Dorfes. Zwei kranke Frauen kamen ums Leben.",
@@ -2621,8 +10406,8 @@
    "id": "burg",
    "title": "Die Adorfer Burg",
    "pos": [
-    10.8,
-    -9.9
+    32.65,
+    -38.1
    ],
    "text": [
     "Hier stand eine kleine Burg: ein festes Steinhaus, eine „Kemenate“, in einem fast kreisrunden Hof. Rundherum lag ein Wassergraben. Wie sie genau aussah, weiß heute niemand mehr.",
@@ -2646,8 +10431,8 @@
    "id": "post",
    "title": "Die Postkutsche",
    "pos": [
-    23.6,
-    -57.8
+    46.62,
+    -86.36
    ],
    "text": [
     "Tätärätä! 1863 bekam Adorf seine erste Postagentur, und Postkutschen fuhren nach Arolsen und Korbach. Später ging es jeden Tag zum Bahnhof nach Bredelar.",
@@ -2671,8 +10456,8 @@
    "id": "amt",
    "title": "Das Gemeindeamt",
    "pos": [
-    29.7,
-    16.2
+    61.44,
+    21.59
    ],
    "text": [
     "Hier wird die Gemeinde Diemelsee verwaltet. Seit dem 31. Dezember 1971 ist Adorf ihr Sitz.",
@@ -2696,8 +10481,8 @@
    "id": "aussicht",
    "title": "Schöne Aussicht",
    "pos": [
-    -6.2,
-    147
+    7.4,
+    193.5
    ],
    "text": [
     "Puh, geschafft! Weiter draußen, „Auf dem Pöhlen“, stehen Windräder auf der Höhe. Im November 1993 wurden dort zwei Anlagen aufgestellt. Es waren die ersten im ganzen Landkreis.",
@@ -2729,22 +10514,79 @@
   "danach": "Hör nur, wie weit das klingt! Danke fürs Mitwandern. Jetzt schreibe ich alles auf.",
   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 447–448"
  },
- "start_yaw": 160,
+ "start_yaw": 165,
  "frei": [
   [
-   -60,
-   -13,
+   -33.39,
+   -70.91,
    9
   ],
   [
-   -46,
-   -30,
+   -46.09,
+   -67.73,
+   9
+  ],
+  [
+   -52.02,
+   -67.73,
    8
   ],
   [
-   -52,
-   -14,
-   7
+   -54.56,
+   -46.57,
+   9
+  ],
+  [
+   -63.02,
+   -38.1,
+   9
+  ],
+  [
+   -71.49,
+   -31.75,
+   8
+  ]
+ ],
+ "plan": [
+  [
+   -171.61,
+   -127.21
+  ],
+  [
+   234.16,
+   151.13
+  ]
+ ],
+ "platz": [
+  -15.4,
+  -55.88
+ ],
+ "brunnen": [
+  -7.56,
+  -50.8
+ ],
+ "hof": [
+  40.7,
+  -49.74
+ ],
+ "hof_groesse": [
+  17,
+  11
+ ],
+ "amt_platz": [
+  67.16,
+  26.46
+ ],
+ "wald": [
+  [
+   [
+    186.75,
+    44.45
+   ],
+   [
+    233.32,
+    150.29
+   ]
   ]
  ]
 }

@@ -220,6 +220,39 @@ def fw_tuer():
     s.save("fachwerk_tuer")
 
 
+def fw_scheune():
+    """Scheunenwand: Fachwerk ohne Wohnfenster, ein Feld mit Brettern und kleiner Luke"""
+    s = Sheet(1024, 512, (236, 224, 200), 0.14, 21)
+    plaster_marks(s)
+    for k in range(9):
+        s.rect(682 + k * 20, 28, 20, 222, tuple(int(c * rng.uniform(0.88, 1.08)) for c in (150, 116, 82)), INK, 1.6)
+    s.rect(730, 96, 84, 92, (58, 46, 40), INK, 3)
+    s.beam((0, 256), (1024, 256), 22)
+    s.beam((26, 486), (150, 272), 22)
+    s.beam((486, 486), (362, 272), 22)
+    s.beam((538, 30), (660, 244), 20)
+    for x in (170, 342, 670, 874):
+        s.beam((x, 26), (x, 486), 22)
+    frame_bays(s, 2)
+    s.save("fachwerk_scheune")
+
+
+def scheunentor():
+    s = Sheet(512, 512, PLASTER, 0.12, 23)
+    s.rect(20, 30, 472, 474, (120, 88, 62), INK, 3)
+    for side in (0, 1):
+        x = 24 + side * 232
+        for k in range(6):
+            s.rect(x + k * 38.5, 34, 38.5, 466, tuple(int(c * rng.uniform(0.88, 1.1)) for c in (142, 104, 70)), INK, 1.8)
+        s.beam((x + 6, 86), (x + 226, 86), 20)
+        s.beam((x + 6, 440), (x + 226, 440), 20)
+        s.beam((x + 12, 430) if side else (x + 220, 430), (x + 220, 96) if side else (x + 12, 96), 18)
+    s.line((256, 34), (256, 500), 5)
+    s.rect(238, 250, 36, 12, (60, 58, 58), INK, 2)
+    frame_bays(s, 1)
+    s.save("scheunentor")
+
+
 def putz_a():
     s = Sheet(1024, 512, (236, 226, 204), 0.15, 14)
     plaster_marks(s, 70)
@@ -567,7 +600,7 @@ def himmel():
     print("himmel", im.size)
 
 
-ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, putz_a, putz_tuer, giebel, giebel_putz, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel)}
+ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel)}
 if __name__ == "__main__":
     for key in (sys.argv[1:] or ALL):
         rng.seed(key)

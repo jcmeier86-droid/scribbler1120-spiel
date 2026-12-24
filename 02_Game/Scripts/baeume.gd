@@ -5,6 +5,9 @@ extends RefCounted
 
 const GREENS := ["#6F9A4E", "#5C8A48", "#84A656", "#4E7D4A", "#97AD5C", "#6E9458"]
 
+const GRID := 60.0            # Kantenlänge der Gebiete in Metern
+const NEAR := 95.0            # bis hier volle Baumkronen
+
 var w: WorldBuilder
 var _crowns: Array[ArrayMesh] = []
 var _trunk: ArrayMesh
@@ -110,19 +113,24 @@ func bush(p: Vector2, s: float, rng: RandomNumberGenerator) -> void:
 
 func flush(parent: Node3D) -> void:
 	var leaf := w.tex("laub", 0.0, true, {"shade_floor": 0.55, "hatch_strength": 0.22, "watercolor": 0.1})
+	# nahe Bäume mit voller Krone und Kontur, ferne als einfaches Laub: das schont Handys
+	var all := []
 	for k in range(3):
-		_multi(_crowns[k], _inst[k], leaf, parent)
-	_multi(_bush, _bushes, leaf, parent)
+		_multi(_crowns[k], _inst[k], leaf, parent, true, 0.0, NEAR)
+		for e in _inst[k]:
+			all.append(e)
+	_multi(_far, all, w.tex("laub", 0.0, false, {"shade_floor": 0.55, "hatch_strength": 0.0, "watercolor": 0.1}), parent, false, NEAR, 0.0)
+	_multi(_bush, _bushes, leaf, parent, true, 0.0, 120.0)
 	var wood := []
 	for t in _wood:
 		wood.append([t, Color.WHITE])
-	_multi(_trunk, wood, w.mat(Color("#6A4C38"), true), parent)
+	_multi(_trunk, wood, w.mat(Color("#6A4C38"), true), parent, true, 0.0, 150.0)
 
-func _multi(mesh: Mesh, list: Array, m: Material, parent: Node3D, shadow := true) -> void:
+func _multi(mesh: Mesh, list: Array, m: Material, parent: Node3D, shadow := true, from := 0.0, to := 0.0) -> void:
 	# nach Gebieten teilen, damit nur gezeichnet wird, was im Bild ist
 	var cells := {}
 	for e in list:
-		var key := Vector2i(floori(e[0].origin.x / 90.0), floori(e[0].origin.z / 90.0))
+		var key := Vector2i(floori(e[0].origin.x / GRID), floori(e[0].origin.z / GRID))
 		if not cells.has(key):
 			cells[key] = []
 		cells[key].append(e)
@@ -138,29 +146,41 @@ func _multi(mesh: Mesh, list: Array, m: Material, parent: Node3D, shadow := true
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = m
+		mi.visibility_range_begin = from
+		mi.visibility_range_end = to
 		if not shadow:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 
 ## Wald auf den Höhen rund ums Dorf
-func forest(parent: Node3D) -> void:
+func forest(parent: Node3D, woods: Array = []) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 44
 	var list := []
 	var nz := FastNoiseLite.new()
 	nz.seed = 3
 	nz.frequency = 0.012
-	for i in range(2600):
+	for i in range(3200):
 		var a := rng.randf() * TAU
-		var r := rng.randf_range(135.0, 285.0)
-		var p := Vector2(cos(a) * r, sin(a) * r * 1.02)
-		if absf(p.x) < 112.0 and absf(p.y) < 165.0:
+		var r := rng.randf_range(215.0, 340.0)
+		var p := Vector2(cos(a) * r, sin(a) * r)
+		if absf(p.x) > 292.0 or absf(p.y) > 292.0 or (absf(p.x) < 236.0 and absf(p.y) < 205.0):
 			continue
-		if nz.get_noise_2d(p.x, p.y) < 0.1 or w.road_distance(p) < 9.0:
+		if nz.get_noise_2d(p.x, p.y) < 0.05 or w.road_distance(p) < 9.0 or w.in_house(p, 4.0):
 			continue
 		var s := rng.randf_range(1.2, 2.0)
 		var y := w.terrain.surface(p.x, p.y)
 		list.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.1, s)), Vector3(p.x, y - 2.0 * s, p.y)), Color(GREENS[rng.randi() % GREENS.size()]).darkened(0.12)])
-		if list.size() >= 420:
+		if list.size() >= 520:
 			break
+	# Waldstücke aus dem Lageplan
+	for f in woods:
+		var lo := Vector2(f[0][0], f[0][1])
+		var hi := Vector2(f[1][0], f[1][1])
+		for i in range(int((hi.x - lo.x) * (hi.y - lo.y) / 45.0)):
+			var p := Vector2(rng.randf_range(lo.x, hi.x), rng.randf_range(lo.y, hi.y))
+			if w.road_distance(p) < 7.0 or w.in_house(p, 4.0):
+				continue
+			var s := rng.randf_range(1.1, 1.7)
+			list.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.1, s)), Vector3(p.x, w.terrain.surface(p.x, p.y) - 1.4 * s, p.y)), Color(GREENS[rng.randi() % GREENS.size()]).darkened(0.12)])
 	_multi(_far, list, w.tex("laub", 0.0, false, {"shade_floor": 0.55, "hatch_strength": 0.0, "watercolor": 0.1}), parent, false)

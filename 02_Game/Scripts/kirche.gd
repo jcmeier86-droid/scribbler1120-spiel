@@ -10,6 +10,7 @@ const STONE := Color("#F4EEDF")
 var w: WorldBuilder
 var b: Batch
 var tower_top := Vector3.ZERO
+var wall_n: Array = []       # nördlicher Mauerzug, dort liegen Federn
 
 func _init(world: WorldBuilder, batch: Batch) -> void:
 	w = world
@@ -164,12 +165,16 @@ func _tower(body: StaticBody3D, c: Vector2, t: Dictionary, base: float) -> void:
 
 ## Mauer des Wehrkirchhofs: folgt dem Gelände, begehbar, mit zwei Toren
 func _wall(body: StaticBody3D, x0: float, x1: float, z0: float, z1: float) -> void:
-	var L := x0 - 12.0
-	var R := x1 + 3.6
+	# Verlauf nach dem Lageplan; im Südwesten schließt das Nachbarhaus die Lücke
+	var L := x0 - 22.5
+	var R := x1 + 10.0
 	var N := z0 - 7.2
-	var S := z1 + 10.8
+	var S := z1 + 7.9
+	var house_w := x0 - 18.0
+	var house_e := x0 - 7.4
 	var gate := (z0 + z1) * 0.5
-	for seg in [[Vector2(L, N), Vector2(R, N)], [Vector2(R, N), Vector2(R, gate - 2.6)], [Vector2(R, gate + 2.6), Vector2(R, S)], [Vector2(R, S), Vector2(L, S)], [Vector2(L, S), Vector2(L, gate + 2.6)], [Vector2(L, gate - 2.6), Vector2(L, N)]]:
+	wall_n = [Vector2(L, N), Vector2(R, N)]
+	for seg in [wall_n, [Vector2(R, N), Vector2(R, gate - 2.6)], [Vector2(R, gate + 2.6), Vector2(R, S)], [Vector2(R, S), Vector2(house_e, S)], [Vector2(house_w, S - 2.2), Vector2(L, S - 2.2)], [Vector2(L, S - 2.2), Vector2(L, gate + 2.6)], [Vector2(L, gate - 2.6), Vector2(L, N)]]:
 		var a: Vector2 = seg[0]
 		var e: Vector2 = seg[1]
 		var n := maxi(1, roundi(a.distance_to(e) / 3.0))

@@ -43,10 +43,10 @@ func height(x: float, z: float) -> float:
 	if _cache.has(key):
 		return _cache[key]
 	var d := maxf(0.0, dist_valley(x, z) - 3.0)
-	var s := 0.07 + 0.06 * clampf(x / 90.0, 0.0, 1.0) + 0.035 * clampf(-z / 140.0, 0.0, 1.0) + 0.03 * clampf(z / 140.0, 0.0, 1.0)
+	var s := 0.055 + 0.045 * clampf(x / 140.0, 0.0, 1.0) + 0.025 * clampf(-z / 195.0, 0.0, 1.0) + 0.022 * clampf(z / 195.0, 0.0, 1.0)
 	var v := 34.0 * (1.0 - exp(-d * s / 34.0))
-	if absf(x) > 100.0 or absf(z) > 155.0:
-		v += minf(40.0, (maxf(0.0, absf(x) - 100.0) + maxf(0.0, absf(z) - 155.0)) * 0.18)
+	# Anhöhen am Rand der Spielwelt
+	v += minf(40.0, (maxf(0.0, absf(x) - 215.0) + maxf(0.0, absf(z) - 205.0)) * 0.3)
 	_cache[key] = v
 	return v
 

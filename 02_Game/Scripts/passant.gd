@@ -33,12 +33,23 @@ func setup(road: Dictionary, side: float, b: WorldBuilder, p: Node3D, rng: Rando
 	speed = rng.randf_range(1.0, 1.6)
 	# Gehweg: Straßenlinie seitlich versetzt
 	var pts: Array = road["points"]
+	var ways := []
 	var off: float = road["width"] * 0.5 + 1.0
 	for i in range(pts.size()):
 		var a := Vector2(pts[maxi(i - 1, 0)][0], pts[maxi(i - 1, 0)][1])
 		var c := Vector2(pts[mini(i + 1, pts.size() - 1)][0], pts[mini(i + 1, pts.size() - 1)][1])
 		var d := (c - a).normalized()
-		path.append(Vector2(pts[i][0], pts[i][1]) + Vector2(-d.y, d.x) * off * side)
+		ways.append([Vector2(pts[i][0], pts[i][1]), Vector2(-d.y, d.x) * off * side])
+	# alle zwei Meter ein Punkt; wo ein Haus eng an der Straße steht, auf die Fahrbahn ausweichen
+	for i in range(ways.size() - 1):
+		var n := maxi(1, int(ways[i][0].distance_to(ways[i + 1][0]) / 2.0))
+		for k in range(n + (1 if i == ways.size() - 2 else 0)):
+			var m: Vector2 = ways[i][0].lerp(ways[i + 1][0], float(k) / n)
+			var o: Vector2 = ways[i][1].lerp(ways[i + 1][1], float(k) / n)
+			for f in [1.0, 0.7, 0.4, 0.0]:
+				if f == 0.0 or not b.in_house(m + o * f, 0.6):
+					path.append(m + o * f)
+					break
 	seg = rng.randi_range(0, path.size() - 2)
 	t = rng.randf()
 	dir = 1 if rng.randf() < 0.5 else -1

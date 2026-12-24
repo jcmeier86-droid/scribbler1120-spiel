@@ -75,34 +75,30 @@ func _build_world() -> void:
 	for st in data["stations"]:
 		free_spots.append([st["pos"][0], st["pos"][1], 6.0])
 	free_spots.append_array(data.get("frei", []))
-	var house: Dictionary
-	for b in data["buildings"]:
-		if b["id"] == "herrenhaus":
-			house = b
-			var mz := -1e9
-			var cx := 0.0
-			for q in b["footprint"]:
-				mz = maxf(mz, q[1])
-				cx += q[0] / b["footprint"].size()
-			free_spots.append([cx, mz + 11.0, 17.0])
-	free_spots.append([data["stations"][1]["pos"][0] + 5.0, data["stations"][1]["pos"][1] - 8.0, 14.0])
+	var fountain := _v2(data["brunnen"])
+	var court := _v2(data["hof"])
+	var court_size := _v2(data["hof_groesse"])
+	free_spots.append([court.x, court.y, court_size.x])
+	for c in _square_spots():
+		free_spots.append([c.x, c.y, c.z + 3.0])
+	free_spots.append([fountain.x, fountain.y, 5.0])
 	# Kirchhof innerhalb der Mauer bleibt Wiese mit einzelnen Bäumen am Rand
-	for x in range(-70, -26, 8):
-		free_spots.append([x, 4.0, 13.0])
-	var extra: Array = builder.infill_houses(data["roads"], data["buildings"], free_spots)
-	builder.build_buildings(data["buildings"] + extra)
-	builder.build_trees(data["roads"], data["water"], data["buildings"] + extra, 210, 95.0, free_spots)
+	for x in range(-74, -22, 8):
+		free_spots.append([x, 3.6, 11.0])
+	var plan := Rect2(_v2(data["plan"][0]), _v2(data["plan"][1]) - _v2(data["plan"][0]))
+	var houses: Array = data["buildings"] + builder.infill_houses(data["roads"], data["buildings"], free_spots, plan)
+	builder.build_buildings(houses)
+	builder.remember_houses(houses)
+	builder.build_trees(data["roads"], data["water"], 420, Rect2(-175, -205, 410, 410), free_spots, data.get("wald", []))
 	var props := Node3D.new()
 	props.name = "Bauteile"
 	add_child(props)
-	builder.domaene(house, props)
-	for st in data["stations"]:
-		if st["id"] == "platz":
-			builder.fountain(Vector2(st["pos"][0] + 5.0, st["pos"][1] - 8.0), props)
+	builder.domaene(court, court_size, props)
+	builder.fountain(fountain, props)
 	_squares(props)
-	builder.scatter_props(data["roads"], free_spots, 34, props)
+	builder.scatter_props(data["roads"], free_spots, 46, props)
 	Batch.merge(props)
-	builder.windmills([[205.0, -215.0], [250.0, -150.0]])
+	builder.windmills([[225.0, -262.0], [272.0, -205.0]])
 	builder.build_stations(data["stations"])
 	for s in builder.stations:
 		Batch.merge(s)
@@ -115,6 +111,9 @@ func _build_world() -> void:
 	for s in builder.stations:
 		s.body_entered.connect(_on_station_enter.bind(s))
 		s.body_exited.connect(_on_station_exit.bind(s))
+
+static func _v2(a: Array) -> Vector2:
+	return Vector2(a[0], a[1])
 
 func _place(p: Vector2, yaw_deg: float) -> void:
 	player.global_position = Vector3(p.x, terrain.surface(p.x, p.y) + 0.6, p.y)
@@ -285,13 +284,7 @@ func _spawn_passanten(count: int) -> void:
 
 ## Plätze als (x, z, Radius)
 func _square_spots() -> Array:
-	var out := []
-	for st in data["stations"]:
-		if st["id"] == "platz":
-			out.append(Vector3(st["pos"][0], st["pos"][1] - 8.0, 12.0))
-		elif st["id"] == "amt":
-			out.append(Vector3(st["pos"][0], st["pos"][1] + 2.0, 6.0))
-	return out
+	return [Vector3(data["platz"][0], data["platz"][1], 9.0), Vector3(data["amt_platz"][0], data["amt_platz"][1], 6.0)]
 
 func _squares(parent: Node3D) -> void:
 	for c in _square_spots():
