@@ -1,0 +1,574 @@
+#!/usr/bin/env python3
+"""Zeichnet die Kacheln der Spielwelt im Stil „Living Sketchbook“ (Tusche, Schraffur, Aquarell).
+
+Aufruf:  python3 03_World/tools/texturen_zeichnen.py [name ...]
+Ergebnis: 03_World/Textures/<name>.png  (alles selbst gezeichnet, keine Fotos, keine Fremdrechte)
+
+Ein Haus-Joch ist 2,8 x 2,8 m groß = 512 x 512 Pixel. Wandkacheln zeigen zwei Joche (1024 x 512).
+"""
+import math
+import os
+import random
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Textures")
+S = 2  # Überabtastung für weiche Tuschelinien
+INK = (30, 30, 28)
+BEAM = (74, 54, 42)
+PLASTER = (243, 235, 218)
+RED = (122, 43, 48)
+rng = random.Random(1120)
+
+
+def noise(w, h, cells, seed):
+    """Kachelbares weiches Rauschen 0..1"""
+    r = np.random.RandomState(seed)
+    cy = max(1, round(cells * h / w))
+    g = np.tile(r.rand(cy, cells), (3, 3)).astype(np.float32)
+    im = Image.fromarray((g * 255).astype(np.uint8)).resize((w * 3, h * 3), Image.BICUBIC)
+    a = np.asarray(im.crop((w, h, 2 * w, 2 * h)), dtype=np.float32) / 255.0
+    return a
+
+
+class Sheet:
+    def __init__(self, w, h, color, wash=0.12, seed=1, alpha=False):
+        self.w, self.h = w, h
+        self.im = Image.new("RGB", (w * S, h * S), color)
+        self.d = ImageDraw.Draw(self.im)
+        self.wash, self.seed = wash, seed
+        self.mask = Image.new("L", (w * S, h * S), 0) if alpha else None
+
+    def line(self, a, b, width=3, color=INK, wob=1.2, wrap=False):
+        """Tuschelinie mit leichtem Zittern und wechselnder Strichstärke"""
+        n = max(2, int(math.dist(a, b) / 14))
+        nx, ny = b[1] - a[1], a[0] - b[0]
+        ln = math.hypot(nx, ny) or 1
+        nx, ny = nx / ln, ny / ln
+        off, pts = 0.0, []
+        for i in range(n + 1):
+            t = i / n
+            off = off * 0.7 + rng.uniform(-wob, wob) * 0.6
+            pts.append((a[0] + (b[0] - a[0]) * t + nx * off, a[1] + (b[1] - a[1]) * t + ny * off))
+        shifts = [(0, 0)]
+        if wrap:
+            shifts = [(x, y) for x in (-self.w, 0, self.w) for y in (-self.h, 0, self.h)]
+        for sx, sy in shifts:
+            for i in range(n):
+                wd = max(1, width * S * rng.uniform(0.7, 1.15))
+                p, q = pts[i], pts[i + 1]
+                self.d.line([((p[0] + sx) * S, (p[1] + sy) * S), ((q[0] + sx) * S, (q[1] + sy) * S)], fill=color, width=round(wd))
+                r = wd / 2
+                cx, cy = (q[0] + sx) * S, (q[1] + sy) * S
+                self.d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color)
+
+    def poly(self, pts, fill, outline=INK, width=3, wob=1.0):
+        self.d.polygon([(x * S, y * S) for x, y in pts], fill=fill)
+        if outline:
+            for i in range(len(pts)):
+                self.line(pts[i], pts[(i + 1) % len(pts)], width, outline, wob)
+
+    def rect(self, x, y, w, h, fill, outline=INK, width=3, wob=0.8):
+        self.poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], fill, outline, width, wob)
+
+    def hatch(self, x, y, w, h, gap=9, color=INK, width=1.2, density=1.0):
+        """Schraffur schräg in einem Rechteck"""
+        k = -h
+        while k < w:
+            a = (x + max(k, 0), y + max(-k, 0))
+            t = min(w - k, h)
+            b = (x + min(k + h, w), y + t)
+            if rng.random() < density and b[0] > a[0]:
+                self.line(a, b, width, color, 0.5)
+            k += gap * rng.uniform(0.8, 1.2)
+
+    def beam(self, a, b, w=26, color=BEAM):
+        """Balken mit Kontur, Maserung und Schattenkante"""
+        nx, ny = b[1] - a[1], a[0] - b[0]
+        ln = math.hypot(nx, ny) or 1
+        nx, ny = nx / ln * w / 2, ny / ln * w / 2
+        c = tuple(int(v * rng.uniform(0.88, 1.14)) for v in color)
+        self.poly([(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], c, INK, 3.2)
+        for f in (-0.45, 0.1, 0.5):
+            if rng.random() < 0.85:
+                t0, t1 = sorted((rng.uniform(0, 0.5), rng.uniform(0.5, 1)))
+                p = (a[0] + (b[0] - a[0]) * t0 + nx * f, a[1] + (b[1] - a[1]) * t0 + ny * f)
+                q = (a[0] + (b[0] - a[0]) * t1 + nx * f, a[1] + (b[1] - a[1]) * t1 + ny * f)
+                self.line(p, q, 1.3, (38, 28, 24), 0.8)
+
+    def save(self, name):
+        im = self.im.resize((self.w, self.h), Image.LANCZOS)
+        a = np.asarray(im, dtype=np.float32)
+        cloud = noise(self.w, self.h, 4, self.seed) * 0.5 + noise(self.w, self.h, 11, self.seed + 1) * 0.3 + noise(self.w, self.h, 90, self.seed + 2) * 0.2
+        a = a * (1 - self.wash + 2 * self.wash * cloud[..., None])
+        # Pigment sammelt sich in den Senken leicht warm
+        a[..., 2] *= 1 - 0.05 * (1 - cloud)
+        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        if self.mask is not None:
+            im.putalpha(self.mask.resize((self.w, self.h), Image.LANCZOS))
+        os.makedirs(OUT, exist_ok=True)
+        im.save(os.path.join(OUT, name + ".png"))
+        print(name, im.size)
+
+
+# ------------------------------------------------------------------ Bausteine
+def window(s, cx, y, w=150, h=196, shutter=None, box=False):
+    x = cx - w / 2
+    if shutter:
+        for sx in (x - 78, x + w + 10):
+            s.rect(sx, y - 2, 68, h + 6, shutter, INK, 3)
+            for k in range(int(h / 15)):
+                s.line((sx + 9, y + 10 + k * 15), (sx + 59, y + 10 + k * 15), 1.6, tuple(int(c * 0.5) for c in shutter), 0.6)
+    s.rect(x - 9, y - 9, w + 18, h + 18, (250, 247, 240), INK, 3.5)
+    s.rect(x, y, w, h, (112, 134, 148), INK, 2.5)
+    s.poly([(x + 3, y + 3), (x + w - 3, y + 3), (x + 3, y + h * 0.62)], (158, 178, 188), None)
+    s.hatch(x + w * 0.5, y + h * 0.55, w * 0.46, h * 0.42, 10, (52, 66, 78), 1.2)
+    for bx in (cx,):
+        s.rect(bx - 5, y, 10, h, (250, 247, 240), INK, 1.8)
+    s.rect(x, y + h * 0.36, w, 9, (250, 247, 240), INK, 1.8)
+    for f in (0.68,):
+        s.rect(x, y + h * f, w, 5, (250, 247, 240), INK, 1.2)
+    s.rect(x - 16, y + h + 8, w + 32, 13, (214, 206, 190), INK, 2.5)
+    if box:
+        s.rect(x - 6, y + h - 14, w + 12, 26, (140, 92, 62), INK, 2.5)
+        for k in range(26):
+            px, py = x + rng.uniform(0, w), y + h - 16 - rng.uniform(0, 26)
+            r = rng.uniform(6, 11)
+            col = rng.choice([(62, 118, 70), (46, 98, 56), (168, 52, 54), (196, 84, 74), (222, 170, 80)])
+            s.d.ellipse([(px - r) * S, (py - r) * S, (px + r) * S, (py + r) * S], fill=col, outline=INK, width=S)
+
+
+def plaster_marks(s, n=26):
+    for _ in range(n):
+        x, y = rng.uniform(20, s.w - 60), rng.uniform(20, s.h - 40)
+        s.line((x, y), (x + rng.uniform(8, 30), y + rng.uniform(-3, 6)), 1.0, (168, 156, 134), 0.8)
+
+
+def frame_bays(s, bays, y0=0, sill=True):
+    """Ständer, Schwelle und Rähm eines Fachwerkgeschosses"""
+    for i in range(bays + 1):
+        s.beam((i * 512, -10), (i * 512, 522), 30)
+    s.beam((-10, 13), (s.w + 10, 13), 28)
+    s.beam((-10, 499), (s.w + 10, 499), 28)
+
+
+def fw_a():
+    s = Sheet(1024, 512, PLASTER, 0.12, 3)
+    plaster_marks(s)
+    # Joch 1: Mannfigur links und rechts vom Fenster, Joch 2: Riegel und Andreaskreuz in der Brüstung
+    s.beam((0, 352), (1024, 352), 22)
+    s.beam((30, 486), (128, 30), 22)
+    s.beam((482, 486), (384, 30), 22)
+    s.beam((158, 26), (158, 486), 22)
+    s.beam((354, 26), (354, 486), 22)
+    s.beam((670, 26), (670, 486), 22)
+    s.beam((866, 26), (866, 486), 22)
+    s.beam((682, 480), (854, 362), 17)
+    s.beam((854, 480), (682, 362), 17)
+    s.beam((527, 180), (670, 180), 20)
+    s.beam((866, 180), (1009, 180), 20)
+    window(s, 256, 104, 150, 216, None, True)
+    window(s, 768, 104, 150, 216)
+    frame_bays(s, 2)
+    s.save("fachwerk_a")
+
+
+def fw_b():
+    s = Sheet(1024, 512, (240, 229, 206), 0.13, 9)
+    plaster_marks(s)
+    s.beam((0, 250), (1024, 250), 20)
+    s.beam((26, 270), (150, 486), 22)
+    s.beam((486, 270), (362, 486), 22)
+    s.beam((538, 486), (662, 270), 22)
+    s.beam((998, 486), (874, 270), 22)
+    for x in (152, 360, 664, 872):
+        s.beam((x, 26), (x, 486), 22)
+    s.beam((152, 384), (360, 384), 18)
+    s.beam((664, 384), (872, 384), 18)
+    window(s, 256, 128, 158, 214)
+    window(s, 768, 128, 158, 214, None, True)
+    frame_bays(s, 2)
+    s.save("fachwerk_b")
+
+
+def door(s, cx, col, w=190, top=96, bottom=498):
+    x = cx - w / 2
+    s.rect(x - 20, top - 20, w + 40, bottom - top + 20, (196, 188, 170), INK, 3.5)
+    s.rect(x, top + 56, w, bottom - top - 56, col, INK, 3.5)
+    s.rect(x, top, w, 46, (112, 134, 148), INK, 2.5)
+    for k in range(1, 4):
+        s.line((x + w * k / 4, top), (x + w * k / 4, top + 46), 3, (250, 247, 240), 0.4)
+    dark = tuple(int(c * 0.6) for c in col)
+    for (px, py, pw, ph) in ((14, 76, 72, 120), (104, 76, 72, 120), (14, 216, 72, 160), (104, 216, 72, 160)):
+        s.rect(x + px, top + py, pw, ph, tuple(int(c * 0.88) for c in col), dark, 2.4)
+        s.hatch(x + px + 4, top + py + ph * 0.5, pw - 8, ph * 0.46, 9, dark, 1.2)
+    s.d.ellipse([(x + w * 0.5 - 9) * S, (top + 204) * S, (x + w * 0.5 + 5) * S, (top + 218) * S], fill=(196, 156, 74), outline=INK, width=2 * S)
+
+
+def fw_tuer():
+    s = Sheet(512, 512, PLASTER, 0.12, 5)
+    plaster_marks(s, 12)
+    s.beam((0, 250), (512, 250), 20)
+    s.beam((26, 486), (120, 270), 20)
+    s.beam((486, 486), (392, 270), 20)
+    s.beam((134, 26), (134, 500), 22)
+    s.beam((378, 26), (378, 500), 22)
+    frame_bays(s, 1)
+    door(s, 256, RED)
+    s.save("fachwerk_tuer")
+
+
+def putz_a():
+    s = Sheet(1024, 512, (236, 226, 204), 0.15, 14)
+    plaster_marks(s, 70)
+    window(s, 256, 132, 146, 210, (62, 102, 72))
+    window(s, 768, 132, 146, 210, (62, 102, 72), True)
+    s.line((0, 505), (1024, 505), 2.2, (150, 138, 118), 1)
+    # abgeplatzter Putz mit Ziegeln
+    for (px, py) in ((470, 420), (30, 70)):
+        for r in range(3):
+            for c in range(3 - r % 2):
+                s.rect(px + c * 34 + (r % 2) * 17, py + r * 17, 32, 15, (176, 104, 82), INK, 1.4, 0.7)
+    s.save("putz_a")
+
+
+def putz_tuer():
+    s = Sheet(512, 512, (236, 226, 204), 0.15, 15)
+    plaster_marks(s, 30)
+    door(s, 256, (38, 74, 92))
+    s.save("putz_tuer")
+
+
+def giebel():
+    s = Sheet(1024, 512, PLASTER, 0.12, 21)
+    plaster_marks(s, 40)
+    s.beam((0, 250), (1024, 250), 22)
+    for x in (128, 256, 384, 640, 768, 896):
+        s.beam((x, 262), (x, 500), 20)
+    s.beam((388, 20), (388, 250), 20)
+    s.beam((636, 20), (636, 250), 20)
+    s.beam((256, 490), (140, 262), 20)
+    s.beam((768, 490), (884, 262), 20)
+    window(s, 512, 300, 130, 160)
+    window(s, 512, 104, 96, 112)
+    s.beam((0, 499), (1024, 499), 28)
+    # Ortgang: Balken entlang der Dachschrägen
+    s.beam((-10, 512), (512, -4), 34)
+    s.beam((1034, 512), (512, -4), 34)
+    s.save("giebel")
+
+
+def giebel_putz():
+    s = Sheet(1024, 512, (236, 226, 204), 0.15, 22)
+    # Verschieferung, wie sie an Waldecker Giebeln üblich ist
+    slate(s, (104, 110, 122), 30, 34)
+    window(s, 512, 280, 130, 170)
+    s.beam((-10, 512), (512, -4), 30, (214, 206, 190))
+    s.beam((1034, 512), (512, -4), 30, (214, 206, 190))
+    s.save("giebel_schiefer")
+
+
+def slate(s, col, sw, sh):
+    rows, cols = round(s.h / sh), round(s.w / sw)
+    rw, rh = s.w / cols, s.h / rows
+    for r in range(rows - 1, -2, -1):
+        for c in range(-1, cols + 1):
+            rnd = random.Random((r % rows) * 131 + (c % cols) * 7 + 5)
+            f = rnd.uniform(0.82, 1.16)
+            x, y = (c + 0.5 * (r % 2)) * rw, r * rh
+            fill = tuple(min(255, int(v * f)) for v in col)
+            s.poly([(x, y - 4), (x + rw, y - 4), (x + rw, y + rh * 0.7), (x + rw * 0.75, y + rh * 1.12), (x + rw * 0.25, y + rh * 1.12), (x, y + rh * 0.7)], fill, INK, 1.5, 0.5)
+
+
+def schiefer():
+    s = Sheet(512, 512, (90, 96, 108), 0.14, 31)
+    slate(s, (92, 98, 111), 43, 52)
+    s.save("schiefer")
+
+
+def dach():
+    """Rote Dachziegel (Hohlpfannen) in Reihen, 512 px = 2,4 m"""
+    s = Sheet(512, 512, (120, 44, 46), 0.17, 41)
+    rows, cols = 8, 11
+    rw, rh = 512 / cols, 512 / rows
+    for r in range(rows - 1, -2, -1):
+        for c in range(-1, cols + 1):
+            rnd = random.Random((r % rows) * 57 + (c % cols) * 13)
+            f = rnd.uniform(0.84, 1.2)
+            base = (156, 60, 54) if rnd.random() < 0.8 else (178, 84, 62)
+            fill = tuple(min(255, int(v * f)) for v in base)
+            x, y = c * rw, r * rh
+            s.poly([(x, y - 6), (x + rw, y - 6), (x + rw, y + rh * 0.86), (x + rw * 0.72, y + rh * 1.08), (x + rw * 0.28, y + rh * 1.08), (x, y + rh * 0.86)], fill, INK, 1.7, 0.6)
+            s.line((x + rw * 0.8, y + 4), (x + rw * 0.8, y + rh * 0.8), 2.2, tuple(int(v * 0.62) for v in fill), 0.6)
+            if rnd.random() < 0.3:
+                s.line((x + rw * 0.35, y + 8), (x + rw * 0.35, y + rh * 0.6), 2.0, tuple(min(255, int(v * 1.3)) for v in fill), 0.6)
+    s.save("dachziegel")
+
+
+def stones(s, base, rows, wmin, wmax, seed, round_=6, width=2.6):
+    rnd = random.Random(seed)
+    rh = s.h / rows
+    for r in range(rows):
+        cuts, x = [], 0.0
+        while x < s.w - wmin:
+            cuts.append(x)
+            x += rnd.uniform(wmin, wmax)
+        shift = rnd.uniform(0, s.w)
+        for i, c in enumerate(cuts):
+            x0, x1 = c + shift, (cuts[i + 1] if i + 1 < len(cuts) else s.w) + shift
+            f = rnd.uniform(0.84, 1.14)
+            warm = rnd.uniform(-7, 9)
+            fill = (min(255, int(base[0] * f + warm)), min(255, int(base[1] * f)), min(255, int(base[2] * f - warm)))
+            y0, y1 = r * rh, (r + 1) * rh
+            j = [rnd.uniform(1.5, round_) for _ in range(8)]
+            state = rng.getstate()
+            for sx in (-s.w, 0, -2 * s.w):
+                rng.setstate(state)
+                s.poly([(x0 + sx + j[0] + 3, y0 + j[1]), (x1 + sx - j[2], y0 + j[3]), (x1 + sx - 1, (y0 + y1) / 2), (x1 + sx - j[4], y1 - j[5]), (x0 + sx + j[6] + 2, y1 - j[7]), (x0 + sx + 1, (y0 + y1) / 2)], fill, INK, width, 0.9)
+                if f < 0.95:
+                    s.hatch(x0 + sx + (x1 - x0) * 0.45, y0 + rh * 0.45, (x1 - x0) * 0.42, rh * 0.38, 8, tuple(int(v * 0.55) for v in fill), 1.1)
+
+
+def pflaster():
+    """Kopfsteinpflaster, 512 px = 3 m"""
+    s = Sheet(512, 512, (110, 104, 94), 0.13, 51)
+    stones(s, (190, 184, 170), 11, 38, 66, 8, 9, 2.0)
+    s.save("pflaster")
+
+
+def bruchstein():
+    """Kalkstein-Mauerwerk der Kirche und der Mauern, 512 px = 3 m"""
+    s = Sheet(512, 512, (142, 134, 118), 0.14, 61)
+    stones(s, (214, 205, 184), 9, 62, 128, 4, 5, 1.8)
+    s.save("bruchstein")
+
+
+def gras():
+    """Wiese mit Tuschehalmen, 512 px = 6 m"""
+    s = Sheet(512, 512, (142, 164, 100), 0.2, 71)
+    for _ in range(420):
+        x, y = rng.uniform(0, 512), rng.uniform(0, 512)
+        c = rng.choice([(112, 140, 78), (166, 184, 116), (98, 126, 72), (178, 190, 124)])
+        s.line((x, y), (x + rng.uniform(-5, 5), y - rng.uniform(8, 18)), 2.6, c, 0.8, True)
+    for _ in range(46):
+        x, y = rng.uniform(0, 512), rng.uniform(0, 512)
+        for k in (-6, 0, 6):
+            s.line((x + k * 0.4, y), (x + k * 1.4, y - rng.uniform(9, 17)), 1.6, (58, 74, 44), 0.5, True)
+    for _ in range(16):
+        x, y = rng.uniform(10, 502), rng.uniform(10, 502)
+        col = rng.choice([(250, 247, 240), (232, 196, 90)])
+        s.d.ellipse([(x - 4) * S, (y - 4) * S, (x + 4) * S, (y + 4) * S], fill=col, outline=INK, width=S)
+    s.save("gras")
+
+
+def laub():
+    """Laub aus vielen Blattbüscheln, hell genug zum Einfärben"""
+    s = Sheet(512, 512, (128, 128, 128), 0.12, 81)
+    for i in range(760):
+        x, y = rng.uniform(0, 512), rng.uniform(0, 512)
+        t = i / 760
+        v = int(96 + 120 * t * rng.uniform(0.75, 1.1))
+        r = rng.uniform(13, 24)
+        rot = rng.uniform(0, 6.28)
+        pts = []
+        for k in range(10):
+            rr = r * (1.0 if k % 2 else 0.68) * rng.uniform(0.85, 1.1)
+            pts.append((x + math.cos(rot + k * 0.628) * rr, y + math.sin(rot + k * 0.628) * rr))
+        st = rng.getstate()
+        for sx in (-512, 0, 512):
+            for sy in (-512, 0, 512):
+                if -30 < x + sx < 542 and -30 < y + sy < 542:
+                    rng.setstate(st)
+                    q = [(px + sx, py + sy) for px, py in pts]
+                    s.poly(q, (v, v, v), None)
+                    # nur die Unterseite des Büschels mit Tusche nachziehen
+                    for k in range(10):
+                        if math.sin(rot + k * 0.628 + 0.3) > 0.1:
+                            s.line(q[k], q[(k + 1) % 10], 1.8, (40, 44, 38), 0.4)
+    s.save("laub")
+
+
+def holz():
+    s = Sheet(256, 256, (156, 116, 80), 0.16, 91)
+    for r in range(4):
+        y = r * 64
+        s.line((0, y), (256, y), 3, INK, 0.8, True)
+        for k in range(4):
+            s.line((rng.uniform(0, 120), y + 12 + k * 13), (rng.uniform(130, 256), y + 12 + k * 13), 1.3, (100, 70, 48), 1)
+    s.save("holz")
+
+
+def arch(s, x, y, w, h, fill, outline=INK, width=4):
+    pts = [(x, y + h)]
+    for k in range(13):
+        a = math.pi - math.pi * k / 12
+        pts.append((x + w / 2 + math.cos(a) * w / 2, y + w / 2 - math.sin(a) * w / 2))
+    pts.append((x + w, y + h))
+    s.poly(pts, fill, outline, width)
+    return pts
+
+
+def kirche_teile():
+    """Bogenfenster, Schallöffnung, Turmtür und Uhr mit freigestelltem Hintergrund"""
+    def mask_arch(s, x, y, w, h):
+        d = ImageDraw.Draw(s.mask)
+        d.pieslice([x * S, y * S, (x + w) * S, (y + w) * S], 180, 360, fill=255)
+        d.rectangle([x * S, (y + w / 2) * S, (x + w) * S, (y + h) * S], fill=255)
+
+    s = Sheet(256, 512, (190, 182, 162), 0.1, 101, True)
+    mask_arch(s, 4, 4, 248, 504)
+    arch(s, 6, 6, 244, 500, (226, 218, 198))
+    for k in range(9):  # Bogensteine
+        a = math.pi * k / 8
+        s.line((128 + math.cos(a) * 72, 128 - math.sin(a) * 72), (128 + math.cos(a) * 120, 128 - math.sin(a) * 120), 2.4)
+    arch(s, 56, 56, 144, 440, (70, 86, 100))
+    for k in range(1, 8):
+        s.line((60, 110 + k * 50), (196, 110 + k * 50), 2.2, (30, 38, 46), 0.4)
+    for x in (92, 128, 164):
+        s.line((x, 74), (x, 492), 2.2, (30, 38, 46), 0.4)
+    for _ in range(14):
+        x, y = 92 + 36 * rng.randrange(-1, 3), 160 + 50 * rng.randrange(0, 6)
+        s.rect(x + 3, y + 3, 30, 44, rng.choice([(122, 68, 62), (88, 116, 138), (176, 146, 84), (84, 112, 92)]), None)
+    s.save("bogenfenster")
+
+    s = Sheet(512, 512, (226, 218, 198), 0.1, 102, True)
+    mask_arch(s, 4, 4, 504, 504)
+    arch(s, 6, 6, 500, 500, (226, 218, 198))
+    for x in (66, 272):
+        arch(s, x, 120, 174, 372, (44, 44, 46))
+        for k in range(7):
+            s.line((x + 8, 220 + k * 40), (x + 166, 206 + k * 40), 5, (104, 92, 78), 0.8)
+    s.rect(240, 216, 32, 270, (214, 205, 184))
+    s.rect(230, 196, 52, 24, (226, 218, 198))
+    s.save("schalloeffnung")
+
+    s = Sheet(256, 512, (190, 182, 162), 0.1, 103, True)
+    mask_arch(s, 4, 20, 248, 488)
+    arch(s, 6, 22, 244, 484, (226, 218, 198))
+    arch(s, 40, 58, 176, 448, RED)
+    for x in (76, 111, 146, 181):
+        s.line((x, 90), (x, 502), 2.4, (70, 22, 26), 0.6)
+    for y in (200, 400):
+        s.rect(48, y, 130, 13, (48, 46, 46), INK, 1.5)
+    s.save("kirchentuer")
+
+    s = Sheet(256, 256, (250, 247, 240), 0.06, 104, True)
+    ImageDraw.Draw(s.mask).ellipse([6 * S, 6 * S, 250 * S, 250 * S], fill=255)
+    s.d.ellipse([6 * S, 6 * S, 250 * S, 250 * S], fill=(36, 40, 50))
+    s.d.ellipse([22 * S, 22 * S, 234 * S, 234 * S], fill=(250, 247, 240), outline=INK, width=3 * S)
+    for k in range(12):
+        a = math.pi * k / 6
+        s.line((128 + math.cos(a) * 82, 128 + math.sin(a) * 82), (128 + math.cos(a) * 98, 128 + math.sin(a) * 98), 8 if k % 3 == 0 else 4)
+    s.line((128, 128), (128, 52), 6)
+    s.line((128, 128), (176, 156), 9)
+    s.save("turmuhr")
+
+
+def wasser():
+    """Bach mit Tuschewellen, 512 px = 5 m"""
+    s = Sheet(512, 512, (134, 166, 178), 0.16, 131)
+    for _ in range(46):
+        x, y, n = rng.uniform(0, 512), rng.uniform(0, 512), rng.randrange(2, 5)
+        col = rng.choice([(62, 88, 104), (62, 88, 104), (226, 236, 236)])
+        for k in range(n):
+            s.line((x + k * 22, y), (x + k * 22 + 11, y - 6), 2.4, col, 0.5, True)
+            s.line((x + k * 22 + 11, y - 6), (x + k * 22 + 22, y), 2.4, col, 0.5, True)
+    s.save("wasser")
+
+
+def feder():
+    """Schreibfeder zum Einsammeln, freigestellt"""
+    s = Sheet(256, 512, (250, 246, 234), 0.08, 111, True)
+    left = [(128, 20), (84, 70), (56, 150), (58, 240), (84, 320), (118, 372)]
+    right = [(138, 372), (176, 310), (196, 220), (190, 130), (166, 60)]
+    m = ImageDraw.Draw(s.mask)
+    m.polygon([(x * S, y * S) for x, y in left + right], fill=255)
+    m.line([(128 * S, 340 * S), (122 * S, 500 * S)], fill=255, width=22 * S)
+    s.d.polygon([(x * S, y * S) for x, y in [(118, 340), (140, 340), (130, 500), (114, 500)]], fill=(216, 176, 96))
+    pts = left + right
+    for i in range(len(pts)):
+        s.line(pts[i], pts[(i + 1) % len(pts)], 7)
+    for k in range(17):
+        y = 60 + k * 18
+        s.line((127, y + 34), (127 - 58 * math.sin(0.35 + k * 0.15), y), 2.2, (150, 60, 62), 1)
+        s.line((129, y + 34), (129 + 58 * math.sin(0.35 + k * 0.15), y), 2.2, (150, 60, 62), 1)
+    s.line((130, 40), (122, 496), 7, RED, 0.6)
+    s.line((114, 470), (124, 500), 9)
+    s.save("feder")
+
+
+def tafel():
+    """Schautafel des Schreiberlings (Titel kommt im Spiel dazu)"""
+    s = Sheet(512, 384, (250, 246, 236), 0.07, 121)
+    s.rect(4, 4, 504, 376, (122, 84, 58), INK, 5)
+    s.rect(24, 24, 464, 336, (250, 246, 236), INK, 3)
+    for k in range(7):
+        s.line((60, 176 + k * 22), (290 if k < 6 else 210, 176 + k * 22), 3, (120, 114, 104), 1.4)
+    s.rect(316, 162, 140, 160, (238, 230, 212), INK, 2.5)
+    s.poly([(330, 300), (330, 250), (360, 222), (390, 250), (390, 300)], (214, 205, 184), INK, 2.5)
+    s.poly([(396, 300), (396, 220), (416, 178), (436, 220), (436, 300)], (92, 98, 111), INK, 2.5)
+    s.hatch(332, 254, 56, 44, 8)
+    s.save("tafel")
+
+
+def himmel():
+    """Panorama: Papierhimmel mit Aquarellwolken, dahinter die bewaldeten Höhen um Adorf"""
+    w, h = 2048, 1024
+    y = np.linspace(0, 1, h, dtype=np.float32)[:, None]
+    top, hor = np.array([128, 172, 200], np.float32), np.array([222, 230, 226], np.float32)
+    t = np.clip(y / 0.5, 0, 1) ** 1.5
+    a = (top * (1 - t[..., None]) + hor * t[..., None]) * np.ones((h, w, 1), np.float32)
+    n = noise(w, h, 6, 201) * 0.6 + noise(w, h, 15, 202) * 0.4
+    a = a * (1 - 0.35 * n[..., None]) + np.array([250, 246, 236], np.float32) * 0.35 * n[..., None]
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    r = random.Random(7)
+    # Haufenwolken: flacher Bauch, gebauschter Rücken mit Tuschebögen
+    for i in range(17):
+        cx, cy = (i + r.uniform(0.15, 0.85)) * w / 17, r.uniform(250, 448)
+        size = 0.55 + (448 - cy) / 170
+        puffs, x = [], -r.uniform(50, 95) * size
+        half = -x
+        while x < half:
+            k = 1 - abs(x / half) ** 1.6
+            rad = (9 + 24 * k * r.uniform(0.75, 1.2)) * size
+            puffs.append((x, -rad * 0.55 * (1 + k), rad))
+            x += rad * 0.95
+        for ox in (-w, 0, w):
+            for px, py, rad in puffs:
+                d.ellipse([cx + ox + px - rad - 2, cy + py - rad - 2, cx + ox + px + rad + 2, cy + py + rad + 2], fill=(98, 112, 120))
+            for px, py, rad in puffs:
+                d.ellipse([cx + ox + px - rad, cy + py - rad, cx + ox + px + rad, cy + py + rad], fill=(253, 251, 245))
+            for px, py, rad in puffs[::2]:
+                d.arc([cx + ox + px - rad * 0.7, cy + py - rad * 0.4, cx + ox + px + rad * 0.7, cy + py + rad * 0.8], 20, 120, fill=(176, 190, 196), width=2)
+            d.line([(cx + ox - half, cy + 6), (cx + ox + half * 0.7, cy + 7)], fill=(176, 190, 196), width=2)
+    for layer, (base, amp, col, ink) in enumerate((
+            (488, 15, (168, 182, 176), (120, 134, 132)),
+            (500, 13, (134, 156, 134), (84, 104, 86)),
+            (512, 10, (112, 138, 98), (62, 82, 56)))):
+        ph = [r.uniform(0, 6.28) for _ in range(5)]
+        ridge = [base - amp * (0.5 * math.sin(x / w * 2 * math.pi * 3 + ph[0]) + 0.3 * math.sin(x / w * 2 * math.pi * 7 + ph[1]) + 0.2 * math.sin(x / w * 2 * math.pi * 13 + ph[2])) for x in range(w)]
+        d.polygon([(0, h)] + [(x, ridge[x]) for x in range(w)] + [(w, h)], fill=col)
+        x = 0
+        while x < w:  # Baumkronen auf dem Kamm
+            rad = r.uniform(3, 6) + layer
+            yy = ridge[min(int(x), w - 1)]
+            d.ellipse([x - rad, yy - rad, x + rad, yy + rad], fill=col)
+            d.arc([x - rad, yy - rad, x + rad, yy + rad], 180, 360, fill=ink)
+            x += rad * 1.5
+        for _ in range(500):
+            x = r.randrange(w)
+            yy = ridge[x] + r.uniform(4, 30)
+            d.line([(x, yy), (x + 3, yy - 5)], fill=ink)
+    im = im.filter(ImageFilter.GaussianBlur(0.5))
+    im.save(os.path.join(OUT, "himmel.png"))
+    print("himmel", im.size)
+
+
+ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, putz_a, putz_tuer, giebel, giebel_putz, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel)}
+if __name__ == "__main__":
+    for key in (sys.argv[1:] or ALL):
+        rng.seed(key)
+        ALL[key]()

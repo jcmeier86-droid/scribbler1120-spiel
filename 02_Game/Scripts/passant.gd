@@ -44,22 +44,55 @@ func setup(road: Dictionary, side: float, b: WorldBuilder, p: Node3D, rng: Rando
 	dir = 1 if rng.randf() < 0.5 else -1
 	_build_body(rng)
 
-func _part(mesh: Mesh, color: String, pos: Vector3, parent: Node3D) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.material_override = builder.mat(Color(color), true)
-	parent.add_child(mi)
-	return mi
+## Teile mit Farbe in ein gemeinsames Netz schreiben (spart Zeichenaufrufe)
+func _part(st: SurfaceTool, mesh: Mesh, color: String, pos: Vector3) -> void:
+	var arr := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	st.set_color(Color(color))
+	for i in arr[Mesh.ARRAY_INDEX]:
+		st.set_normal(n[i])
+		st.add_vertex(v[i] + pos)
 
-func _limb(color: String, pivot: Vector3, length: float, radius: float) -> Node3D:
+func _finish(st: SurfaceTool, parent: Node3D) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = builder.mat(Color.WHITE, true)
+	mi.visibility_range_end = 60.0
+	parent.add_child(mi)
+
+func _capsule(radius: float, height: float) -> CapsuleMesh:
+	var c := CapsuleMesh.new()
+	c.radius = radius
+	c.height = height
+	c.radial_segments = 9
+	c.rings = 3
+	return c
+
+func _ball(radius: float, height: float) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = radius
+	s.height = height
+	s.radial_segments = 12
+	s.rings = 6
+	return s
+
+func _new_st() -> SurfaceTool:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return st
+
+func _limb(color: String, pivot: Vector3, length: float, radius: float, tip: String) -> Node3D:
 	var n := Node3D.new()
 	n.position = pivot
 	add_child(n)
-	var c := CapsuleMesh.new()
-	c.radius = radius
-	c.height = length
-	_part(c, color, Vector3(0, -length * 0.5, 0), n)
+	var st := _new_st()
+	_part(st, _capsule(radius, length), color, Vector3(0, -length * 0.5, 0))
+	if tip == "#33343A":
+		_part(st, _ball(radius * 1.25, radius * 1.7), tip, Vector3(0, -length + radius * 0.4, 0.07))
+	else:
+		_part(st, _ball(radius * 0.95, radius * 2.2), tip, Vector3(0, -length, 0))
+	_finish(st, n)
 	return n
 
 func _build_body(rng: RandomNumberGenerator) -> void:
@@ -69,30 +102,34 @@ func _build_body(rng: RandomNumberGenerator) -> void:
 	var haar: String = HAARE[rng.randi() % HAARE.size()]
 	var s := rng.randf_range(0.9, 1.05)
 	scale = Vector3(s, s, s)
-	leg_l = _limb(hose, Vector3(-0.12, 0.9, 0), 0.9, 0.09)
-	leg_r = _limb(hose, Vector3(0.12, 0.9, 0), 0.9, 0.09)
-	var torso := CapsuleMesh.new()
-	torso.radius = 0.24
-	torso.height = 0.8
-	_part(torso, jacke, Vector3(0, 1.25, 0), self)
-	arm_l = _limb(jacke, Vector3(-0.3, 1.52, 0), 0.62, 0.07)
-	arm_r = _limb(jacke, Vector3(0.3, 1.52, 0), 0.62, 0.07)
-	var head := SphereMesh.new()
-	head.radius = 0.19
-	head.height = 0.4
-	_part(head, haut, Vector3(0, 1.82, 0), self)
-	var hair := SphereMesh.new()
-	hair.radius = 0.2
-	hair.height = 0.22
-	hair.is_hemisphere = true
-	_part(hair, haar, Vector3(0, 1.86, 0.02), self)
-	if rng.randf() < 0.25:
+	leg_l = _limb(hose, Vector3(-0.12, 0.9, 0), 0.9, 0.095, "#33343A")
+	leg_r = _limb(hose, Vector3(0.12, 0.9, 0), 0.9, 0.095, "#33343A")
+	var st := _new_st()
+	_part(st, _capsule(0.25, 0.86), jacke, Vector3(0, 1.22, 0))
+	_part(st, _capsule(0.09, 0.3), haut, Vector3(0, 1.62, 0))
+	arm_l = _limb(jacke, Vector3(-0.3, 1.52, 0), 0.62, 0.075, haut)
+	arm_r = _limb(jacke, Vector3(0.3, 1.52, 0), 0.62, 0.075, haut)
+	_part(st, _ball(0.19, 0.42), haut, Vector3(0, 1.82, 0))
+	_part(st, _ball(0.205, 0.38), haar, Vector3(0, 1.89, -0.06))
+	_part(st, _ball(0.035, 0.07), haut, Vector3(0, 1.8, 0.19))
+	for x in [-0.07, 0.07]:
+		_part(st, _ball(0.022, 0.05), "#1E1E1C", Vector3(x, 1.84, 0.172))
+	if rng.randf() < 0.35:
+		var brim := CylinderMesh.new()
+		brim.top_radius = 0.23
+		brim.bottom_radius = 0.24
+		brim.height = 0.07
+		brim.radial_segments = 12
+		_part(st, brim, hose, Vector3(0, 1.98, 0.02))
+	if rng.randf() < 0.3:
 		var tasche := BoxMesh.new()
 		tasche.size = Vector3(0.12, 0.3, 0.35)
-		_part(tasche, "#6E4A33", Vector3(0.36, 1.0, 0), self)
+		_part(st, tasche, "#6E4A33", Vector3(0.36, 0.98, 0))
+	_finish(st, self)
 	bubble = Label3D.new()
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bubble.font_size = 48
+	bubble.font = preload("res://02_Game/UI/fonts/Inter-600.woff2")
+	bubble.font_size = 44
 	bubble.outline_size = 14
 	bubble.modulate = Color("#1E1E1C")
 	bubble.outline_modulate = Color("#FAF9F6")

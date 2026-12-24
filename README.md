@@ -14,11 +14,16 @@ Windows-Version zum Herunterladen: unter „Actions“ den neuesten Lauf öffnen
 
 Steuerung: WASD/Pfeile laufen · Leertaste springen · Enter/F Geschichte lesen · Q/E oder rechte Maustaste Kamera drehen · Gamepad geht auch.
 
-## Stand (Meilenstein 1 – Grundgerüst)
-- Dorfmitte mit Gelände (Talkessel an Rhene und Bicke), Straßen mit Gehwegen, ~75 Gebäuden als 3D-Körper, Kirche als romanische Basilika mit Turm und Apsis
-- Tusche-Shader: Konturen, Farbstufen, Schraffur, Papierwirkung
-- Schreiberling als Platzhalter (Rückansicht aus dem Charakterbogen), 5 Stationen mit Geschichten, Federn zum Sammeln
-- Werkzeug für echte OpenStreetMap-Exporte, automatische Übernahme von 3D-Figur und gezeichneten Fassaden
+## Stand (Meilenstein 2 – Spielwelt und Geschichten)
+- Start auf der Hauptstraße mit Blick auf die Kirche (Zielbild), Kamera hinter dem Schreiberling, der als gezeichnete Figur geht
+- Häuser aus selbst gezeichneten Kacheln (Fachwerk, Putz, Ziegel, Schiefer), Kirche und Wehrkirchhof nach der Ortschronik (S. 70, 169–172)
+- 11 Geschichten mit Quellenangabe und Quizfrage, Wegweiser, Notizbuch, Klänge, Spielstand, Schluss mit der Kehrwiederglocke
+- Hoch- und Querformat am Handy
+- Offen: Vorder- und Seitenansicht des Schreiberlings, echte Höhendaten, gezeichnete Fassaden einzelner Häuser
+
+Testen: `godot --headless --path . -- --probelauf` spielt alle Geschichten durch;
+`godot --path . -- "--shots=/tmp:a,-41.5,-63,160"` macht Bilder (Name, x, z, Drehung).
+Kacheln, Figur und Klänge entstehen aus den Skripten in `03_World/tools`.
 
 ## Ordner
 00_Concept (Stil, Referenzen) · 01_Character (Schreiberling) · 02_Game (Szenen, Skripte, Shader) · 03_World (Kartendaten, Fassaden, Werkzeuge) · 04_Documentation

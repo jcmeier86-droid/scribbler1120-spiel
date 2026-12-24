@@ -4,8 +4,8 @@
  "source": "Lage nach OpenStreetMap (© OpenStreetMap-Mitwirkende), Gebäude vereinfacht; Beispieldaten aus dem Browser-Prototyp; Dachfarben und Fachwerkanteil nach Luftbildern der Ortsmitte; Gestaltung nach Art-Direction „Living Sketchbook“",
  "units": "Meter, x nach Osten, z nach Süden",
  "start": [
-  -30.24,
-  -25.2
+  -41.5,
+  -63
  ],
  "valley_extra": [
   [
@@ -1552,33 +1552,6 @@
    "style": "fachwerk"
   },
   {
-   "id": "haus_39",
-   "name": "Wohnhaus",
-   "footprint": [
-    [
-     -53.61,
-     -8.45
-    ],
-    [
-     -60.66,
-     -3.97
-    ],
-    [
-     -66.28,
-     -12.8
-    ],
-    [
-     -59.23,
-     -17.28
-    ]
-   ],
-   "height": 5.51,
-   "roof": "gable",
-   "wall": "#F1EADB",
-   "roof_color": "#8A3A36",
-   "style": "fachwerk"
-  },
-  {
    "id": "haus_40",
    "name": "Wohnhaus",
    "footprint": [
@@ -2472,6 +2445,30 @@
  ],
  "stations": [
   {
+   "id": "bicke",
+   "title": "An der Bicke",
+   "pos": [
+    -35,
+    -50.5
+   ],
+   "text": [
+    "Hör mal, wie es gluckert! Durch Adorf fließen Bäche, und zu einem erzählt man sich eine Sage: dem Stück, das „Glockenbicke“ heißt.",
+    "Die Adorfer hatten eine neue Glocke bekommen und vergessen, sie weihen zu lassen. Als sie in der Neujahrsnacht kräftig läuteten, flog die Glocke einfach davon und verschwand hinter dem Lingelscheid im Bach."
+   ],
+   "quiz": {
+    "frage": "Was hatten die Adorfer in der Sage vergessen?",
+    "antworten": [
+     "Die Glocke zu weihen",
+     "Die Glocke zu bezahlen",
+     "Die Glocke zu putzen"
+    ],
+    "richtig": 0,
+    "danach": "Genau. So kam die Glockenbicke zu ihrem Namen, sagt jedenfalls die Sage."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 447",
+   "sample_text": false
+  },
+  {
    "id": "platz",
    "title": "Am Dorfplatz",
    "pos": [
@@ -2479,49 +2476,196 @@
     -36
    ],
    "text": [
-    "Willkommen in der Mitte von Adorf! Früher war Adorf ein Marktort – hier haben die Leute Waren gekauft und verkauft, Neuigkeiten ausgetauscht und gefeiert.",
-    "Und heute? Steht am Dorfplatz ein öffentlicher Bücherschrank. Jeder darf ein Buch herausnehmen oder eins hineinstellen."
+    "Willkommen in der Mitte von Adorf! Heute steht hier ein öffentlicher Bücherschrank. Jeder darf ein Buch herausnehmen oder eins hineinstellen.",
+    "Adorf hatte schon früh das Recht, Märkte abzuhalten: vor Ostern, an Himmelfahrt, am 24. Juni zur „Kermisse“ und am 16. Oktober. Weil es im Oktober oft nasskalt war, hatte dieser Markt im Dorf einen besonderen Namen.",
+    "Wer den Marktfrieden brach, musste zahlen: 1595 kostete eine Schlägerei auf dem Himmelfahrtsmarkt 20 Mark Strafe. Das war damals viel Geld."
    ],
+   "quiz": {
+    "frage": "Wie nannten die Adorfer den kalten Oktobermarkt?",
+    "antworten": [
+     "Frostmesse",
+     "Schnottmiarket",
+     "Bibberkirmes"
+    ],
+    "richtig": 1,
+    "danach": "Richtig, „dat Schnottmiarket“. Da lief wohl mancher Marktfrau die Nase."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 123–124",
+   "sample_text": false
+  },
+  {
+   "id": "muehle",
+   "title": "Unterwegs zur Mühle",
+   "pos": [
+    -91.5,
+    -11
+   ],
+   "text": [
+    "Hier geht es hinaus zur Rhene. Dort klapperte die Adorfer Mühle. Und wenn sie nicht genug mahlen konnte oder die Rhene zu wenig Wasser führte?",
+    "Dafür gab es unterhalb des Dorfes die „Kleine Mühle“, angelegt 1618. Familie Tepel hat dort noch bis 1971 gemahlen. Heute ist sie ein Wohnhaus."
+   ],
+   "quiz": {
+    "frage": "Wofür war die „Kleine Mühle“ zuerst gedacht?",
+    "antworten": [
+     "Als Sägewerk",
+     "Als Ersatz für den Notfall",
+     "Als Gasthaus"
+    ],
+    "richtig": 1,
+    "danach": "Stimmt, sie war eine Notmühle: ein Plan B aus dem Jahr 1618."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 358–359",
+   "sample_text": false
+  },
+  {
+   "id": "kirchhof",
+   "title": "Der Wehrkirchhof",
+   "pos": [
+    -75.6,
+    7.2
+   ],
+   "text": [
+    "Diese Mauer sollte nicht nur die Schafe draußen halten. Sie entstand in der Zeit des Abtes Frowein, zwischen 1463 und 1473, und war etwa einen Meter dick.",
+    "Es gab zwei Tore, eins im Osten und eins im Westen, und viele Schießscharten. Wenn Gefahr drohte, war die Kirche wohl die letzte Zuflucht fürs ganze Dorf.",
+    "Tipp: Die Mauer hier im Spiel trägt dich. Spring hinauf und balanciere einmal herum!"
+   ],
+   "quiz": {
+    "frage": "Wozu dienten die schmalen Schlitze in der Mauer?",
+    "antworten": [
+     "Als Briefkästen",
+     "Als Schießscharten",
+     "Als Nistplätze"
+    ],
+    "richtig": 1,
+    "danach": "Richtig. Um 1900 war die Mauer noch etwa 2,30 Meter hoch."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 70",
    "sample_text": false
   },
   {
    "id": "kirche",
    "title": "St.-Johannis-Kirche",
    "pos": [
-    -45,
-    14.4
+    -62.9,
+    12.6
    ],
    "text": [
-    "Schau mal nach oben! Unsere Kirche ist eine romanische Basilika und Johannes dem Täufer geweiht. Gebaut wurde sie wohl zwischen 1180 und 1190.",
-    "Früher war sie eine Wehrkirche mit ummauertem Kirchhof – auf der Mauer kann man prima balancieren. Adorf gehört zu den ältesten Pfarreien im nördlichen Waldeck."
+    "Schau mal nach oben! Unsere Kirche ist eine romanische Basilika aus dem 12. Jahrhundert, gebaut aus Kalkstein und Johannes dem Täufer geweiht. Der Turm steht im Westen, die runde Apsis im Osten.",
+    "Früher kam man nur hier hinein, durch die Südseite des Turms. Die Fenster waren bis 1964 so schmal, dass kein Mensch hindurchpasste.",
+    "Oben hängen alte Glocken aus den Jahren 1508 und 1522. Die Glocke von 1508 wurde 1942 im Krieg abgeholt. Am 7. April 1948 kam sie nach Hause."
    ],
+   "quiz": {
+    "frage": "Wie viele Jahre war die alte Glocke fort?",
+    "antworten": [
+     "Ungefähr 6 Jahre",
+     "Ungefähr 20 Jahre",
+     "Ungefähr 100 Jahre"
+    ],
+    "richtig": 0,
+    "danach": "Genau, von 1942 bis 1948. Merk dir den Turm, wir brauchen ihn am Ende noch einmal."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 70 und 169–175",
    "sample_text": false
   },
   {
-   "id": "pranger",
-   "title": "Der Pranger",
+   "id": "schule",
+   "title": "Die erste Schule",
+   "pos": [
+    -33.2,
+    17.2
+   ],
+   "text": [
+    "Direkt am Kirchhof bekam Adorf seine erste Schule. Am 12. und 13. Juni 1590 wurde ihr Holzgerüst aufgerichtet. Kinder aus dem ganzen Kirchspiel sollten hier lernen.",
+    "Die Adorfer wollten erst nicht so recht. Die Gräfin von Waldeck drohte ihnen deshalb mit 20 Talern Strafe.",
+    "Lehrer war der Küster. Einen Teil seines Lohns bekam er in Naturalien: 450 Brote, 10 Mütt Hafer und dazu noch etwas sehr Zerbrechliches."
+   ],
+   "quiz": {
+    "frage": "Was bekam der Küster noch als Lohn?",
+    "antworten": [
+     "1.800 Eier",
+     "300 Teller",
+     "50 Fensterscheiben"
+    ],
+    "richtig": 0,
+    "danach": "1.800 Eier! Das sind fast fünf Stück an jedem Tag im Jahr."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 200–201",
+   "sample_text": false
+  },
+  {
+   "id": "brand",
+   "title": "Der große Brand",
    "pos": [
     -9,
     -1.8
    ],
    "text": [
-    "Siehst du den steinernen Pfahl? Das ist der Pranger. Früher wurde hier zur Strafe öffentlich zur Schau gestellt, wer etwas angestellt hatte – und das ganze Dorf konnte zusehen.",
-    "Welche Geschichten sich um den Adorfer Pranger drehen, schreibe ich bald auf."
+    "Hier werde ich leise. Am 27. August 1802, einem Freitag, brach gegen Mittag in Adorf ein Feuer aus. In kurzer Zeit brannten 62 Gebäude nieder, mehr als die Hälfte des Dorfes. Zwei kranke Frauen kamen ums Leben.",
+    "Auch der Kirchturm fing Feuer, zweimal. Beide Male konnten die Menschen ihn löschen. Darum steht er heute noch.",
+    "Wie es anfing, hat niemand herausgefunden. Manche sprachen von einer Tabakspfeife, andere von heißem Öl beim Kuchenbacken."
    ],
-   "sample_text": true
+   "quiz": {
+    "frage": "Was konnten die Menschen damals retten?",
+    "antworten": [
+     "Die Schule",
+     "Den Kirchturm",
+     "Die Mühlräder"
+    ],
+    "richtig": 1,
+    "danach": "Ja, den Kirchturm. Danach bauten die Adorfer ihr Dorf wieder auf."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 78–79 und 202",
+   "sample_text": false
   },
   {
    "id": "burg",
-   "title": "Die Wasserburg",
+   "title": "Die Adorfer Burg",
    "pos": [
     10.8,
     -9.9
    ],
    "text": [
-    "Adorf war früher ein Marktort mit einer kleinen Burg mitten im Dorf. Im 13. Jahrhundert stand hier wohl eine Kemenate, ein festes Steinhaus mit Wassergraben – also Vorsicht, nicht nass werden!",
-    "1468 kam die Burg an die Grafen von Waldeck. Anfang des 19. Jahrhunderts wurde sie abgerissen und das heutige Herrenhaus gebaut. Von der Ringmauer sind nur noch ein paar Reste übrig."
+    "Hier stand eine kleine Burg: ein festes Steinhaus, eine „Kemenate“, in einem fast kreisrunden Hof. Rundherum lag ein Wassergraben. Wie sie genau aussah, weiß heute niemand mehr.",
+    "Am 31. Oktober 1473 verkauften Johann Huck und seine Frau Edeling die Burg an Graf Wolrad I. von Waldeck und seinen Sohn Philipp. Der Preis: 600 Rheinische Gulden.",
+    "Unter dem heutigen Wohnhaus liegt noch ein alter Gewölbekeller. Er könnte ein Rest der Burg sein."
    ],
-   "sample_text": true
+   "quiz": {
+    "frage": "Was schützte die Burg ringsum?",
+    "antworten": [
+     "Ein Wassergraben",
+     "Ein Drache",
+     "Eine Dornenhecke"
+    ],
+    "richtig": 0,
+    "danach": "Richtig, das Wasser dafür lieferte die Wirme. Einen Drachen erwähnt die Chronik leider nicht."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 57–60",
+   "sample_text": false
+  },
+  {
+   "id": "post",
+   "title": "Die Postkutsche",
+   "pos": [
+    23.6,
+    -57.8
+   ],
+   "text": [
+    "Tätärätä! 1863 bekam Adorf seine erste Postagentur, und Postkutschen fuhren nach Arolsen und Korbach. Später ging es jeden Tag zum Bahnhof nach Bredelar.",
+    "Am 1. April 1922 war Schluss mit der Kutsche. Zwei Omnibusse mit je 29 Sitzen übernahmen, manche noch mit Holzbänken.",
+    "Busfahrer Karl Figge fuhr mit seinem Postbus 600.000 Kilometer, bevor der Bus in Rente ging."
+   ],
+   "quiz": {
+    "frage": "Wie oft wäre Karl Figge damit um die Erde gekommen?",
+    "antworten": [
+     "Etwa 2-mal",
+     "Etwa 15-mal",
+     "Etwa 200-mal"
+    ],
+    "richtig": 1,
+    "danach": "Stark! Einmal um die Erde sind rund 40.000 Kilometer. Das macht 15 Runden mit einem einzigen Bus."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 367",
+   "sample_text": false
   },
   {
    "id": "amt",
@@ -2531,23 +2675,76 @@
     16.2
    ],
    "text": [
-    "Seit dem 31. Dezember 1971 ist Adorf der Sitz der Gemeinde Diemelsee. Hier in der Gemeindeverwaltung wird die ganze Gemeinde verwaltet."
+    "Hier wird die Gemeinde Diemelsee verwaltet. Seit dem 31. Dezember 1971 ist Adorf ihr Sitz.",
+    "Früher ging ein Polizeidiener mit einer großen Schelle durchs Dorf und las alle Neuigkeiten laut vor. Ab 1957 hingen sie dann in Kästen aus.",
+    "Im Oktober 1960 wurde das Dorfgemeinschaftshaus eröffnet. Dort gab es Räume für die Gemeindeverwaltung, einen Kindergarten, eine Küche und etwas, das damals kaum jemand zu Hause hatte."
    ],
+   "quiz": {
+    "frage": "Was teilten sich die Adorfer im neuen Haus?",
+    "antworten": [
+     "Ein Schwimmbad",
+     "Eine Gefrieranlage mit 130 Fächern",
+     "Ein Kino mit 130 Plätzen"
+    ],
+    "richtig": 1,
+    "danach": "Ja, eine Tiefkühltruhe fürs ganze Dorf, mit 130 Fächern."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 116",
+   "sample_text": false
+  },
+  {
+   "id": "aussicht",
+   "title": "Schöne Aussicht",
+   "pos": [
+    -6.2,
+    147
+   ],
+   "text": [
+    "Puh, geschafft! Weiter draußen, „Auf dem Pöhlen“, stehen Windräder auf der Höhe. Im November 1993 wurden dort zwei Anlagen aufgestellt. Es waren die ersten im ganzen Landkreis.",
+    "Genau dort soll einmal eine Stadt gestanden haben, die einfach „A“ hieß. Ihre Häuser standen auf Pfählen in einem See. Abends zogen die Leute die Stege ein, damit niemand hineinkam.",
+    "Dann trocknete der See aus, Feinde kamen, und die Stadt ging unter. Wer übrig blieb, baute unten am Bach neu. So soll Adorf entstanden sein."
+   ],
+   "quiz": {
+    "frage": "Wie hieß die Stadt in der Sage?",
+    "antworten": [
+     "Z",
+     "A",
+     "O"
+    ],
+    "richtig": 1,
+    "danach": "Richtig, die Stadt „A“. Und aus dem Dorf wurde Adorf."
+   },
+   "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 410 und 446",
    "sample_text": false
   }
  ],
- "platforms": [
-  {
-   "name": "Kirchhofmauer Nord",
-   "center": [
-    -45,
-    -6.4
-   ],
-   "size": [
-    36,
-    0.9
-   ],
-   "height": 1.5
-  }
+ "platforms": [],
+ "finale": {
+  "title": "Kehrwieder",
+  "text": [
+   "Du hast alle Geschichten gefunden! Eine fehlt noch, und die gehört hierher, unter den Turm.",
+   "Ein Mönch verirrte sich einmal im Schneesturm. Er kniete nieder und betete. Da hörte er eine Glocke, ging dem Klang nach und kam nach Adorf.",
+   "Seitdem, so erzählt man, läutet hier jeden Abend die Kehrwiederglocke. Heute darfst du läuten!"
+  ],
+  "danach": "Hör nur, wie weit das klingt! Danke fürs Mitwandern. Jetzt schreibe ich alles auf.",
+  "quelle": "Ortschronik „Adorf – Geschichte eines Waldeckischen Dorfes“, S. 447–448"
+ },
+ "start_yaw": 160,
+ "frei": [
+  [
+   -60,
+   -13,
+   9
+  ],
+  [
+   -46,
+   -30,
+   8
+  ],
+  [
+   -52,
+   -14,
+   7
+  ]
  ]
 }
