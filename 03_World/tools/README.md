@@ -12,5 +12,12 @@
 Bild aus der Bildwerkstatt (Masterprompt, gerade Fassadenansicht) als `03_World/Buildings/<gebaeude-id>/fassade.png` ablegen.
 Das Spiel legt es automatisch auf die Wände dieses Gebäudes. Die Gebäude-IDs stehen in der Ortsteil-Datei.
 
-## Höhen
-Das Gelände wird derzeit aus den Tallinien (Rhene, Wirme) geschätzt. Nächster Schritt: echtes Höhenraster (z. B. Hessen DGM1 oder SRTM) einlesen.
+## Ganzes Dorf und echte Höhen
+`python3 dorf_und_hoehen.py <ordner> ../Geographic_Data/dorfmitte.json`, immer nach `lageplan_to_json.py`. Quellen im Ordner:
+- `building`, `segment`, `water`, `land`, `land_use` als `.geojson`: Overture Maps, Ausschnitt 8.785,51.352,8.82,51.376 (Parquet unter `s3://overturemaps-us-west-2/release/<stand>/`, Stand 2026-12-16.0)
+- `cop.tif`: `https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_E008_00_DEM/Copernicus_DSM_COG_10_N51_00_E008_00_DEM.tif`
+- `N51E008.hgt`: `https://s3.amazonaws.com/elevation-tiles-prod/skadi/N51/N51E008.hgt.gz` (entpacken)
+
+Das Werkzeug richtet die Karte an den Häusern des Lageplans aus, schreibt Straßen, Bäche, Häuser und Wald in die Ortsteil-Datei und das Gelände nach `hoehen.json` (1,92 × 1,92 km, Raster 12 m, Höhe 0 = 340 m ü. NHN). Die Höhenmodelle haben etwa 30 m Auflösung. Genauer wäre das Hessen-DGM1 (1 m).
+
+Die Namensnennung der Karten und Höhendaten steht auf dem Titelblatt und muss dort bleiben.

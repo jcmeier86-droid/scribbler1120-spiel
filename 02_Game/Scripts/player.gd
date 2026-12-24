@@ -107,7 +107,7 @@ func _setup_camera() -> void:
 	cam_pivot.add_child(spring)
 	camera = Camera3D.new()
 	camera.fov = 52.0
-	camera.far = 700.0
+	camera.far = 1200.0
 	camera.near = 0.2
 	camera.current = true
 	spring.add_child(camera)

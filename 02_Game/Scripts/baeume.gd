@@ -12,6 +12,7 @@ var w: WorldBuilder
 var _crowns: Array[ArrayMesh] = []
 var _trunk: ArrayMesh
 var _far: ArrayMesh
+var _wood_mesh: ArrayMesh
 var _bush: ArrayMesh
 var _bushes := []
 var _inst := [[], [], []]     # je Kronenform: [Transform3D, Color]
@@ -24,6 +25,7 @@ func _init(world: WorldBuilder) -> void:
 	for k in range(3):
 		_crowns.append(_crown(rng, 10, 7, 4, k))
 	_far = _crown(rng, 3, 6, 4, 1)
+	_wood_mesh = _crown(rng, 2, 6, 4, 1)
 	_bush = _crown(rng, 5, 6, 4, 2)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -126,11 +128,11 @@ func flush(parent: Node3D) -> void:
 		wood.append([t, Color.WHITE])
 	_multi(_trunk, wood, w.mat(Color("#6A4C38"), true), parent, true, 0.0, 150.0)
 
-func _multi(mesh: Mesh, list: Array, m: Material, parent: Node3D, shadow := true, from := 0.0, to := 0.0) -> void:
+func _multi(mesh: Mesh, list: Array, m: Material, parent: Node3D, shadow := true, from := 0.0, to := 0.0, grid := GRID) -> void:
 	# nach Gebieten teilen, damit nur gezeichnet wird, was im Bild ist
 	var cells := {}
 	for e in list:
-		var key := Vector2i(floori(e[0].origin.x / GRID), floori(e[0].origin.z / GRID))
+		var key := Vector2i(floori(e[0].origin.x / grid), floori(e[0].origin.z / grid))
 		if not cells.has(key):
 			cells[key] = []
 		cells[key].append(e)
@@ -152,35 +154,30 @@ func _multi(mesh: Mesh, list: Array, m: Material, parent: Node3D, shadow := true
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 
-## Wald auf den Höhen rund ums Dorf
-func forest(parent: Node3D, woods: Array = []) -> void:
+## Wald und Gebüsch in den Flächen aus der Karte
+func forest(parent: Node3D, woods: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 44
 	var list := []
-	var nz := FastNoiseLite.new()
-	nz.seed = 3
-	nz.frequency = 0.012
-	for i in range(3200):
-		var a := rng.randf() * TAU
-		var r := rng.randf_range(215.0, 340.0)
-		var p := Vector2(cos(a) * r, sin(a) * r)
-		if absf(p.x) > 292.0 or absf(p.y) > 292.0 or (absf(p.x) < 236.0 and absf(p.y) < 205.0):
-			continue
-		if nz.get_noise_2d(p.x, p.y) < 0.05 or w.road_distance(p) < 9.0 or w.in_house(p, 4.0):
-			continue
-		var s := rng.randf_range(1.2, 2.0)
-		var y := w.terrain.surface(p.x, p.y)
-		list.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.1, s)), Vector3(p.x, y - 2.0 * s, p.y)), Color(GREENS[rng.randi() % GREENS.size()]).darkened(0.12)])
-		if list.size() >= 520:
-			break
-	# Waldstücke aus dem Lageplan
 	for f in woods:
-		var lo := Vector2(f[0][0], f[0][1])
-		var hi := Vector2(f[1][0], f[1][1])
-		for i in range(int((hi.x - lo.x) * (hi.y - lo.y) / 45.0)):
-			var p := Vector2(rng.randf_range(lo.x, hi.x), rng.randf_range(lo.y, hi.y))
-			if w.road_distance(p) < 7.0 or w.in_house(p, 4.0):
-				continue
-			var s := rng.randf_range(1.1, 1.7)
-			list.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.1, s)), Vector3(p.x, w.terrain.surface(p.x, p.y) - 1.4 * s, p.y)), Color(GREENS[rng.randi() % GREENS.size()]).darkened(0.12)])
-	_multi(_far, list, w.tex("laub", 0.0, false, {"shade_floor": 0.55, "hatch_strength": 0.0, "watercolor": 0.1}), parent, false)
+		var poly := PackedVector2Array()
+		var box := Rect2(f["points"][0][0], f["points"][0][1], 0, 0)
+		for q in f["points"]:
+			var v := Vector2(q[0], q[1])
+			poly.append(v)
+			box = box.expand(v)
+		var scrub: bool = f["art"] == "busch"
+		var gap := 9.0 if scrub else 11.5
+		var x := box.position.x
+		while x < box.end.x:
+			var z := box.position.y
+			while z < box.end.y:
+				var p := Vector2(x + rng.randf_range(-0.42, 0.42) * gap, z + rng.randf_range(-0.42, 0.42) * gap)
+				z += gap
+				if not Geometry2D.is_point_in_polygon(p, poly) or w.road_distance(p) < 7.0 or w.in_house(p, 4.0):
+					continue
+				var s := rng.randf_range(0.8, 1.2) if scrub else rng.randf_range(1.9, 2.7)
+				var y := w.terrain.surface(p.x, p.y) - (1.9 if scrub else 1.3) * s
+				list.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.1, s)), Vector3(p.x, y, p.y)), Color(GREENS[rng.randi() % GREENS.size()]).darkened(0.02 if scrub else 0.14)])
+			x += gap
+	_multi(_wood_mesh, list, w.tex("laub", 0.0, false, {"shade_floor": 0.55, "hatch_strength": 0.0, "watercolor": 0.1}), parent, false, 0.0, 0.0, 140.0)

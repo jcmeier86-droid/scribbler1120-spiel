@@ -17,6 +17,7 @@ var stations: Array[Area3D] = []
 var church_tip := Vector3.ZERO
 var church_wall: Array = []
 var _houses: Array = []          # Baukörper als [Mitte, Richtung, halbe Länge, halbe Breite]
+var _house_cells := {}
 var feathers: Array[Area3D] = []
 
 func _init(t: Terrain, parent: Node3D) -> void:
@@ -100,62 +101,98 @@ func mat_ex(color: Color, params: Dictionary, outline := true) -> ShaderMaterial
 	return m
 
 # ---------------------------------------------------------------- Straßen und Wasser
-func _strip(points: Array, width: float, lift: float, color: Color, parent: Node3D, dash := false, material: Material = null) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+## Straßen- oder Bachband: folgt dem Gelände, Knicke auf Gehrung, runde Enden. Mit solid entsteht eine Lauffläche.
+func _strip(batch: Batch, points: Array, width: float, lift: float, m: Material, solid := false) -> void:
 	var pts: Array[Vector2] = []
 	for i in range(points.size() - 1):
 		var a := Vector2(points[i][0], points[i][1])
 		var b := Vector2(points[i + 1][0], points[i + 1][1])
-		var steps := maxi(1, int(a.distance_to(b) / 2.0))
+		var steps := maxi(1, ceili(a.distance_to(b) / 3.0))
 		for s in range(steps):
 			pts.append(a.lerp(b, float(s) / steps))
 	pts.append(Vector2(points[-1][0], points[-1][1]))
+	var left: Array[Vector3] = []
+	var right: Array[Vector3] = []
+	for i in range(pts.size()):
+		var d0 := (pts[i] - pts[maxi(i - 1, 0)]).normalized()
+		var d1 := (pts[mini(i + 1, pts.size() - 1)] - pts[i]).normalized()
+		if i == 0:
+			d0 = d1
+		elif i == pts.size() - 1:
+			d1 = d0
+		var d := (d0 + d1).normalized()
+		var nrm := Vector2(-d.y, d.x) * width * 0.5 / maxf(d.dot(d0), 0.6)
+		left.append(_on_ground(pts[i] + nrm, lift))
+		right.append(_on_ground(pts[i] - nrm, lift))
 	for i in range(pts.size() - 1):
-		if dash and i % 3 != 0:
-			continue
-		var a := pts[i]
-		var b := pts[i + 1]
-		var dir := (b - a).normalized()
-		var nrm := Vector2(-dir.y, dir.x) * width * 0.5
-		var q := [a + nrm, a - nrm, b - nrm, b + nrm]
-		var v: Array[Vector3] = []
-		for p in q:
-			v.append(Vector3(p.x, terrain.surface(p.x, p.y) + lift, p.y))
-		tri(st, v[0], v[1], v[2], Vector3.UP)
-		tri(st, v[0], v[2], v[3], Vector3.UP)
-	# runde Kappen an den Knicken
-	if not dash:
-		for p in pts:
-			for k in range(8):
-				var a0 := TAU * k / 8.0
-				var a1 := TAU * (k + 1) / 8.0
-				var y: float = terrain.surface(p.x, p.y) + lift - 0.005
-				tri(st, Vector3(p.x, y, p.y), Vector3(p.x + cos(a1) * width * 0.5, y, p.y + sin(a1) * width * 0.5), Vector3(p.x + cos(a0) * width * 0.5, y, p.y + sin(a0) * width * 0.5), Vector3.UP)
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = material if material else mat(color, false)
-	parent.add_child(mi)
-	if material and lift >= 0.3:
-		mi.create_trimesh_collision()
+		_road_tri(batch, m, left[i], right[i], right[i + 1], solid)
+		_road_tri(batch, m, left[i], right[i + 1], left[i + 1], solid)
+	for e in [pts[0], pts[-1]]:
+		var mid := _on_ground(e, lift - 0.01)
+		for k in range(8):
+			var o0 := Vector2.from_angle(TAU * k / 8.0) * width * 0.5
+			var o1 := Vector2.from_angle(TAU * (k + 1) / 8.0) * width * 0.5
+			_road_tri(batch, m, mid, _on_ground(e + o1, lift - 0.01), _on_ground(e + o0, lift - 0.01), solid)
+
+func _on_ground(p: Vector2, lift: float) -> Vector3:
+	return Vector3(p.x, terrain.surface(p.x, p.y) + lift, p.y)
+
+func _road_tri(batch: Batch, m: Material, a: Vector3, b: Vector3, c: Vector3, solid: bool) -> void:
+	batch.tri(m, a, b, c, Vector3.UP)
+	if solid:
+		var key := Vector2i(floori(a.x / Batch.CELL), floori(a.z / Batch.CELL))
+		if not _road_faces.has(key):
+			_road_faces[key] = PackedVector3Array()
+		_road_faces[key].append_array([a, b, c])
 
 var _road_segs: Array = []
+var _seg_cells := {}             # Suchraster: Feld -> Nummern der Straßenstücke
+var _road_faces := {}
+var _brook: Array = []
+const SUCH := 30.0
 
 func build_roads(roads: Array, water: Array) -> void:
 	for r in roads:
 		var pts: Array = r["points"]
 		for i in range(pts.size() - 1):
-			_road_segs.append([Vector2(pts[i][0], pts[i][1]), Vector2(pts[i + 1][0], pts[i + 1][1])])
+			var a := Vector2(pts[i][0], pts[i][1])
+			var b := Vector2(pts[i + 1][0], pts[i + 1][1])
+			for s in range(maxi(1, ceili(a.distance_to(b) / SUCH))):
+				var n := maxi(1, ceili(a.distance_to(b) / SUCH))
+				var p := a.lerp(b, float(s) / n)
+				var q := a.lerp(b, float(s + 1) / n)
+				var key := Vector2i(((p + q) * 0.5 / SUCH).floor())
+				if not _seg_cells.has(key):
+					_seg_cells[key] = []
+				_seg_cells[key].append(_road_segs.size())
+				_road_segs.append([p, q])
 	var node := Node3D.new()
 	node.name = "Strassen"
 	root.add_child(node)
+	var batch := Batch.new()
 	for w in water:
-		_strip(w["points"], 4.2, 0.16, INK, node, false, tex("bruchstein", 1.8, false))
-		_strip(w["points"], 3.0, 0.28, INK, node, false, tex("wasser", 5.0, false))
+		for i in range(w["points"].size() - 1):
+			_brook.append([Vector2(w["points"][i][0], w["points"][i][1]), Vector2(w["points"][i + 1][0], w["points"][i + 1][1])])
+		_strip(batch, w["points"], 4.2, 0.16, tex("bruchstein", 1.8, false))
+		_strip(batch, w["points"], 3.0, 0.28, tex("wasser", 5.0, false))
 	for r in roads:
 		var wd: float = r["width"]
-		_strip(r["points"], wd + 1.2, 0.3, Color("#E7E5DF"), node, false, tex("bruchstein", 2.2, false))  # Randsteine
-		_strip(r["points"], wd, 0.5, Color("#9A9992"), node, false, tex("pflaster", 3.0, false))  # Kopfsteinpflaster
+		if r.get("feldweg", false):
+			_strip(batch, r["points"], wd, 0.22, mat_ex(Color("#C9B188"), {"watercolor": 0.25}, false))
+			continue
+		_strip(batch, r["points"], wd + 1.2, 0.3, tex("bruchstein", 2.2, false))  # Randsteine
+		_strip(batch, r["points"], wd, 0.5, tex("pflaster", 3.0, false), true)  # Kopfsteinpflaster
+	batch.flush(node, false)
+	for key in _road_faces:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var sh := ConcavePolygonShape3D.new()
+		sh.set_faces(_road_faces[key])
+		sh.backface_collision = true
+		cs.shape = sh
+		body.add_child(cs)
+		node.add_child(body)
+	_road_faces.clear()
 
 # ---------------------------------------------------------------- Gebäude
 ## Alle Gebäude eines Ortsteils: Kirche und Häuser aus gezeichneten Kacheln, als wenige Netze gebündelt.
@@ -164,17 +201,21 @@ func build_buildings(list: Array) -> void:
 	node.name = "Gebaeude"
 	root.add_child(node)
 	var batch := Batch.new()
-	var haus := Haus.new(self, batch)
+	var far := Batch.new()
+	var haus := Haus.new(self, batch, far)
 	for b in list:
 		if b["id"] == "kirche":
-			var k := Kirche.new(self, batch)
+			var tower := Batch.new()             # die Kirche bleibt von überall zu sehen
+			var k := Kirche.new(self, tower)
 			k.build(b, node)
 			church_tip = k.tower_top
 			church_wall = k.wall_n
+			tower.flush(node)
 		else:
 			haus.build(b, node)
 			_facade(b, node)
-	batch.flush(node)
+	batch.flush(node, true, 0.0, 200.0)
+	far.flush(node, false, 125.0, 0.0)      # ferne Häuser vereinfacht und ohne Kontur
 
 ## Liegt unter 03_World/Buildings/<id>/fassade.png eine Zeichnung, wird sie auf die Straßenseite gelegt.
 func _facade(b: Dictionary, node: Node3D) -> void:
@@ -205,20 +246,43 @@ func remember_houses(list: Array) -> void:
 		var p0 := Vector2(f[0][0], f[0][1])
 		var p1 := Vector2(f[1][0], f[1][1])
 		var p2 := Vector2(f[2][0], f[2][1])
-		_houses.append([(p0 + p2) * 0.5, (p1 - p0).normalized(), p0.distance_to(p1) * 0.5, p1.distance_to(p2) * 0.5])
+		var c := (p0 + p2) * 0.5
+		var rad := p0.distance_to(p2) * 0.5 + 4.5
+		for ix in range(floori((c.x - rad) / SUCH), floori((c.x + rad) / SUCH) + 1):
+			for iz in range(floori((c.y - rad) / SUCH), floori((c.y + rad) / SUCH) + 1):
+				var key := Vector2i(ix, iz)
+				if not _house_cells.has(key):
+					_house_cells[key] = []
+				_house_cells[key].append(_houses.size())
+		_houses.append([c, (p1 - p0).normalized(), p0.distance_to(p1) * 0.5, p1.distance_to(p2) * 0.5])
 
+## gap höchstens 4,5 m
 func in_house(p: Vector2, gap: float) -> bool:
-	for h in _houses:
+	for i in _house_cells.get(Vector2i((p / SUCH).floor()), []):
+		var h: Array = _houses[i]
 		var d: Vector2 = p - h[0]
 		var u: Vector2 = h[1]
 		if absf(d.dot(u)) < h[2] + gap and absf(d.dot(Vector2(-u.y, u.x))) < h[3] + gap:
 			return true
 	return false
 
+func in_water(p: Vector2, gap: float) -> bool:
+	for s in _brook:
+		if _dist_seg(p, s[0], s[1]) < gap:
+			return true
+	return false
+
 func road_distance(p: Vector2) -> float:
 	var best := 1e9
-	for sg in _road_segs:
-		best = minf(best, _dist_seg(p, sg[0], sg[1]))
+	var c := Vector2i((p / SUCH).floor())
+	for ring in range(3):                  # bis etwa 75 m, weiter weg zählt nicht
+		for ix in range(-ring, ring + 1):
+			for iz in range(-ring, ring + 1):
+				if maxi(absi(ix), absi(iz)) == ring:
+					for i in _seg_cells.get(c + Vector2i(ix, iz), []):
+						best = minf(best, _dist_seg(p, _road_segs[i][0], _road_segs[i][1]))
+		if ring > 0 and best < SUCH * (ring - 0.5):
+			break
 	return best
 
 # ---------------------------------------------------------------- Plattformen
@@ -244,108 +308,44 @@ func build_platforms(list: Array) -> void:
 		body.position = Vector3(c.x, g + h * 0.5 - 0.5, c.y)
 		root.add_child(body)
 
-## Straßenränder dicht mit Häusern füllen (wie im Zielbild), wo noch Platz ist
-func infill_houses(roads: Array, existing: Array, keep_free: Array, plan := Rect2()) -> Array:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1120
-	var occ: Array = []
-	for b in existing:
-		var c := Vector2.ZERO
-		var rad := 0.0
-		for p in b["footprint"]:
-			c += Vector2(p[0], p[1])
-		c /= b["footprint"].size()
-		for p in b["footprint"]:
-			rad = maxf(rad, c.distance_to(Vector2(p[0], p[1])))
-		occ.append([c, rad])
-	for f in keep_free:
-		occ.append([Vector2(f[0], f[1]), f[2] if f.size() > 2 else 7.0])
-	var added: Array = []
-	var walls := ["#F1EADB", "#EFE6D3", "#F3EDE0", "#E9E0CC"]
-	var roofs := ["#7A2B30", "#83323A", "#6E2A2C", "#8A3A36"]
-	for r in roads:
-		var pts: Array = r["points"]
-		var hw: float = float(r["width"]) * 0.5 + 0.9
-		for i in range(pts.size() - 1):
-			var a := Vector2(pts[i][0], pts[i][1])
-			var b := Vector2(pts[i + 1][0], pts[i + 1][1])
-			var len := a.distance_to(b)
-			var d := (b - a) / len
-			var nrm := Vector2(-d.y, d.x)
-			for side in [-1.0, 1.0]:
-				var t := rng.randf_range(2.0, 6.0)
-				while t < len - 2.0:
-					var w := rng.randf_range(8.0, 11.0)
-					var dep := rng.randf_range(8.5, 11.0)
-					var c: Vector2 = a + d * (t + w * 0.5) + nrm * side * (hw + 0.8 + dep * 0.5)
-					var rad := Vector2(w, dep).length() * 0.5
-					var ok := not plan.has_point(c)      # im Lageplan stehen schon alle echten Häuser
-					for o in occ:
-						if c.distance_to(o[0]) < rad + o[1] - 0.5:
-							ok = false
-							break
-					if ok:
-						for sg in _road_segs:
-							if _dist_seg(c, sg[0], sg[1]) < dep * 0.5 + 2.5:
-								ok = false
-								break
-					if ok:
-						var u := d * w * 0.5
-						var v := nrm * dep * 0.5
-						var fp := [[c.x - u.x - v.x, c.y - u.y - v.y], [c.x + u.x - v.x, c.y + u.y - v.y], [c.x + u.x + v.x, c.y + u.y + v.y], [c.x - u.x + v.x, c.y - u.y + v.y]]
-						var fw := rng.randf() < 0.8
-						var house := {"id": "fuell_%d" % added.size(), "name": "Wohnhaus", "footprint": fp, "height": rng.randf_range(5.8, 8.0), "roof": "gable",
-							"wall": walls[rng.randi() % walls.size()], "roof_color": roofs[rng.randi() % roofs.size()], "style": "fachwerk" if fw else "putz"}
-						added.append(house)
-						occ.append([c, rad])
-					t += w + rng.randf_range(1.0, 3.5)
-	return added
-
 # ---------------------------------------------------------------- Bäume und Büsche
 func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var ab := b - a
 	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
 	return p.distance_to(a + ab * t)
 
-func build_trees(roads: Array, water: Array, count: int, area: Rect2, keep_free: Array = [], woods: Array = []) -> void:
+## areas: [Rechteck, Anzahl, größter Abstand zur Straße]
+func build_trees(areas: Array, keep_free: Array, woods: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
-	var segs: Array = []
-	for r in roads + water:
-		var pts: Array = r["points"]
-		for i in range(pts.size() - 1):
-			segs.append([Vector2(pts[i][0], pts[i][1]), Vector2(pts[i + 1][0], pts[i + 1][1]), r.get("width", 3.0) * 0.5 + 2.2])
 	var node := Node3D.new()
 	node.name = "Baeume"
 	root.add_child(node)
 	var trees := Baeume.new(self)
-	var placed := 0
-	var tries := 0
-	while placed < count and tries < count * 30:
-		tries += 1
-		var p := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
-		var big := rng.randf() < 0.62
-		var gap := 2.2 if big else 0.6
-		var ok := true
-		for s in segs:
-			if _dist_seg(p, s[0], s[1]) < s[2]:
-				ok = false
-				break
-		if ok:
+	for area in areas:
+		var box: Rect2 = area[0]
+		var placed := 0
+		var tries := 0
+		while placed < area[1] and tries < area[1] * 12:
+			tries += 1
+			var p := Vector2(rng.randf_range(box.position.x, box.end.x), rng.randf_range(box.position.y, box.end.y))
+			var big := rng.randf() < 0.62
+			var rd := road_distance(p)
+			if rd < 5.5 or rd > area[2] or in_house(p, 2.2 if big else 0.6):
+				continue
+			var ok := true
 			for f in keep_free:
 				if p.distance_to(Vector2(f[0], f[1])) < (f[2] if f.size() > 2 else 8.0):
 					ok = false
 					break
-		if ok:
-			ok = not in_house(p, gap)
-		if not ok:
-			continue
-		placed += 1
-		if big:
-			trees.tree(p, rng.randf_range(0.85, 1.4), rng, node)
-		else:
-			for k in range(rng.randi_range(1, 3)):
-				trees.bush(p + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 1.2, rng.randf_range(0.7, 1.2), rng)
+			if not ok or in_water(p, 3.7):
+				continue
+			placed += 1
+			if big:
+				trees.tree(p, rng.randf_range(0.85, 1.4), rng, node)
+			else:
+				for k in range(rng.randi_range(1, 3)):
+					trees.bush(p + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 1.2, rng.randf_range(0.7, 1.2), rng)
 	trees.flush(node)
 	trees.forest(node, woods)
 
@@ -567,7 +567,7 @@ func scatter_props(roads: Array, keep_free: Array, count: int, parent: Node3D) -
 		for f in keep_free:
 			if p.distance_to(Vector2(f[0], f[1])) < 7.0:
 				ok = false
-		if not ok or in_house(p, 2.0) or road_distance(p) < float(r["width"]) * 0.4:
+		if not ok or in_house(p, 2.0) or in_water(p, 3.5) or road_distance(p) < float(r["width"]) * 0.4:
 			continue
 		placed += 1
 		var y := terrain.surface(p.x, p.y)
@@ -621,6 +621,8 @@ func _board(area: Area3D, title: String) -> void:
 	var best := Vector2.ZERO
 	var bd := 1e9
 	for sg in _road_segs:
+		if sg[0].distance_to(p) > 60.0:
+			continue
 		var ab: Vector2 = sg[1] - sg[0]
 		var t := clampf((p - sg[0]).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
 		var q: Vector2 = sg[0] + ab * t
@@ -673,6 +675,18 @@ func build_feathers(roads: Array, start: Vector2) -> void:
 			if m.distance_to(start) < 8.0:
 				continue      # nicht direkt vor der Kamera am Start
 			spots.append(Vector3(m.x, terrain.surface(m.x, m.y) + 1.35, m.y))
+	# Wegweiser aus Federn zu den Geschichten außerhalb des Ortskerns
+	for r in roads:
+		if not r["name"] in ["Rhenegger Straße", "Schöne Aussicht"]:
+			continue
+		var line: Array = r["points"]
+		for i in range(line.size() - 1):
+			var a := Vector2(line[i][0], line[i][1])
+			var b := Vector2(line[i + 1][0], line[i + 1][1])
+			for k in range(int(a.distance_to(b) / 40.0)):
+				var m := a.lerp(b, (k + 0.5) / int(a.distance_to(b) / 40.0))
+				if m.x > (-520.0 if r["name"] == "Rhenegger Straße" else -60.0):
+					spots.append(Vector3(m.x, terrain.surface(m.x, m.y) + 1.35, m.y))
 	# oben auf der Kirchhofmauer
 	for k in range(5):
 		var m: Vector2 = church_wall[0].lerp(church_wall[1], 0.12 + k * 0.19)

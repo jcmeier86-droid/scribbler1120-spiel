@@ -234,6 +234,9 @@ func _build_title() -> void:
 	again.visible = false
 	again.pressed.connect(func(): start_pressed.emit(true))
 	row.add_child(again)
+	var c := _text(12, Color("#6B6A65"))
+	c.text = "Karte: © OpenStreetMap-Mitwirkende, Overture Maps, Microsoft, HVBG  ·  Höhen: Copernicus DEM GLO-30, © DLR/Airbus, EU/ESA; SRTM, NASA"
+	v.add_child(c)
 
 func show_title(has_save: bool) -> void:
 	title_card.visible = true

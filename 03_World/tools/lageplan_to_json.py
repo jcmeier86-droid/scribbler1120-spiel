@@ -14,9 +14,6 @@ import json
 import math
 import sys
 
-import pdfplumber
-from PIL import Image
-
 M = 0.3528 * 0.5                       # Meter je PDF-Punkt bei 1:500
 KIRCHE_PT = (639 * 1.2, 637 * 1.2)     # Mitte der Kirche im Plan
 KIRCHE_XZ = (-46.3, 3.6)               # Mitte der Kirche im Spiel
@@ -109,6 +106,9 @@ def rectangles(poly):
 
 
 def main():
+    import pdfplumber
+    from PIL import Image
+
     grund, luft, ziel = sys.argv[1:4]
     page = pdfplumber.open(grund).pages[0]
     house_pts = [world((x * 1.2, y * 1.2)) for x, y in WOHNEN_PX]

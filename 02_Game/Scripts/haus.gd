@@ -10,10 +10,12 @@ const DACH := ["#FFFFFF", "#F3DCD2", "#E4C8C2", "#FFE9DA"]
 
 var w: WorldBuilder
 var b: Batch
+var far: Batch          # vereinfachte Häuser für die Ferne
 
-func _init(world: WorldBuilder, batch: Batch) -> void:
+func _init(world: WorldBuilder, batch: Batch, far_batch: Batch) -> void:
 	w = world
 	b = batch
+	far = far_batch
 
 static func v3(p: Vector2, y: float) -> Vector3:
 	return Vector3(p.x, y, p.y)
@@ -74,6 +76,7 @@ func build(d: Dictionary, parent: Node3D) -> void:
 			_door(ring, cen, y0, fh, fw, tint, rng, art == "scheune")
 		y0 += fh
 	_roof(ring, cen, y0, d, fw, tint, rng)
+	_far_house(fp, cen, lo, y0, d, fw, art, tint)
 	# Kollision: Baukörper mit Dach als konvexe Form (Kamera und Figur stoßen sauber an)
 	var pts := PackedVector3Array()
 	var rh := _ridge(lz)
@@ -90,6 +93,27 @@ func build(d: Dictionary, parent: Node3D) -> void:
 	cs.shape = hull
 	body.add_child(cs)
 	parent.add_child(body)
+
+## Vier Wände und ein Dach mit denselben Kacheln, etwas kleiner, damit es nah im echten Haus verschwindet
+func _far_house(fp: Array[Vector2], cen: Vector2, lo: float, top: float, d: Dictionary, fw: bool, art: String, tint: Color) -> void:
+	var r := _grow(fp, cen, -0.12)
+	var name := "putz_a" if not fw else ("fachwerk_b" if art == "wohnhaus" else "fachwerk_scheune")
+	var wall := w.tex(name, 0.0, false)
+	var rows := maxi(1, roundi((top - lo) / 3.0))
+	for i in range(4):
+		var a := r[i]
+		var c := r[(i + 1) % 4]
+		var n := maxi(1, roundi(a.distance_to(c) / JOCH))
+		far.quad(wall, v3(a, lo - 0.6), v3(c, lo - 0.6), v3(c, top), v3(a, top), v3(_out(a, c, cen), 0), Rect2(0, 0, n * 0.5, rows), tint)
+	var m := w.tex("schiefer" if Color(d.get("roof_color", "#7A2B30")).r < 0.4 else "dachziegel", 0.0, false)
+	var rh := _ridge(fp[1].distance_to(fp[2])) - 0.15
+	var r0 := v3((r[0] + r[3]) * 0.5, top + rh)
+	var r1 := v3((r[1] + r[2]) * 0.5, top + rh)
+	var v := v3((r[2] - r[1]).normalized(), 0.0)
+	far.slope(m, [v3(r[0], top), v3(r[1], top), r1, r0], Vector3.UP - v, 2.4)
+	far.slope(m, [v3(r[2], top), v3(r[3], top), r0, r1], Vector3.UP + v, 2.4)
+	for g in [[r[1], r[2], r1], [r[3], r[0], r0]]:
+		far.tri(wall, v3(g[0], top), v3(g[1], top), g[2], v3(_out(g[0], g[1], cen), 0), [Vector2(0, 0.5), Vector2(1, 0.5), Vector2(0.5, 0.1)], tint)
 
 func _grow(fp: Array[Vector2], _cen: Vector2, by: float) -> Array[Vector2]:
 	var u := (fp[1] - fp[0]).normalized() * by

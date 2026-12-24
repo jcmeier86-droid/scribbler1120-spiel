@@ -3,6 +3,7 @@ extends Node3D
 ## Geschichten finden, Quizfrage beantworten, Federn sammeln, am Ende die Kehrwiederglocke läuten.
 
 const AREA_FILE := "res://03_World/Geographic_Data/dorfmitte.json"
+const HEIGHT_FILE := "res://03_World/Geographic_Data/hoehen.json"
 const SAVE_FILE := "user://spielstand.json"
 const PAPER := preload("res://02_Game/Shaders/paper.gdshader")
 const SKY := preload("res://03_World/Textures/himmel.png")
@@ -66,7 +67,7 @@ func _ready() -> void:
 	_debug_args()
 
 func _build_world() -> void:
-	terrain = Terrain.new(data["water"], data.get("valley_extra", []))
+	terrain = Terrain.new(HEIGHT_FILE)
 	builder = WorldBuilder.new(terrain, self)
 	terrain.build(self, builder.tex("gras", 6.0, false, {"watercolor": 0.22, "hatch_strength": 0.12}))
 	builder.build_roads(data["roads"], data["water"])
@@ -85,23 +86,23 @@ func _build_world() -> void:
 	# Kirchhof innerhalb der Mauer bleibt Wiese mit einzelnen Bäumen am Rand
 	for x in range(-74, -22, 8):
 		free_spots.append([x, 3.6, 11.0])
-	var plan := Rect2(_v2(data["plan"][0]), _v2(data["plan"][1]) - _v2(data["plan"][0]))
-	var houses: Array = data["buildings"] + builder.infill_houses(data["roads"], data["buildings"], free_spots, plan)
+	var houses: Array = data["buildings"]
 	builder.build_buildings(houses)
 	builder.remember_houses(houses)
-	builder.build_trees(data["roads"], data["water"], 420, Rect2(-175, -205, 410, 410), free_spots, data.get("wald", []))
+	var core := Rect2(_v2(data["plan"][0]), _v2(data["plan"][1]) - _v2(data["plan"][0]))
+	builder.build_trees([[core, 260, 60.0], [Rect2(-940, -740, 1700, 1160), 720, 42.0]], free_spots, data["waelder"])
 	var props := Node3D.new()
 	props.name = "Bauteile"
 	add_child(props)
 	builder.domaene(court, court_size, props)
 	builder.fountain(fountain, props)
 	_squares(props)
-	builder.scatter_props(data["roads"], free_spots, 46, props)
-	Batch.merge(props)
-	builder.windmills([[225.0, -262.0], [272.0, -205.0]])
+	builder.scatter_props(data["roads"], free_spots, 110, props)
+	Batch.merge(props, 200.0)
+	builder.windmills([[110.0, -680.0], [240.0, -590.0]])
 	builder.build_stations(data["stations"])
 	for s in builder.stations:
-		Batch.merge(s)
+		Batch.merge(s, 200.0)
 		for c in s.get_children():
 			if c is MeshInstance3D:
 				c.visibility_range_begin = 2.4      # Tafel nicht vor der Kamera im Weg
@@ -245,7 +246,7 @@ func _environment() -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
 	env.fog_light_color = Color("#DDE0D6")
-	env.fog_density = 0.0021
+	env.fog_density = 0.0014
 	env.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -536,6 +537,10 @@ func _next_goal() -> Area3D:
 	return null
 
 func _process(delta: float) -> void:
+	# am Rand der Karte ist Schluss
+	var edge := terrain.half() - 12.0
+	player.position.x = clampf(player.position.x, -edge, edge)
+	player.position.z = clampf(player.position.z, -edge, edge)
 	var t := Time.get_ticks_msec() / 1000.0
 	for f in builder.feathers:
 		if f.visible:

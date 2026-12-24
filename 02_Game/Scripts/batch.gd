@@ -69,18 +69,21 @@ func box(m: Material, center: Vector3, size: Vector3, rot := 0.0, col := Color.W
 		var o2: Vector3 = center + Vector3.UP * h.y * sy
 		quad(m, o2 - x + z, o2 + x + z, o2 + x - z, o2 - x - z, Vector3.UP * sy, Rect2(0, 0, 1, 1), col)
 
-func flush(parent: Node3D, shadows := true) -> void:
+## from/to: Sichtweite in Metern (0 = unbegrenzt)
+func flush(parent: Node3D, shadows := true, from := 0.0, to := 0.0) -> void:
 	for key in _tools:
 		var mi := MeshInstance3D.new()
 		mi.mesh = _tools[key][0].commit()
 		mi.material_override = _tools[key][1]
+		mi.visibility_range_begin = from
+		mi.visibility_range_end = to
 		if not shadows:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	_tools.clear()
 
 ## Fasst alle fertigen, unbewegten Einzelteile unter node nach Material zusammen (Requisiten, Brunnen, Hof).
-static func merge(node: Node3D) -> void:
+static func merge(node: Node3D, to := 0.0) -> void:
 	var groups := {}
 	var old: Array[MeshInstance3D] = []
 	var stack: Array[Node] = [node]
@@ -105,4 +108,5 @@ static func merge(node: Node3D) -> void:
 		out.mesh = groups[key][0].commit()
 		out.material_override = groups[key][1]
 		out.top_level = true
+		out.visibility_range_end = to
 		node.add_child(out)
