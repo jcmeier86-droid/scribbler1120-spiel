@@ -198,7 +198,7 @@ func _roof(r: Array[Vector2], cen: Vector2, top: float, d: Dictionary, fw: bool,
 		# Giebel wie auf den Fotos der Ortschronik: Fachwerk, hell oder dunkel verbrettert, verschiefert
 		var kinds := ["giebel", "giebel", "giebel_bretter", "giebel_dunkel", "giebel_dunkel", "giebel_schiefer"]
 		if not fw:
-			kinds = ["giebel_bretter", "giebel_bretter", "giebel_dunkel", "giebel_schiefer"]
+			kinds = ["giebel_hell", "giebel_hell", "giebel_hell", "giebel_bretter", "giebel_dunkel", "giebel_schiefer"]
 		var g := w.tex(d.get("giebel", kinds[hash(d["id"] + "g") % kinds.size()]))
 		var gc := tint if fw else Color.WHITE
 		b.tri(g, v3(r[1], top), v3(r[2], top), v3((r[1] + r[2]) * 0.5, top + rh), nu, [Vector2(0, 1), Vector2(1, 1), Vector2(0.5, 0)], gc)

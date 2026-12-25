@@ -104,17 +104,32 @@ func _build_world() -> void:
 	for m in dp["laternen"]:
 		lamps.append(_v2(m))
 	free_spots.append([dp["unterstand"][0], dp["unterstand"][1], 7.0])
+	for a in dp["autos"]:
+		free_spots.append([a[0], a[1], 4.5])
+	for p in data["weiden"]:
+		free_spots.append([p[0], p[1], 8.0])
+	for s in data["ortsschilder"]:
+		free_spots.append([s["pos"][0], s["pos"][1], 9.0])
 	wz.dorfplatz(_v2(dp["unterstand"]), masts, _v2(dp["baum"]), lamps, self)
 	wz.gelaender(data["water"], self)
+	for p in data["weiden"]:
+		wz.weide(_v2(p), self)
+	for s in data["ortsschilder"]:
+		wz.ortstafel(_v2(s["pos"]), _v2(s["von"]), self)
+		if s.has("holz"):
+			wz.ortsschild(_v2(s["holz"]), _v2(s["von"]), self)
 	marks.flush(self, true, 0.0, 200.0)
 	var core := Rect2(_v2(data["plan"][0]), _v2(data["plan"][1]) - _v2(data["plan"][0]))
-	builder.build_trees([[core, 260, 60.0], [Rect2(-940, -740, 1700, 1160), 720, 42.0]], free_spots, data["waelder"])
+	builder.build_trees([[core, 260, 60.0], [Rect2(-940, -740, 1700, 1160), 720, 42.0]], free_spots, data["waelder"], dp["baeume"])
 	var props := Node3D.new()
 	props.name = "Bauteile"
 	add_child(props)
 	builder.domaene(court, court_size, props)
 	builder.fountain(fountain, props)
 	_squares(props)
+	for i in range(dp["autos"].size()):
+		var a: Array = dp["autos"][i]
+		builder.car(Vector3(a[0], terrain.surface(a[0], a[1]), a[1]), a[2], Color(WorldBuilder.CAR_COLORS[(i * 3 + 1) % 7]), props)
 	builder.scatter_props(data["roads"], free_spots, 110, props)
 	Batch.merge(props, 200.0)
 	builder.windmills([[110.0, -680.0], [240.0, -590.0]])

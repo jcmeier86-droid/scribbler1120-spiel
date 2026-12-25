@@ -20,6 +20,6 @@ Das Spiel legt es automatisch auf die Wände dieses Gebäudes. Die Gebäude-IDs 
 
 Das Werkzeug richtet die Karte an den Häusern des Lageplans aus, schreibt Straßen, Bäche, Häuser und Wald in die Ortsteil-Datei und das Gelände nach `hoehen.json` (1,92 × 1,92 km, Raster 12 m, Höhe 0 = 340 m ü. NHN). Die Höhenmodelle haben etwa 30 m Auflösung. Genauer wäre das Hessen-DGM1 (1 m).
 
-Beim Neuaufbau gehen die Handeinträge `wand`, `giebel`, `tuer`, `extra`, `zur` einzelner Häuser und `dorfplatz` verloren, sie danach wieder eintragen. Der Lageplan führt die Kirche auch als Scheune (`plan_4a`, `plan_4b`): diese beiden löschen.
+Beim Neuaufbau gehen die Handeinträge `wand`, `giebel`, `tuer`, `extra`, `zur` einzelner Häuser sowie `dorfplatz`, `weiden` und `ortsschilder` verloren, sie danach wieder eintragen. Der Lageplan führt die Kirche auch als Scheune (`plan_4a`, `plan_4b`): diese beiden löschen.
 
 Die Namensnennung der Karten und Höhendaten steht auf dem Titelblatt und muss dort bleiben.

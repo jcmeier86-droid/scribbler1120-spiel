@@ -363,7 +363,8 @@ func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return p.distance_to(a + ab * t)
 
 ## areas: [Rechteck, Anzahl, größter Abstand zur Straße]
-func build_trees(areas: Array, keep_free: Array, woods: Array) -> void:
+## fixed: einzelne Bäume an festen Stellen [x, z]
+func build_trees(areas: Array, keep_free: Array, woods: Array, fixed: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
 	var node := Node3D.new()
@@ -394,6 +395,8 @@ func build_trees(areas: Array, keep_free: Array, woods: Array) -> void:
 			else:
 				for k in range(rng.randi_range(1, 3)):
 					trees.bush(p + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 1.2, rng.randf_range(0.7, 1.2), rng)
+	for p in fixed:
+		trees.tree(Vector2(p[0], p[1]), rng.randf_range(0.62, 0.8), rng, node)
 	trees.flush(node)
 	trees.forest(node, woods)
 

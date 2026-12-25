@@ -364,6 +364,86 @@ def stein_tuer():
     s.save("stein_tuer")
 
 
+def ziegelwand(s):
+    """Dunkler Backstein im Läuferverband"""
+    s.d.rectangle([0, 0, s.w * S, s.h * S], fill=(150, 124, 108))
+    bw, bh = 64, 21.34
+    for r in range(24):
+        for k in range(-1, round(s.w / bw) + 1):
+            c = rng.choice([(142, 74, 60), (128, 66, 56), (154, 84, 66), (112, 60, 54)])
+            x = k * bw + (bw / 2 if r % 2 else 0)
+            s.rect(x + 1.5, r * bh + 1.5, bw - 3, bh - 3, c, (74, 40, 36), 1.1, 0.5)
+
+
+def backstein():
+    """Altes Schulhaus: Backstein, Rundbogenstürze, helle Sohlbänke (Ortschronik S. 205 und 207)"""
+    s = Sheet(1024, 512, (150, 124, 108), 0.1, 31)
+    ziegelwand(s)
+    for x in (256, 768):
+        for k in range(12):
+            q = [(x + (k + e) * 15 - 90 + (k + e - 6) * f * 3, y - 22 * math.sin(math.pi * (k + e) / 12)) for e, f, y in ((0, 0, 106), (1, 0, 106), (1, 1, 66), (0, 1, 66))]
+            s.poly(q, rng.choice([(120, 62, 52), (164, 92, 72)]), (74, 40, 36), 1.3, 0.4)
+        window(s, x, 116, 144, 256)
+    for y in (4, 500):
+        s.rect(-6, y - 4, 1036, 14, (170, 96, 76), INK, 1.8)
+    s.save("backstein")
+
+
+def backstein_tuer():
+    s = Sheet(512, 512, (150, 124, 108), 0.1, 32)
+    ziegelwand(s)
+    door(s, 256, (74, 58, 48))
+    s.save("backstein_tuer")
+
+
+def giebel_backstein():
+    s = Sheet(1024, 512, (150, 124, 108), 0.1, 33)
+    ziegelwand(s)
+    window(s, 440, 290, 100, 150)
+    window(s, 584, 290, 100, 150)
+    s.beam((250, 250), (774, 250), 20)
+    s.beam((512, 10), (512, 250), 20)
+    ortgang(s)
+    s.save("giebel_backstein")
+
+
+def giebel_hell():
+    """Verputzter Giebel mit kleinem Fenster, wie bei der alten Schule (Ortschronik S. 207)"""
+    s = Sheet(1024, 512, (247, 243, 233), 0.1, 34)
+    plaster_marks(s, 40)
+    window(s, 512, 270, 112, 150)
+    s.line((0, 507), (1024, 507), 2.2, (150, 138, 118), 1)
+    ortgang(s, (196, 178, 152))
+    s.save("giebel_hell")
+
+
+def glastor():
+    """Scheunentor mit Glasfüllung und Strahlenfenster (Ortschronik S. 422)"""
+    s = Sheet(1024, 1024, (246, 242, 233), 0.1, 35)
+    arch(s, 20, 20, 984, 1010, BEAM, INK, 5)
+    arch(s, 70, 70, 884, 960, (84, 104, 118), INK, 4)
+    bar = (240, 228, 196)
+    for k in range(1, 9):
+        a = math.pi * k / 9
+        s.line((512 + math.cos(a) * 90, 500 - math.sin(a) * 90), (512 + math.cos(a) * 436, 500 - math.sin(a) * 436), 13, bar, 0.6)
+    for r in (90, 270):
+        p = [(512 + math.cos(math.pi * k / 20) * r, 500 - math.sin(math.pi * k / 20) * r) for k in range(21)]
+        for a, b in zip(p, p[1:]):
+            s.line(a, b, 12, bar, 0.3)
+    s.beam((40, 520), (984, 520), 40)
+    for i in range(4):
+        x = 80 + i * 218
+        s.rect(x, 548, 206, 476, (96, 116, 130), INK, 3)
+        s.hatch(x + 90, 780, 104, 220, 13, (52, 66, 78), 1.4)
+        for f in (1 / 3, 2 / 3):
+            s.line((x + 206 * f, 548), (x + 206 * f, 1020), 10, bar, 0.5)
+        for f in (0.25, 0.5, 0.75):
+            s.line((x, 548 + 476 * f), (x + 206, 548 + 476 * f), 10, bar, 0.5)
+        s.beam((x - 6, 548), (x - 6, 1030), 20)
+    s.beam((952, 548), (952, 1030), 20)
+    s.save("glastor")
+
+
 def giebel_putz():
     s = Sheet(1024, 512, (236, 226, 204), 0.15, 22)
     # Verschieferung, wie sie an Waldecker Giebeln üblich ist
@@ -672,7 +752,8 @@ def himmel():
 
 
 KACHELN = ("fachwerk_a", "fachwerk_b", "fachwerk_scheune", "fachwerk_tuer", "scheunentor", "putz_a", "putz_tuer", "giebel", "giebel_schiefer",
-           "schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras", "giebel_bretter", "giebel_dunkel", "fachwerk_gut", "stein_fenster", "stein_tuer")
+           "schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras", "giebel_bretter", "giebel_dunkel", "fachwerk_gut", "stein_fenster", "stein_tuer",
+           "backstein", "backstein_tuer", "giebel_backstein", "giebel_hell", "glastor")
 
 
 def kacheln():
@@ -708,7 +789,7 @@ def rauschen():
     print("wolken, papier")
 
 
-ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, giebel_bretter, giebel_dunkel, fw_gut, stein_fenster, stein_tuer, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel, kacheln, rauschen)}
+ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, giebel_bretter, giebel_dunkel, fw_gut, stein_fenster, stein_tuer, backstein, backstein_tuer, giebel_backstein, giebel_hell, glastor, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel, kacheln, rauschen)}
 if __name__ == "__main__":
     for key in (sys.argv[1:] or ALL):
         rng.seed(key)

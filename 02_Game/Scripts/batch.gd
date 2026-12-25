@@ -6,7 +6,8 @@ extends RefCounted
 const CELL := 120.0
 
 const KACHELN := ["fachwerk_a", "fachwerk_b", "fachwerk_scheune", "fachwerk_tuer", "scheunentor", "putz_a", "putz_tuer", "giebel", "giebel_schiefer",
-	"schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras", "giebel_bretter", "giebel_dunkel", "fachwerk_gut", "stein_fenster", "stein_tuer"]
+	"schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras", "giebel_bretter", "giebel_dunkel", "fachwerk_gut", "stein_fenster", "stein_tuer",
+	"backstein", "backstein_tuer", "giebel_backstein", "giebel_hell", "glastor"]
 
 var _tools := {}   # "material|x|z" -> [SurfaceTool, Material]
 

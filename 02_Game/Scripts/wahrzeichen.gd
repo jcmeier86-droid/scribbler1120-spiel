@@ -1,10 +1,12 @@
 class_name Wahrzeichen
 extends RefCounted
 ## Besondere Bauteile einzelner Häuser und Plätze, gezeichnet nach Fotos in der Ortschronik:
-## Burggut (S. 385), Postamt (S. 370 und 372), Dorfplatz (S. 419 und 420), Wirme am Kattwinkel (S. 87 und 424).
+## Burggut (S. 385), Postamt (S. 370 und 372), Dorfplatz (S. 419 und 420), Wirme am Kattwinkel (S. 87 und 424),
+## umgebaute Scheune in der Arolser Straße (S. 422).
 
 const SANDSTEIN := Color("#DCC39A")
 const DUNKEL := Color("#33343A")
+const GELB := Color("#E9B93A")
 
 var w: WorldBuilder
 var b: Batch
@@ -230,6 +232,145 @@ func _blumen(p: Vector2, y: float, rng: RandomNumberGenerator) -> void:
 	for k in range(6):
 		var q := p + Vector2(rng.randf_range(-0.2, 0.2), rng.randf_range(-0.2, 0.2))
 		b.box(w.mat(Color(["#A8322E", "#D9A441", "#5C8A48"][k % 3]), false), v3(q, y + rng.randf_range(0.26, 0.42)), Vector3(0.17, 0.17, 0.17), rng.randf() * PI)
+
+## Umgebaute Scheune (S. 422): großes verglastes Tor, Holzbalkon mit Blumen, Kandelaber davor
+func glastor(ring: Array[Vector2], cen: Vector2, y0: float, top: float, parent: Node3D, d: Dictionary) -> void:
+	var s := seite(ring, cen, Vector2(d["zur"][0], d["zur"][1]), [0, 2])
+	var o: Vector2 = s[2]
+	var u := Vector2(-o.y, o.x)
+	var on := v3(o, 0.0)
+	var ur := v3(u, 0.0)
+	var m: Vector2 = (s[0] + s[1]) * 0.5
+	var rot := -atan2(u.y, u.x)
+	var h := minf(top - y0 - 0.25, 5.2)
+	var g := v3(m + o * 0.1, y0)
+	# Bogenfeld als Fächer, damit die Ecken Fachwerk bleiben
+	var pts := [Vector2(-0.48, 0.0), Vector2(0.48, 0.0)]
+	for k in range(11):
+		var a := PI * k / 10.0
+		pts.append(Vector2(cos(a) * 0.48, 0.5 + sin(a) * 0.48))
+	var gl := w.tex("glastor")
+	for k in range(pts.size()):
+		var p: Vector2 = pts[k]
+		var q: Vector2 = pts[(k + 1) % pts.size()]
+		b.tri(gl, g + Vector3.UP * h * 0.5, g + ur * p.x * h + Vector3.UP * p.y * h, g + ur * q.x * h + Vector3.UP * q.y * h, on,
+			[Vector2(0.5, 0.5), Vector2(0.5 + p.x, 1.0 - p.y), Vector2(0.5 + q.x, 1.0 - q.y)])
+	var bm := m + u * (h * 0.5 + 3.4) + o * 1.0
+	var by := y0 + h * 0.52
+	var wood := w.mat(Color("#33291F"), true)
+	b.box(wood, v3(bm, by), Vector3(5.6, 0.2, 2.0), rot)
+	b.box(wood, v3(bm + o * 0.95, by + 0.95), Vector3(5.6, 0.12, 0.14), rot)
+	for k in range(15):
+		b.box(wood, v3(bm + o * 0.95 + u * (k - 7) * 0.39, by + 0.5), Vector3(0.1, 0.86, 0.08), rot)
+	for k in [-2.6, 2.6]:
+		b.box(wood, v3(bm + u * k, by + 0.95), Vector3(0.14, 0.12, 2.0), rot)
+		var post: Vector2 = bm + u * k + o * 0.85
+		var gr := w.terrain.surface(post.x, post.y)
+		b.box(wood, v3(post, (by + gr) * 0.5), Vector3(0.2, by - gr, 0.2), rot)
+		_sperre(v3(post, gr + 1.0), Vector3(0.3, 2.4, 0.3), 0.0, parent)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 422
+	for k in range(6):
+		_blumen(bm + o * 1.1 + u * (k - 2.5) * 0.9, by + 0.95, rng)
+	kandelaber(m + o * 6.5 - u * 3.5, parent)
+
+func kandelaber(p: Vector2, parent: Node3D) -> void:
+	var y := w.terrain.surface(p.x, p.y)
+	var iron := w.mat(DUNKEL, true)
+	b.box(iron, v3(p, y + 0.4), Vector3(0.36, 1.0, 0.36))
+	b.box(iron, v3(p, y + 1.9), Vector3(0.14, 4.0, 0.14))
+	b.box(iron, v3(p, y + 3.1), Vector3(1.6, 0.08, 0.08))
+	for k in [[-0.75, 3.2], [0.0, 3.9], [0.75, 3.2]]:
+		var c: Vector3 = v3(p, y + k[1]) + Vector3.RIGHT * k[0]
+		b.box(w.mat(Color("#FFF3CC"), true), c + Vector3.UP * 0.25, Vector3(0.26, 0.42, 0.26))
+		b.box(iron, c + Vector3.UP * 0.5, Vector3(0.38, 0.1, 0.38))
+		b.box(iron, c + Vector3.UP * 0.6, Vector3(0.18, 0.14, 0.18))
+	_sperre(v3(p, y + 1.0), Vector3(0.4, 2.4, 0.4), 0.0, parent)
+
+## Trauerweide an der Wirme (S. 424): hängende Zweige rund um einen kurzen Stamm
+func weide(p: Vector2, parent: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(p)
+	var y := w.terrain.surface(p.x, p.y)
+	b.box(w.tex("holz"), v3(p, y + 2.4), Vector3(0.6, 5.6, 0.6), 0.5, Color("#9A8878"))
+	_sperre(v3(p, y + 1.0), Vector3(0.7, 2.4, 0.7), 0.0, parent)
+	var greens := ["#6F8F3F", "#5C7F3A", "#8AA24E", "#4B6B34"]
+	for k in range(190):
+		var a := rng.randf() * TAU
+		var dir := v3(Vector2.from_angle(a), 0.0)
+		var side := Vector3(-dir.z, 0.0, dir.x)
+		var r := 3.5 * sqrt(rng.randf_range(0.1, 1.0))
+		var c := v3(p, y + 7.4 - rng.randf() * 0.4)
+		var sh := c + dir * r - Vector3.UP * (0.25 + r * r * 0.09)
+		var end := sh + dir * rng.randf_range(0.2, 0.6)
+		end.y = y + rng.randf_range(1.3, 3.4)
+		var m := w.mat(Color(greens[rng.randi() % 4]), false)
+		var wd := rng.randf_range(0.2, 0.38)
+		b.quad(m, sh - side * wd, sh + side * wd, c + side * wd * 0.9, c - side * wd * 0.9, dir + Vector3.UP)
+		for f in [1.0, -1.0]:
+			b.tri(m, sh - side * wd, sh + side * wd, end, dir * f)
+
+func _schrift(text: String, at: Vector3, face: Vector2, size: int, color: Color, parent: Node3D) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font = preload("res://02_Game/UI/fonts/Fraunces-600.woff2")
+	l.font_size = size
+	l.pixel_size = 0.005
+	l.outline_size = 0
+	l.modulate = color
+	l.double_sided = false
+	l.position = at
+	l.rotation.y = atan2(face.x, face.y)
+	l.visibility_range_end = 60.0
+	parent.add_child(l)
+
+## Gelbe Ortstafel, Schrift zur Seite, von der man ins Dorf kommt
+func ortstafel(p: Vector2, von: Vector2, parent: Node3D) -> void:
+	var o := (von - p).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x, p.y)
+	for k in [-0.55, 0.55]:
+		b.box(w.mat(Color("#9A9992"), true), v3(p + u * k - o * 0.06, y + 1.35), Vector3(0.08, 3.0, 0.08), rot)
+	b.box(w.mat(GELB, true), v3(p, y + 2.3), Vector3(1.6, 1.05, 0.05), rot)
+	for k in [-0.46, 0.46]:
+		b.box(w.mat(Color("#1E1E1C"), false), v3(p + o * 0.03, y + 2.3 + k), Vector3(1.5, 0.03, 0.02), rot)
+	for k in [-0.74, 0.74]:
+		b.box(w.mat(Color("#1E1E1C"), false), v3(p + o * 0.03 + u * k, y + 2.3), Vector3(0.03, 0.94, 0.02), rot)
+	var ink := Color("#1E1E1C")
+	_schrift("Adorf", v3(p + o * 0.05, y + 2.5), o, 72, ink, parent)
+	_schrift("Gemeinde Diemelsee", v3(p + o * 0.05, y + 2.16), o, 25, ink, parent)
+	_schrift("Landkreis Waldeck-Frankenberg", v3(p + o * 0.05, y + 1.99), o, 18, ink, parent)
+	_sperre(v3(p, y + 1.0), Vector3(1.4, 2.4, 0.3), rot, parent)
+
+## Hölzernes Willkommensschild am Ortseingang nach einem Vereinsfoto von 2019: rote Giebeltafel mit Ziegeln, zwei Holztafeln
+func ortsschild(p: Vector2, von: Vector2, parent: Node3D) -> void:
+	var o := (von - p).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x, p.y)
+	var on := v3(o, 0.0)
+	var ur := v3(u, 0.0)
+	var dark := w.mat(Color("#4A322A"), true)
+	for k in [-0.95, 0.95]:
+		b.box(w.tex("bruchstein", 3.0), v3(p + u * k, y), Vector3(0.7, 0.4, 0.7), rot)
+		b.box(dark, v3(p + u * k, y + 0.95), Vector3(0.16, 1.7, 0.16), rot)
+	b.box(dark, v3(p, y + 0.28), Vector3(2.5, 0.16, 0.2), rot)
+	for h in [[0.72, "Adorf"], [1.24, "Ferienort"]]:
+		b.box(w.mat(Color("#B0713C"), true), v3(p + o * 0.12, y + h[0]), Vector3(2.5, 0.42, 0.07), rot)
+		_schrift(h[1], v3(p + o * 0.17, y + h[0]), o, 62, Color("#1E1E1C"), parent)
+	var c := v3(p + o * 0.05, y + 1.55)
+	var ap := c + Vector3.UP * 2.1
+	for f in [1.0, -1.0]:
+		b.tri(w.mat(Color("#7A2B30"), true), c - ur * 1.55 + on * 0.05 * f, c + ur * 1.55 + on * 0.05 * f, ap + on * 0.05 * f, on * f)
+	for k in [-1.0, 1.0]:
+		var e: Vector3 = c + ur * 1.75 * k - Vector3.UP * 0.12
+		var top := ap + Vector3.UP * 0.12
+		b.slope(w.tex("dachziegel"), [e + on * 0.32, top + on * 0.32, top - on * 0.32, e - on * 0.32], Vector3.UP + ur * k, 1.4)
+		b.quad(w.mat(Color("#3A2C24"), false), e + on * 0.32, top + on * 0.32, top - on * 0.32, e - on * 0.32, Vector3.DOWN - ur * k)
+	_schrift("Adorf", c + on * 0.12 + Vector3.UP * 0.75, o, 80, Color("#FAF9F6"), parent)
+	_schrift("1120", c + on * 0.12 + Vector3.UP * 0.35, o, 56, Color("#FAF9F6"), parent)
+	_sperre(v3(p, y + 1.0), Vector3(2.8, 2.4, 0.5), rot, parent)
 
 ## Hält die Figur auf, nicht die Kamera
 func _sperre(at: Vector3, size: Vector3, rot: float, parent: Node3D) -> void:
