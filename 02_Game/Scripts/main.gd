@@ -91,8 +91,22 @@ func _build_world() -> void:
 	for x in range(-74, -22, 8):
 		free_spots.append([x, 3.6, 11.0])
 	var houses: Array = data["buildings"]
+	builder.court = court
 	builder.build_buildings(houses)
 	builder.remember_houses(houses)
+	var marks := Batch.new()
+	var wz := builder.marks(marks)
+	var dp: Dictionary = data["dorfplatz"]
+	var masts: Array[Vector2] = []
+	var lamps: Array[Vector2] = []
+	for m in dp["masten"]:
+		masts.append(_v2(m))
+	for m in dp["laternen"]:
+		lamps.append(_v2(m))
+	free_spots.append([dp["unterstand"][0], dp["unterstand"][1], 7.0])
+	wz.dorfplatz(_v2(dp["unterstand"]), masts, _v2(dp["baum"]), lamps, self)
+	wz.gelaender(data["water"], self)
+	marks.flush(self, true, 0.0, 200.0)
 	var core := Rect2(_v2(data["plan"][0]), _v2(data["plan"][1]) - _v2(data["plan"][0]))
 	builder.build_trees([[core, 260, 60.0], [Rect2(-940, -740, 1700, 1160), 720, 42.0]], free_spots, data["waelder"])
 	var props := Node3D.new()
@@ -251,7 +265,7 @@ func _environment() -> void:
 	env.background_energy_multiplier = 1.22
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#F3F1EA")
-	env.ambient_light_energy = 0.36
+	env.ambient_light_energy = 0.43
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
 	env.fog_light_color = Color("#DDE0D6")
@@ -262,8 +276,8 @@ func _environment() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, 128, 0)
-	sun.light_color = Color("#FFF2DC")
-	sun.light_energy = 0.33
+	sun.light_color = Color("#FFF8EA")
+	sun.light_energy = 0.4
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 60.0

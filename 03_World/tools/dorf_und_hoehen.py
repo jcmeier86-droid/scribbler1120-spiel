@@ -172,7 +172,7 @@ def main():
         r = nr * 37 % 100 / 100
         art = "wohnhaus" if 68 <= g.area < 330 else ("scheune" if g.area >= 330 else "anbau")
         hoehe = {"wohnhaus": 5.8 + r * 1.2, "scheune": 5.8 + r * 0.8, "anbau": 2.7 + r * 0.4}[art]
-        fach = art == "scheune" or nr * 53 % 100 < 62
+        fach = art == "scheune" or nr * 53 % 100 < (62 if art == "scheune" or g.centroid.distance(Point(*KIRCHE)) < 230 else 8)   # außen neuere Putzhäuser
         for k, fp in enumerate(rectangles(list(g.exterior.coords)[:-1])):
             if min(math.dist(fp[0], fp[1]), math.dist(fp[1], fp[2])) < 1.8:
                 continue

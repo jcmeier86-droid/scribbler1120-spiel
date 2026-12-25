@@ -17,8 +17,8 @@ from PIL import Image, ImageDraw, ImageFilter
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Textures")
 S = 2  # Überabtastung für weiche Tuschelinien
 INK = (30, 30, 28)
-BEAM = (74, 54, 42)
-PLASTER = (243, 235, 218)
+BEAM = (52, 44, 40)            # in Adorf sind die Balken fast schwarz und die Gefache weiß (Fotos der Ortschronik)
+PLASTER = (250, 247, 240)
 RED = (122, 43, 48)
 rng = random.Random(1120)
 
@@ -89,7 +89,8 @@ class Sheet:
         nx, ny = b[1] - a[1], a[0] - b[0]
         ln = math.hypot(nx, ny) or 1
         nx, ny = nx / ln * w / 2, ny / ln * w / 2
-        c = tuple(int(v * rng.uniform(0.88, 1.14)) for v in color)
+        f = rng.uniform(0.88, 1.12)
+        c = tuple(min(255, int(v * f)) for v in color)
         self.poly([(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], c, INK, 3.2)
         for f in (-0.45, 0.1, 0.5):
             if rng.random() < 0.85:
@@ -143,7 +144,7 @@ def window(s, cx, y, w=150, h=196, shutter=None, box=False):
 def plaster_marks(s, n=26):
     for _ in range(n):
         x, y = rng.uniform(20, s.w - 60), rng.uniform(20, s.h - 40)
-        s.line((x, y), (x + rng.uniform(8, 30), y + rng.uniform(-3, 6)), 1.0, (168, 156, 134), 0.8)
+        s.line((x, y), (x + rng.uniform(8, 30), y + rng.uniform(-3, 6)), 1.0, (196, 190, 178), 0.8)
 
 
 def frame_bays(s, bays, y0=0, sill=True):
@@ -155,7 +156,7 @@ def frame_bays(s, bays, y0=0, sill=True):
 
 
 def fw_a():
-    s = Sheet(1024, 512, PLASTER, 0.12, 3)
+    s = Sheet(1024, 512, PLASTER, 0.1, 3)
     plaster_marks(s)
     # Joch 1: Mannfigur links und rechts vom Fenster, Joch 2: Riegel und Andreaskreuz in der Brüstung
     s.beam((0, 352), (1024, 352), 22)
@@ -176,7 +177,7 @@ def fw_a():
 
 
 def fw_b():
-    s = Sheet(1024, 512, (240, 229, 206), 0.13, 9)
+    s = Sheet(1024, 512, PLASTER, 0.1, 9)
     plaster_marks(s)
     s.beam((0, 250), (1024, 250), 20)
     s.beam((26, 270), (150, 486), 22)
@@ -208,7 +209,7 @@ def door(s, cx, col, w=190, top=96, bottom=498):
 
 
 def fw_tuer():
-    s = Sheet(512, 512, PLASTER, 0.12, 5)
+    s = Sheet(512, 512, PLASTER, 0.1, 5)
     plaster_marks(s, 12)
     s.beam((0, 250), (512, 250), 20)
     s.beam((26, 486), (120, 270), 20)
@@ -222,7 +223,7 @@ def fw_tuer():
 
 def fw_scheune():
     """Scheunenwand: Fachwerk ohne Wohnfenster, ein Feld mit Brettern und kleiner Luke"""
-    s = Sheet(1024, 512, (236, 224, 200), 0.14, 21)
+    s = Sheet(1024, 512, (246, 242, 233), 0.12, 21)
     plaster_marks(s)
     for k in range(9):
         s.rect(682 + k * 20, 28, 20, 222, tuple(int(c * rng.uniform(0.88, 1.08)) for c in (150, 116, 82)), INK, 1.6)
@@ -238,7 +239,7 @@ def fw_scheune():
 
 
 def scheunentor():
-    s = Sheet(512, 512, PLASTER, 0.12, 23)
+    s = Sheet(512, 512, PLASTER, 0.1, 23)
     s.rect(20, 30, 472, 474, (120, 88, 62), INK, 3)
     for side in (0, 1):
         x = 24 + side * 232
@@ -254,28 +255,25 @@ def scheunentor():
 
 
 def putz_a():
-    s = Sheet(1024, 512, (236, 226, 204), 0.15, 14)
-    plaster_marks(s, 70)
-    window(s, 256, 132, 146, 210, (62, 102, 72))
-    window(s, 768, 132, 146, 210, (62, 102, 72), True)
+    """Helles Putzhaus, wie es in Adorf neben dem Fachwerk steht: glatte Wand, Sprossenfenster mit Faschen"""
+    s = Sheet(1024, 512, (247, 243, 233), 0.1, 14)
+    plaster_marks(s, 40)
+    for cx, box in ((256, False), (768, True)):
+        s.rect(cx - 92, 112, 184, 246, (226, 218, 202), (150, 138, 118), 2)
+        window(s, cx, 132, 146, 210, None, box)
     s.line((0, 505), (1024, 505), 2.2, (150, 138, 118), 1)
-    # abgeplatzter Putz mit Ziegeln
-    for (px, py) in ((470, 420), (30, 70)):
-        for r in range(3):
-            for c in range(3 - r % 2):
-                s.rect(px + c * 34 + (r % 2) * 17, py + r * 17, 32, 15, (176, 104, 82), INK, 1.4, 0.7)
     s.save("putz_a")
 
 
 def putz_tuer():
-    s = Sheet(512, 512, (236, 226, 204), 0.15, 15)
+    s = Sheet(512, 512, (247, 243, 233), 0.1, 15)
     plaster_marks(s, 30)
     door(s, 256, (38, 74, 92))
     s.save("putz_tuer")
 
 
 def giebel():
-    s = Sheet(1024, 512, PLASTER, 0.12, 21)
+    s = Sheet(1024, 512, PLASTER, 0.1, 21)
     plaster_marks(s, 40)
     s.beam((0, 250), (1024, 250), 22)
     for x in (128, 256, 384, 640, 768, 896):
@@ -291,6 +289,79 @@ def giebel():
     s.beam((-10, 512), (512, -4), 34)
     s.beam((1034, 512), (512, -4), 34)
     s.save("giebel")
+
+
+def bretter(s, col, y1, w=32):
+    """Senkrechte Verbretterung mit Deckleisten von oben bis y1"""
+    n = round(s.w / w)
+    for k in range(n):
+        f = rng.uniform(0.92, 1.05)
+        s.rect(k * s.w / n, -6, s.w / n, y1 + 6, tuple(min(255, int(c * f)) for c in col), INK, 1.8)
+        s.line((k * s.w / n + 7, 0), (k * s.w / n + 7, y1 - 4), 1.2, tuple(int(c * 0.72) for c in col), 0.5)
+
+
+def ortgang(s, col=BEAM):
+    s.beam((-10, 512), (512, -4), 34, col)
+    s.beam((1034, 512), (512, -4), 34, col)
+
+
+def giebel_bretter():
+    """Weiß verbretterter Giebel wie am Haus Am Kahlenberg (Ortschronik S. 421)"""
+    s = Sheet(1024, 512, PLASTER, 0.08, 23)
+    bretter(s, (232, 234, 230), 492)
+    window(s, 512, 300, 110, 130)
+    s.beam((0, 499), (1024, 499), 26)
+    ortgang(s, (226, 224, 216))
+    s.save("giebel_bretter")
+
+
+def giebel_dunkel():
+    """Dunkel verbretterter Giebel, darunter eine Reihe Fachwerk (Ortschronik S. 67, 420)"""
+    s = Sheet(1024, 512, PLASTER, 0.1, 24)
+    bretter(s, (92, 74, 60), 330)
+    for x in range(0, 1025, 128):
+        s.beam((x, 336), (x, 500), 20)
+    window(s, 512, 190, 104, 116)
+    s.beam((0, 334), (1024, 334), 24)
+    s.beam((0, 499), (1024, 499), 28)
+    ortgang(s)
+    s.save("giebel_dunkel")
+
+
+def fw_gut():
+    """Burggut: strenges Fachwerk mit hohen weißen Fenstern in jedem Joch (Ortschronik S. 385)"""
+    s = Sheet(1024, 512, (249, 243, 228), 0.08, 25)
+    plaster_marks(s, 14)
+    s.beam((0, 128), (1024, 128), 18)
+    s.beam((0, 392), (1024, 392), 20)
+    s.beam((0, 262), (150, 262), 18)
+    s.beam((362, 262), (662, 262), 18)
+    s.beam((874, 262), (1024, 262), 18)
+    for x in (150, 362, 662, 874):
+        s.beam((x, 26), (x, 486), 22)
+    for x in (256, 768):
+        s.beam((x, 400), (x, 486), 18)
+        window(s, x, 142, 164, 226)
+    frame_bays(s, 2)
+    s.save("fachwerk_gut")
+
+
+def stein_fenster():
+    """Postamt: Bruchsteinwand mit hellen Fenstergewänden (Ortschronik S. 370 und 372)"""
+    s = Sheet(1024, 512, (128, 116, 100), 0.12, 26)
+    stones(s, (188, 170, 146), 11, 60, 124, 27, 5, 1.8)
+    for x in (256, 768):
+        s.rect(x - 104, 84, 208, 304, (226, 214, 190), INK, 3)
+        window(s, x, 112, 150, 236)
+    s.save("stein_fenster")
+
+
+def stein_tuer():
+    s = Sheet(512, 512, (128, 116, 100), 0.12, 28)
+    stones(s, (188, 170, 146), 11, 60, 124, 29, 5, 1.8)
+    s.rect(124, 44, 264, 468, (226, 214, 190), INK, 3)
+    door(s, 256, (58, 66, 62))
+    s.save("stein_tuer")
 
 
 def giebel_putz():
@@ -601,7 +672,7 @@ def himmel():
 
 
 KACHELN = ("fachwerk_a", "fachwerk_b", "fachwerk_scheune", "fachwerk_tuer", "scheunentor", "putz_a", "putz_tuer", "giebel", "giebel_schiefer",
-           "schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras")
+           "schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras", "giebel_bretter", "giebel_dunkel", "fachwerk_gut", "stein_fenster", "stein_tuer")
 
 
 def kacheln():
@@ -637,7 +708,7 @@ def rauschen():
     print("wolken, papier")
 
 
-ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel, kacheln, rauschen)}
+ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, giebel_bretter, giebel_dunkel, fw_gut, stein_fenster, stein_tuer, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel, kacheln, rauschen)}
 if __name__ == "__main__":
     for key in (sys.argv[1:] or ALL):
         rng.seed(key)

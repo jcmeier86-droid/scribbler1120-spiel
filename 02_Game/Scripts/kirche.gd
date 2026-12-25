@@ -3,9 +3,9 @@ extends RefCounted
 ## St.-Johannis-Kirche nach der Beschreibung in der Ortschronik (S. 70 und 169–172):
 ## wuchtiger Westturm mit Pyramidenhelm, hohes Schiff mit vier Fenstern je Seite, niedrige Seitenschiffe
 ## mit Pultdächern, halbrunde Apsis mit Kegeldach, das nördliche Seitenschiff endet rund, das südliche gerade,
-## drei Stützpfeiler, Zugang nur durch den Turm von Süden. Ringsum die Mauer des Wehrkirchhofs mit Ost- und Westtor.
+## Strebemauern, die auf der Südseite über das Pultdach steigen, hohes Chorfenster (Foto S. 179), Zugang nur durch den Turm von Süden. Ringsum die Mauer des Wehrkirchhofs mit Ost- und Westtor.
 
-const STONE := Color("#F4EEDF")
+const STONE := Color("#EBD6B4")      # warmer Kalkstein wie auf dem Foto
 
 var w: WorldBuilder
 var b: Batch
@@ -45,32 +45,41 @@ func build(d: Dictionary, parent: Node3D) -> void:
 		b.slope(slate, [Vector3(x0, ey, ze), Vector3(x1 + ov, ey, ze), Vector3(x1 + ov, top + rh, zc), Vector3(x0, top + rh, zc)], Vector3(0, 1, s), 2.6)
 	b.tri(stone, Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x1, top + rh, zc), Vector3.RIGHT, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], STONE)
 	_cs(body, Vector3((x0 + x1) * 0.5, base + (h + rh * 0.6) * 0.5, zc), Vector3(x1 - x0, h + rh * 0.6, z1 - z0))
-	# Vier Fenster je Seite im Hochschiff
+	# Fenster im Hochschiff, am Chor ein hohes
 	for s in [-1.0, 1.0]:
 		var zw: float = zc + s * ((z1 - z0) * 0.5 + 0.05)
-		for k in range(4):
-			_panel(win, Vector3(lerpf(x0 + 5.0, x1 - 4.0, k / 3.0), top - 2.0, zw), Vector3(s, 0, 0), 1.3, 2.5, Vector3(0, 0, s))
+		for k in range(3):
+			_panel(win, Vector3(lerpf(x0 + 4.0, x1 - 12.0, k / 2.0), top - 1.9, zw), Vector3(s, 0, 0), 1.3, 2.4, Vector3(0, 0, s))
+		_panel(win, Vector3(x1 - 4.4, base + h * 0.56, zw), Vector3(s, 0, 0), 1.7, 6.6, Vector3(0, 0, s))
 	# Seitenschiffe mit Pultdach
-	var ad := 3.4
-	var ah := h * 0.52
+	var ad := 4.2
+	var ah := h * 0.36
+	var rise := 3.6
 	var ax0 := x0 + 2.0
-	var ax1 := x1 - 5.0
+	var ax1 := x1 - 8.6
 	for s in [-1.0, 1.0]:
 		var zi: float = zc + s * (z1 - z0) * 0.5
 		var zo: float = zi + s * ad
 		b.box(stone, Vector3((ax0 + ax1) * 0.5, base + ah * 0.5, (zi + zo) * 0.5), Vector3(ax1 - ax0, ah, ad), 0.0, STONE)
 		_cs(body, Vector3((ax0 + ax1) * 0.5, base + ah * 0.5, (zi + zo) * 0.5), Vector3(ax1 - ax0, ah, ad))
-		b.slope(slate, [Vector3(ax0 - 0.3, base + ah - 0.2, zo + s * 0.4), Vector3(ax1 + 0.3, base + ah - 0.2, zo + s * 0.4), Vector3(ax1 + 0.3, base + ah + 1.9, zi), Vector3(ax0 - 0.3, base + ah + 1.9, zi)], Vector3(0, 1, s), 2.6)
+		b.slope(slate, [Vector3(ax0 - 0.3, base + ah - 0.2, zo + s * 0.4), Vector3(ax1 + 0.3, base + ah - 0.2, zo + s * 0.4), Vector3(ax1 + 0.3, base + ah + rise, zi), Vector3(ax0 - 0.3, base + ah + rise, zi)], Vector3(0, 1, s), 2.6)
 		for x in [ax0, ax1]:
-			b.tri(stone, Vector3(x, base + ah, zi), Vector3(x, base + ah, zo), Vector3(x, base + ah + 1.8, zi), Vector3(1 if x == ax1 else -1, 0, 0), [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], STONE)
-		for k in range(5):
-			_panel(win, Vector3(lerpf(ax0 + 2.4, ax1 - 2.4, k / 4.0), base + ah * 0.62, zo + s * 0.05), Vector3(s, 0, 0), 0.9, 1.9, Vector3(0, 0, s))
-	# Drei Stützpfeiler an der Südseite
+			b.tri(stone, Vector3(x, base + ah, zi), Vector3(x, base + ah, zo), Vector3(x, base + ah + rise - 0.1, zi), Vector3(1 if x == ax1 else -1, 0, 0), [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], STONE)
+		for k in range(6):
+			_panel(win, Vector3(lerpf(ax0 + 1.5, ax1 - 1.5, k / 5.0), base + ah * 0.7, zo + s * 0.05), Vector3(s, 0, 0), 0.6, 1.3, Vector3(0, 0, s))
+	# Strebemauern an der Südseite: steigen mit Schieferabdeckung über das Pultdach
 	for k in range(3):
-		var bx := lerpf(ax0 + 4.6, ax1 - 4.6, k / 2.0)
-		var bz := z1 + ad + 0.6
-		b.box(stone, Vector3(bx, base + ah * 0.45, bz), Vector3(1.1, ah * 0.9, 1.3), 0.0, Color("#E6DFCE"))
-		b.slope(slate, [Vector3(bx - 0.65, base + ah * 0.9, bz + 0.75), Vector3(bx + 0.65, base + ah * 0.9, bz + 0.75), Vector3(bx + 0.65, base + ah * 1.05, bz - 0.6), Vector3(bx - 0.65, base + ah * 1.05, bz - 0.6)], Vector3(0, 1, 1), 2.6)
+		var bx := lerpf(ax0 + 6.6, ax1 - 0.4, k / 2.0)
+		var zo2 := z1 + ad + 0.7
+		var y_lo := base + ah * 0.98
+		var y_hi := base + ah + rise + 0.7
+		var hw := 0.42
+		for sx in [-1.0, 1.0]:
+			var x: float = bx + hw * sx
+			b.quad(stone, Vector3(x, base, zo2), Vector3(x, base, z1), Vector3(x, y_hi, z1), Vector3(x, y_lo, zo2), Vector3(sx, 0, 0), Rect2(0, 0, 1, 1), STONE)
+		b.quad(stone, Vector3(bx - hw, base, zo2), Vector3(bx + hw, base, zo2), Vector3(bx + hw, y_lo, zo2), Vector3(bx - hw, y_lo, zo2), Vector3.BACK, Rect2(0, 0, 1, 1), STONE)
+		b.slope(slate, [Vector3(bx - hw - 0.12, y_lo + 0.05, zo2 + 0.15), Vector3(bx + hw + 0.12, y_lo + 0.05, zo2 + 0.15), Vector3(bx + hw + 0.12, y_hi + 0.1, z1), Vector3(bx - hw - 0.12, y_hi + 0.1, z1)], Vector3(0, 1, 1), 2.6)
+		_cs(body, Vector3(bx, base + ah * 0.5, z1 + ad + 0.3), Vector3(0.9, ah, 0.9))
 	# Apsiden: große im Osten, kleine am nördlichen Seitenschiff
 	_apse(body, Vector3(x1, base, zc), (z1 - z0) * 0.36, h * 0.72, 3)
 	_apse(body, Vector3(ax1, base, z0 - ad * 0.5), ad * 0.46, ah * 0.8, 1)

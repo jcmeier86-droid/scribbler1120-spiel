@@ -19,6 +19,7 @@ Steuerung: WASD/Pfeile laufen · Leertaste springen · Enter/F Geschichte lesen 
 - Häuser aus selbst gezeichneten Kacheln (Fachwerk, Putz, Ziegel, Schiefer), Kirche und Wehrkirchhof nach der Ortschronik (S. 70, 169–172)
 - 13 Geschichten mit Quellenangabe und Quizfrage, Wegweiser, Notizbuch, Klänge, Spielstand, Schluss mit der Kehrwiederglocke
 - Hoch- und Querformat am Handy
+- Aussehen nach Fotos der Ortschronik (nur als Vorlage, keine Fotos im Repo): Farben und Giebel der Häuser, Kirche (S. 179), Burggut (S. 385), Postamt (S. 370), Dorfplatz (S. 419), Geländer an der Wirme (S. 424). Bauteile in `wahrzeichen.gd`; je Haus in der Ortsteil-Datei `wand`, `giebel`, `tuer`, `extra`, `zur`
 - Offen: Vorder- und Seitenansicht des Schreiberlings, gezeichnete Fassaden einzelner Häuser
 
 Testen: `godot --headless --path . -- --probelauf` spielt alle Geschichten durch;

@@ -1,0 +1,245 @@
+class_name Wahrzeichen
+extends RefCounted
+## Besondere Bauteile einzelner Häuser und Plätze, gezeichnet nach Fotos in der Ortschronik:
+## Burggut (S. 385), Postamt (S. 370 und 372), Dorfplatz (S. 419 und 420), Wirme am Kattwinkel (S. 87 und 424).
+
+const SANDSTEIN := Color("#DCC39A")
+const DUNKEL := Color("#33343A")
+
+var w: WorldBuilder
+var b: Batch
+
+func _init(world: WorldBuilder, batch: Batch) -> void:
+	w = world
+	b = batch
+
+static func v3(p: Vector2, y: float) -> Vector3:
+	return Vector3(p.x, y, p.y)
+
+## Hauswand, die am ehesten zu einem Punkt zeigt: [Anfang, Ende, Richtung nach außen]
+static func seite(ring: Array[Vector2], cen: Vector2, to: Vector2, sides := [0, 1, 2, 3]) -> Array:
+	var best := []
+	for i in sides:
+		var o := Haus._out(ring[i], ring[(i + 1) % 4], cen)
+		if best.is_empty() or o.dot(to - cen) > best[2].dot(to - cen):
+			best = [ring[i], ring[(i + 1) % 4], o]
+	return best
+
+## Flacher Dreiecksgiebel mit rundem Fenster über der Traufe, Vorbau mit Ziegeldach vor der Haustür
+func burggut(ring: Array[Vector2], cen: Vector2, y0: float, top: float, _parent: Node3D, _d: Dictionary) -> void:
+	var s := seite(ring, cen, w.court, [0, 2])
+	var o: Vector2 = s[2]
+	var u: Vector2 = (s[1] - s[0]).normalized()
+	var m: Vector2 = (s[0] + s[1]) * 0.5
+	var on := v3(o, 0.0)
+	var ur := v3(u, 0.0)
+	var tile := w.tex("dachziegel")
+	var front := v3(m + o * 0.62, top + 0.1)
+	var l := front - ur * 3.3
+	var r := front + ur * 3.3
+	var ap := front + Vector3.UP * 1.85
+	b.tri(w.mat(Color("#8E929C"), true), l, r, ap, on)
+	for e in [l, r]:
+		var side: Vector3 = (e - front).normalized()
+		b.slope(tile, [e + on * 0.2, ap + on * 0.2 + Vector3.UP * 0.12, ap - on * 2.6 + Vector3.UP * 0.12, e - on * 0.6], Vector3.UP * 2.0 + side, 2.4)
+		var f: Vector3 = on * 0.22
+		b.quad(w.mat(Color("#7A2B30"), true), e + f - Vector3.UP * 0.2, ap + f - Vector3.UP * 0.2, ap + f + Vector3.UP * 0.12, e + f + Vector3.UP * 0.12, on)
+	var c := front + on * 0.04 + Vector3.UP * 0.74
+	for k in range(16):
+		var d0 := ur * cos(TAU * k / 16.0) + Vector3.UP * sin(TAU * k / 16.0)
+		var d1 := ur * cos(TAU * (k + 1) / 16.0) + Vector3.UP * sin(TAU * (k + 1) / 16.0)
+		b.tri(w.mat(Color("#FAF9F6"), false), c, c + d0 * 0.62, c + d1 * 0.62, on)
+		b.tri(w.mat(Color("#7E92A0"), false), c + on * 0.03, c + on * 0.03 + d0 * 0.5, c + on * 0.03 + d1.lerp(d0, 0.3) * 0.5, on)
+	# Vorbau: gemauerter Absatz, zwei Pfosten, heller Balken, kleines Walmdach
+	var rot := -atan2(u.y, u.x)
+	var pc := m + o * 1.35
+	var ground := w.terrain.surface(pc.x, pc.y)
+	var hgt := maxf(y0 - ground, 0.1) + 0.8
+	b.box(w.tex("bruchstein", 3.0), v3(pc, y0 - hgt * 0.5), Vector3(3.4, hgt, 2.5), rot, Color("#E4DED0"))
+	for k in [-1.45, 1.45]:
+		b.box(w.mat(DUNKEL, true), v3(m + o * 2.35 + u * k, y0 + 1.3), Vector3(0.18, 2.6, 0.18), rot)
+	b.box(w.mat(Color("#FAF9F6"), true), v3(m + o * 2.35, y0 + 2.62), Vector3(3.3, 0.32, 0.14), rot)
+	var e0 := v3(m - u * 1.95, y0 + 2.75)
+	var e1 := v3(m + u * 1.95, y0 + 2.75)
+	var f0 := e0 + on * 2.75
+	var f1 := e1 + on * 2.75
+	var r0 := v3(m, y0 + 3.75)
+	var r1 := r0 + on * 1.5
+	b.slope(tile, [f0, f1, r1], Vector3.UP + on, 2.4)
+	b.slope(tile, [e0, f0, r1, r0], Vector3.UP - ur, 2.4)
+	b.slope(tile, [f1, e1, r0, r1], Vector3.UP + ur, 2.4)
+	b.quad(w.mat(Color("#3A2C24"), false), e0, e1, f1, f0, Vector3.DOWN)
+	var dp := v3(m + o * 0.3, y0)
+	b.quad(w.tex("fachwerk_tuer"), dp - ur * 1.4, dp + ur * 1.4, dp + ur * 1.4 + Vector3.UP * 2.7, dp - ur * 1.4 + Vector3.UP * 2.7, on)
+
+## Geschwungene Holzgauben im Walmdach, Schriftzug zur Straße
+func postamt(ring: Array[Vector2], cen: Vector2, y0: float, top: float, parent: Node3D, d: Dictionary) -> void:
+	var s := seite(ring, cen, Vector2(d["zur"][0], d["zur"][1]))
+	var out: Vector2 = s[2]
+	var l := Label3D.new()
+	l.text = "Postamt"
+	l.font = preload("res://02_Game/UI/fonts/Fraunces-600.woff2")
+	l.font_size = 110
+	l.pixel_size = 0.0075
+	l.outline_size = 0
+	l.modulate = Color("#1E1E1C")
+	l.double_sided = false
+	l.position = v3((s[0] + s[1]) * 0.5 + out * 0.12, (y0 + top) * 0.5 + 0.05)
+	l.rotation.y = atan2(out.x, out.y)
+	l.visibility_range_end = 90.0
+	parent.add_child(l)
+	var lz := ring[1].distance_to(ring[2])
+	for i in range(4):
+		var no := v3(Haus._out(ring[i], ring[(i + 1) % 4], cen), 0.0)
+		var ur := v3((ring[(i + 1) % 4] - ring[i]).normalized(), 0.0)
+		var pitch := Haus._ridge(lz) / (lz * (0.5 if i % 2 == 0 else 0.45))
+		var f := v3((ring[i] + ring[(i + 1) % 4]) * 0.5, top + pitch - 0.05) - no
+		var pts: Array[Vector3] = []
+		for k in range(13):
+			var t := lerpf(-1.0, 1.0, k / 12.0)
+			pts.append(f + ur * t * 3.6 + Vector3.UP * 1.5 * (0.5 + 0.5 * cos(PI * t)))
+		for k in range(12):
+			var p0 := pts[k]
+			var p1 := pts[k + 1]
+			b.quad(w.mat(Color("#B07A52"), false), Vector3(p0.x, f.y, p0.z), Vector3(p1.x, f.y, p1.z), p1, p0, no)
+			b.slope(w.tex("schiefer"), [p0 + no * 0.3, p1 + no * 0.3, p1 - no * (p1.y - f.y) / pitch, p0 - no * (p0.y - f.y) / pitch], Vector3.UP * 2.0 + no, 2.4)
+		for k in [-0.9, 0.9]:
+			for q in [[0.42, 0.1, 1.0, "#FAF9F6", 0.04], [0.33, 0.18, 0.92, "#7E92A0", 0.07]]:
+				var c: Vector3 = f + ur * k + no * q[4]
+				b.quad(w.mat(Color(q[3]), false), c - ur * q[0] + Vector3.UP * q[1], c + ur * q[0] + Vector3.UP * q[1], c + ur * q[0] + Vector3.UP * q[2], c - ur * q[0] + Vector3.UP * q[2], no)
+
+## Unterstand mit Türmchen, drei Fahnenmasten, Kranzbaum und Laternen am Dorfplatz
+func dorfplatz(at: Vector2, masten: Array, baum: Vector2, laternen: Array, parent: Node3D) -> void:
+	var road := w.nearest_road(at)
+	var o := (road - at).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var g := -1e9
+	for c in [at + u * 3.0 + o * 2.0, at - u * 3.0 + o * 2.0, at + u * 3.0 - o * 2.0, at - u * 3.0 - o * 2.0]:
+		g = maxf(g, w.terrain.surface(c.x, c.y))
+	g += 0.1
+	var stone := w.tex("bruchstein", 3.0)
+	var post := w.mat(Color("#6A3B30"), true)
+	b.box(stone, v3(at, g - 0.6), Vector3(6.4, 1.3, 4.2), rot, Color("#D8CDB8"))
+	b.box(stone, v3(at - o * 1.75, g + 1.3), Vector3(6.0, 2.6, 0.35), rot, SANDSTEIN)
+	for k in [-2.85, 2.85]:
+		b.box(stone, v3(at + u * k - o * 0.6, g + 1.3), Vector3(0.35, 2.6, 2.6), rot, SANDSTEIN)
+	for k in [-2.6, -0.9, 0.9, 2.6]:
+		b.box(post, v3(at + u * k + o * 1.7, g + 1.2), Vector3(0.18, 2.4, 0.18), rot)
+	b.box(w.tex("holz"), v3(at - o * 1.25, g + 0.48), Vector3(5.0, 0.1, 0.5), rot)
+	var ur := v3(u, 0.0)
+	var on := v3(o, 0.0)
+	var c0 := v3(at, g + 2.45)
+	var tile := w.tex("dachziegel")
+	b.slope(tile, [c0 - ur * 3.5 + on * 2.5, c0 + ur * 3.5 + on * 2.5, c0 + ur * 3.5 + Vector3.UP * 1.3, c0 - ur * 3.5 + Vector3.UP * 1.3], Vector3.UP + on, 2.4)
+	b.slope(tile, [c0 + ur * 3.5 - on * 2.3, c0 - ur * 3.5 - on * 2.3, c0 - ur * 3.5 + Vector3.UP * 1.3, c0 + ur * 3.5 + Vector3.UP * 1.3], Vector3.UP - on, 2.4)
+	b.quad(w.mat(Color("#3A2C24"), false), c0 - ur * 3.5 + on * 2.5, c0 + ur * 3.5 + on * 2.5, c0 + ur * 3.5 - on * 2.3, c0 - ur * 3.5 - on * 2.3, Vector3.DOWN)
+	for k in [-1.0, 1.0]:
+		b.tri(w.mat(Color("#5A4238"), true), c0 + ur * 3.3 * k + on * 2.3, c0 + ur * 3.3 * k - on * 2.2, c0 + ur * 3.3 * k + Vector3.UP * 1.25, ur * k)
+	# Türmchen
+	b.box(w.mat(Color("#4A5058"), true), v3(at - u * 1.4, g + 4.1), Vector3(1.6, 1.7, 1.6), rot)
+	var t0 := v3(at - u * 1.4, g + 4.95)
+	for q in [[ur, on], [on, -ur], [-ur, -on], [-on, ur]]:
+		b.slope(tile, [t0 + (q[0] - q[1]) * 1.05, t0 + (q[0] + q[1]) * 1.05, t0 + Vector3.UP * 0.75], Vector3.UP + q[0], 2.4)
+	_sperre(v3(at - o * 1.75, g + 1.3), Vector3(6.0, 2.6, 0.5), rot, parent)
+	for k in [-2.85, 2.85]:
+		_sperre(v3(at + u * k - o * 0.6, g + 1.3), Vector3(0.45, 2.6, 2.6), rot, parent)
+	# Masten
+	var white := w.mat(Color("#F2F2EE"), true)
+	for p in masten:
+		var y := w.terrain.surface(p.x, p.y)
+		b.box(white, v3(p, y + 4.4), Vector3(0.13, 9.0, 0.13))
+		b.box(w.mat(Color("#9A9992"), false), v3(p, y + 0.1), Vector3(0.45, 0.5, 0.45))
+		_sperre(v3(p, y + 1.0), Vector3(0.3, 2.4, 0.3), 0.0, parent)
+	# Baum mit Kranz
+	var y1 := w.terrain.surface(baum.x, baum.y)
+	b.box(w.tex("holz"), v3(baum, y1 + 5.0), Vector3(0.24, 10.4, 0.24), 0.4)
+	_sperre(v3(baum, y1 + 1.0), Vector3(0.4, 2.4, 0.4), 0.0, parent)
+	var green := w.mat(Color("#2E6B3E"), true)
+	for k in range(12):
+		var a := TAU * k / 12.0
+		var r := Vector2.from_angle(a)
+		b.box(green, v3(baum + r * 1.0, y1 + 8.7), Vector3(0.3, 0.3, 0.56), -a)
+		if k % 3 == 0:
+			b.box(w.mat(Color("#7A2B30"), false), v3(baum + r * 1.02, y1 + 8.15), Vector3(0.1, 0.9, 0.05), -a)
+	for p in laternen:
+		laterne(p, parent)
+
+## Straßenlaterne vom Dorfplatz: schwarzer Mast mit zwei roten Schirmen
+func laterne(p: Vector2, parent: Node3D) -> void:
+	var y := w.terrain.surface(p.x, p.y)
+	var o := (w.nearest_road(p) - p).normalized()
+	var rot := -atan2(o.y, o.x)
+	var iron := w.mat(DUNKEL, true)
+	b.box(iron, v3(p, y + 2.0), Vector3(0.12, 4.2, 0.12), rot)
+	b.box(iron, v3(p, y + 0.3), Vector3(0.26, 0.8, 0.26), rot)
+	b.box(iron, v3(p, y + 4.1), Vector3(1.5, 0.08, 0.08), rot)
+	for k in [-0.72, 0.72]:
+		b.box(w.mat(Color("#A8322E"), true), v3(p + o * k, y + 3.92), Vector3(0.44, 0.2, 0.44), rot)
+		b.box(w.mat(Color("#FFF3CC"), false), v3(p + o * k, y + 3.78), Vector3(0.3, 0.1, 0.3), rot)
+	_sperre(v3(p, y + 1.0), Vector3(0.3, 2.4, 0.3), 0.0, parent)
+
+## Geländer an der Wirme: Sandsteinpfosten mit Holzholmen und Blumen, auf der Straßenseite des Bachs
+func gelaender(water: Array, parent: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 424
+	for line in water:
+		if line.get("karte", false):
+			continue
+		var pts: Array = line["points"]
+		var last := Vector2.INF
+		for i in range(pts.size() - 1):
+			var a := Vector2(pts[i][0], pts[i][1])
+			var e := Vector2(pts[i + 1][0], pts[i + 1][1])
+			var d := (e - a).normalized()
+			var n := maxi(1, roundi(a.distance_to(e) / 3.2))
+			for k in range(n):
+				var m := a.lerp(e, float(k) / n)
+				var near := w.nearest_road(m)
+				var sd := 1.0 if Vector2(-d.y, d.x).dot(near - m) > 0.0 else -1.0
+				# zwischen Bach und Fahrbahn, auch wenn dort wenig Platz ist
+				var p := m + Vector2(-d.y, d.x) * sd * clampf(m.distance_to(near) - 3.5, 1.7, 2.5)
+				if w.road_distance(p) < 2.7 or w.road_distance(p) > 14.0 or w.in_house(p, 0.5):
+					last = Vector2.INF
+					continue
+				var y := w.terrain.surface(p.x, p.y)
+				var rot := -atan2(d.y, d.x)
+				b.box(w.tex("bruchstein", 1.6), v3(p, y + 0.45), Vector3(0.5, 1.2, 0.5), rot, SANDSTEIN)
+				b.box(w.mat(SANDSTEIN.darkened(0.12), true), v3(p, y + 1.1), Vector3(0.64, 0.12, 0.64), rot)
+				if rng.randf() < 0.45:
+					_blumen(p, y + 1.16, rng)
+				if last != Vector2.INF and last.distance_to(p) < 4.6:
+					_holme(last, p)
+					var mid := (last + p) * 0.5
+					var dd := (p - last).normalized()
+					_sperre(v3(mid, w.terrain.surface(mid.x, mid.y) + 0.5), Vector3(last.distance_to(p), 1.2, 0.3), -atan2(dd.y, dd.x), parent)
+				last = p
+
+func _holme(a: Vector2, e: Vector2) -> void:
+	var ya := w.terrain.surface(a.x, a.y)
+	var ye := w.terrain.surface(e.x, e.y)
+	var o := Vector2(-(e - a).y, (e - a).x).normalized() * 0.07
+	var wood := w.mat(Color("#7A5236"), true)
+	for h in [0.42, 0.86]:
+		for s in [-1.0, 1.0]:
+			b.quad(wood, v3(a + o * s, ya + h - 0.09), v3(e + o * s, ye + h - 0.09), v3(e + o * s, ye + h + 0.09), v3(a + o * s, ya + h + 0.09), v3(o * s, 0.0))
+		b.quad(wood, v3(a - o, ya + h + 0.09), v3(e - o, ye + h + 0.09), v3(e + o, ye + h + 0.09), v3(a + o, ya + h + 0.09), Vector3.UP)
+
+func _blumen(p: Vector2, y: float, rng: RandomNumberGenerator) -> void:
+	b.box(w.mat(Color("#8C5C3E"), true), v3(p, y + 0.11), Vector3(0.42, 0.22, 0.42))
+	for k in range(6):
+		var q := p + Vector2(rng.randf_range(-0.2, 0.2), rng.randf_range(-0.2, 0.2))
+		b.box(w.mat(Color(["#A8322E", "#D9A441", "#5C8A48"][k % 3]), false), v3(q, y + rng.randf_range(0.26, 0.42)), Vector3(0.17, 0.17, 0.17), rng.randf() * PI)
+
+## Hält die Figur auf, nicht die Kamera
+func _sperre(at: Vector3, size: Vector3, rot: float, parent: Node3D) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 2
+	body.position = at
+	body.rotation.y = rot
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = size
+	cs.shape = bx
+	body.add_child(cs)
+	parent.add_child(body)

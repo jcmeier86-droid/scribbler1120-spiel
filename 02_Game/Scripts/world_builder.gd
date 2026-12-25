@@ -175,6 +175,7 @@ func _road_tri(batch: Batch, m: Material, a: Vector3, b: Vector3, c: Vector3, so
 			_road_faces[key] = PackedVector3Array()
 		_road_faces[key].append_array([a, b, c])
 
+var court := Vector2.ZERO        # Hof des Burgguts
 var _road_segs: Array = []
 var _seg_cells := {}             # Suchraster: Feld -> Nummern der Straßenstücke
 var _road_faces := {}
@@ -295,6 +296,23 @@ func in_house(p: Vector2, gap: float) -> bool:
 		if absf(d.dot(u)) < h[2] + gap and absf(d.dot(Vector2(-u.y, u.x))) < h[3] + gap:
 			return true
 	return false
+
+## Nächster Punkt auf einer Straße (bis etwa 70 m)
+func nearest_road(p: Vector2) -> Vector2:
+	var best := p
+	var bd := 1e9
+	for sg in _road_segs:
+		if sg[0].distance_to(p) > 70.0:
+			continue
+		var ab: Vector2 = sg[1] - sg[0]
+		var q: Vector2 = sg[0] + ab * clampf((p - sg[0]).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+		if p.distance_to(q) < bd:
+			bd = p.distance_to(q)
+			best = q
+	return best
+
+func marks(batch: Batch) -> Wahrzeichen:
+	return Wahrzeichen.new(self, batch)
 
 func in_water(p: Vector2, gap: float) -> bool:
 	for s in _brook:

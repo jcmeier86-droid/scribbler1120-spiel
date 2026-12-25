@@ -4,9 +4,9 @@ extends RefCounted
 ## Giebel mit Fachwerk oder Schiefer, Ziegeldach mit Überstand, Gauben und Schornstein.
 
 const JOCH := 2.8          # Breite eines Fachwerkjochs in Metern (halbe Wandkachel)
-const TINTS := ["#FFFFFF", "#FFF6E6", "#F7EBD2", "#FBF1EC", "#F2F2E6"]
-const PUTZ := ["#FFFFFF", "#F6E3B8", "#EFD2BC", "#DCE3CF", "#E9E4DA"]
-const DACH := ["#FFFFFF", "#F3DCD2", "#E4C8C2", "#FFE9DA"]
+const TINTS := ["#FFFFFF", "#FFFFFF", "#FFFCF4", "#FBF3E4", "#F6F6F0"]
+const PUTZ := ["#FFFFFF", "#FFFFFF", "#FBEFD2", "#F3E2D2", "#EDEBE4"]
+const DACH := ["#FFFFFF", "#FFE2CC", "#E4C8C2", "#B79C94", "#FFEBDC"]
 
 var w: WorldBuilder
 var b: Batch
@@ -66,6 +66,7 @@ func build(d: Dictionary, parent: Node3D) -> void:
 				tex = "putz_a"
 			if art != "wohnhaus":
 				tex = "fachwerk_scheune"
+		tex = d.get("wand", tex)
 		for i in range(4):
 			var a := ring[i]
 			var c := ring[(i + 1) % 4]
@@ -73,9 +74,11 @@ func build(d: Dictionary, parent: Node3D) -> void:
 			var out := _out(a, c, cen)
 			b.quad(w.tex(tex), v3(a, y0), v3(c, y0), v3(c, y0 + fh), v3(a, y0 + fh), v3(out, 0), Rect2(0.5 * (rng.randi() % 2), 0, n * 0.5, 1), tint)
 		if f == 0:
-			_door(ring, cen, y0, fh, fw, tint, rng, art == "scheune")
+			_door(ring, cen, y0, fh, fw, tint, rng, art == "scheune", d)
 		y0 += fh
 	_roof(ring, cen, y0, d, fw, tint, rng)
+	if d.has("extra"):
+		w.marks(b).call(d["extra"], ring, cen, level, y0, parent, d)
 	_far_house(fp, cen, lo, y0, d, fw, art, tint)
 	# Kollision: Baukörper mit Dach als konvexe Form (Kamera und Figur stoßen sauber an)
 	var pts := PackedVector3Array()
@@ -98,6 +101,7 @@ func build(d: Dictionary, parent: Node3D) -> void:
 func _far_house(fp: Array[Vector2], cen: Vector2, lo: float, top: float, d: Dictionary, fw: bool, art: String, tint: Color) -> void:
 	var r := _grow(fp, cen, -0.12)
 	var name := "putz_a" if not fw else ("fachwerk_b" if art == "wohnhaus" else "fachwerk_scheune")
+	name = d.get("wand", name)
 	var wall := w.tex(name, 0.0, false)
 	var rows := maxi(1, roundi((top - lo) / 3.0))
 	for i in range(4):
@@ -129,11 +133,13 @@ static func _out(a: Vector2, c: Vector2, cen: Vector2) -> Vector2:
 static func _ridge(lz: float) -> float:
 	return minf(lz * 0.5, 4.6 + lz * 0.12)
 
-func _door(ring: Array[Vector2], cen: Vector2, y0: float, fh: float, fw: bool, tint: Color, rng: RandomNumberGenerator, barn := false) -> void:
+func _door(ring: Array[Vector2], cen: Vector2, y0: float, fh: float, fw: bool, tint: Color, rng: RandomNumberGenerator, barn := false, d := {}) -> void:
+	var own: String = d.get("tuer", "")
 	var best := 0
 	var bd := 1e9
 	for i in range(4):
-		var dd := w.road_distance((ring[i] + ring[(i + 1) % 4]) * 0.5)
+		var wm := (ring[i] + ring[(i + 1) % 4]) * 0.5
+		var dd := wm.distance_to(Vector2(d["zur"][0], d["zur"][1])) if d.has("zur") else w.road_distance(wm)
 		if dd < bd:
 			bd = dd
 			best = i
@@ -145,7 +151,7 @@ func _door(ring: Array[Vector2], cen: Vector2, y0: float, fh: float, fw: bool, t
 	var out := _out(a, c, cen)
 	var p := a + dir * bw * (n / 2) + out * 0.04
 	var q := p + dir * bw
-	b.quad(w.tex("scheunentor" if barn else ("fachwerk_tuer" if fw else "putz_tuer")), v3(p, y0), v3(q, y0), v3(q, y0 + fh), v3(p, y0 + fh), v3(out, 0), Rect2(0, 0, 1, 1), tint)
+	b.quad(w.tex(own if own else ("scheunentor" if barn else ("fachwerk_tuer" if fw else "putz_tuer"))), v3(p, y0), v3(q, y0), v3(q, y0 + fh), v3(p, y0 + fh), v3(out, 0), Rect2(0, 0, 1, 1), tint)
 	# Stufen bis zum Boden
 	var m := (p + q) * 0.5
 	var ground := w.terrain.surface(m.x + out.x, m.y + out.y)
@@ -189,7 +195,11 @@ func _roof(r: Array[Vector2], cen: Vector2, top: float, d: Dictionary, fw: bool,
 		b.slope(m, [e1, e2, r1], Vector3.UP + nu, 2.4, col)
 		b.slope(m, [e3, e0, r0], Vector3.UP - nu, 2.4, col)
 	else:
-		var g := w.tex("giebel" if fw else "giebel_schiefer")
+		# Giebel wie auf den Fotos der Ortschronik: Fachwerk, hell oder dunkel verbrettert, verschiefert
+		var kinds := ["giebel", "giebel", "giebel_bretter", "giebel_dunkel", "giebel_dunkel", "giebel_schiefer"]
+		if not fw:
+			kinds = ["giebel_bretter", "giebel_bretter", "giebel_dunkel", "giebel_schiefer"]
+		var g := w.tex(d.get("giebel", kinds[hash(d["id"] + "g") % kinds.size()]))
 		var gc := tint if fw else Color.WHITE
 		b.tri(g, v3(r[1], top), v3(r[2], top), v3((r[1] + r[2]) * 0.5, top + rh), nu, [Vector2(0, 1), Vector2(1, 1), Vector2(0.5, 0)], gc)
 		b.tri(g, v3(r[3], top), v3(r[0], top), v3((r[3] + r[0]) * 0.5, top + rh), -nu, [Vector2(0, 1), Vector2(1, 1), Vector2(0.5, 0)], gc)
