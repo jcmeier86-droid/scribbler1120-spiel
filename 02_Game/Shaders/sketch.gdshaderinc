@@ -3,6 +3,11 @@
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform bool use_texture = false;
+#ifdef KACHELN
+// alle Kacheln in einem Stapel: UV2.x = Nummer (-1 = reine Farbe), UV2.y = Kachelgröße in Weltmetern
+uniform sampler2DArray kacheln : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
+uniform sampler2D wolken : filter_linear_mipmap, repeat_enable;
 uniform float tile_m = 0.0;                // > 0: Kachel liegt in Weltmetern auf (Pflaster, Mauer, Gras)
 uniform vec4 ink : source_color = vec4(0.118, 0.118, 0.110, 1.0);
 uniform float hatch_strength : hint_range(0.0, 1.0) = 0.3;
@@ -16,9 +21,13 @@ varying vec3 wpos;
 varying vec3 wnrm;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+
+vec2 weltkachel(float m) {
+	vec3 an = abs(wnrm);
+	if (an.y > max(an.x, an.z)) { return wpos.xz / m; }
+	// entlang der Wand, auch bei schräg stehenden Mauern
+	vec2 t = normalize(vec2(-wnrm.z, wnrm.x) + vec2(1e-5));
+	return vec2(dot(wpos.xz, t), -wpos.y) / m;
 }
 
 void vertex() {
@@ -28,17 +37,14 @@ void vertex() {
 
 void fragment() {
 	vec3 c = albedo.rgb * COLOR.rgb;
+#ifdef KACHELN
+	vec2 kuv = UV2.y > 0.0 ? weltkachel(UV2.y) : UV;
+	vec3 k = texture(kacheln, vec3(kuv, max(0.0, floor(UV2.x + 0.5)))).rgb;
+	c *= mix(vec3(1.0), k, step(-0.5, UV2.x));
+#endif
 	if (use_texture) {
 		vec2 uv = UV;
-		if (tile_m > 0.0) {
-			vec3 an = abs(wnrm);
-			if (an.y > max(an.x, an.z)) { uv = wpos.xz / tile_m; }
-			else {
-				// entlang der Wand, auch bei schräg stehenden Mauern
-				vec2 t = normalize(vec2(-wnrm.z, wnrm.x) + vec2(1e-5));
-				uv = vec2(dot(wpos.xz, t), -wpos.y) / tile_m;
-			}
-		}
+		if (tile_m > 0.0) { uv = weltkachel(tile_m); }
 		vec4 tx = texture(albedo_tex, uv);
 		c *= tx.rgb;
 #ifdef CUTOUT
@@ -48,7 +54,7 @@ void fragment() {
 	}
 	if (watercolor > 0.0) {
 		vec2 q = wpos.xz * 0.11 + vec2(wpos.y * 0.31, -wpos.y * 0.17);
-		float w = noise(q) * 0.65 + noise(q * 3.1) * 0.35;
+		float w = texture(wolken, q / 32.0).r;
 		c *= 1.0 - watercolor + 2.0 * watercolor * w;
 	}
 	if (stripes > 0.0) {

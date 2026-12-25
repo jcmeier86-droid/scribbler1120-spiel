@@ -23,6 +23,8 @@ var builder: WorldBuilder
 var player: Player
 var ui: Oberflaeche
 var playing := false
+var sonne: DirectionalLight3D
+var leistung := Leistung.new()
 var solved := {}                 # Stations-ID -> true
 var feathers := {}               # Nummer der Feder -> true
 var finished := false
@@ -61,6 +63,8 @@ func _ready() -> void:
 	_fit_window()
 	if not OS.get_cmdline_user_args().is_empty():
 		persist = false
+	add_child(leistung)
+	leistung.setup(sonne, _handy())
 	_load()
 	_update_hud()
 	ui.show_title(not solved.is_empty() or not feathers.is_empty())
@@ -122,12 +126,15 @@ func _place(p: Vector2, yaw_deg: float) -> void:
 	player.cam_yaw = deg_to_rad(yaw_deg)
 	player.snap_camera()
 
+static func _handy() -> bool:
+	return DisplayServer.is_touchscreen_available() or "--handy" in OS.get_cmdline_user_args()
+
 ## Hochformat am Handy bekommt eine hohe Zeichenfläche und einen weiteren Blick
 func _fit_window() -> void:
 	var w := get_window()
 	var portrait := w.size.y > w.size.x
 	# auf Touchgeräten kleinere Zeichenfläche, damit Schrift und Knöpfe groß genug sind
-	var small := DisplayServer.is_touchscreen_available() or "--handy" in OS.get_cmdline_user_args()
+	var small := _handy()
 	var want := Vector2i(1280, 720)
 	if portrait:
 		want = Vector2i(540, 960) if small else Vector2i(720, 1280)
@@ -161,6 +168,8 @@ func _debug_args() -> void:
 		if a.begins_with("--pos="):
 			var xz := a.substr(6).split(",")
 			_place(Vector2(float(xz[0]), float(xz[1])), rad_to_deg(player.cam_yaw))
+		if a.begins_with("--stufe="):
+			leistung.setze(int(a.substr(8)))
 		if a.begins_with("--yaw="):
 			player.cam_yaw = deg_to_rad(float(a.substr(6)))
 			player.snap_camera()
@@ -260,6 +269,7 @@ func _environment() -> void:
 	sun.directional_shadow_max_distance = 60.0
 	sun.shadow_bias = 0.06
 	add_child(sun)
+	sonne = sun
 
 ## Passanten auf den Gehwegen verteilen, dazu Leute, die auf den Plätzen ihre Runden drehen
 func _spawn_passanten(count: int) -> void:
@@ -311,6 +321,7 @@ func _ui() -> void:
 	var pm := ShaderMaterial.new()
 	pm.shader = PAPER
 	pm.set_shader_parameter("strength", 0.09)
+	pm.set_shader_parameter("korn", preload("res://03_World/Textures/papier.png"))
 	paper.material = pm
 	layer.add_child(paper)
 	ui = Oberflaeche.new()
@@ -351,6 +362,7 @@ func _start(fresh: bool) -> void:
 		_save()
 		_update_hud()
 	playing = true
+	leistung.aktiv = true
 	player.input_locked = false
 	ui.hide_title()
 	_sound("blatt")

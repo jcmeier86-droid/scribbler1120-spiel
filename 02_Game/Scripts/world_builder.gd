@@ -8,6 +8,8 @@ extends RefCounted
 const TOON := preload("res://02_Game/Shaders/ink_toon.gdshader")
 const OUTLINE := preload("res://02_Game/Shaders/ink_outline.gdshader")
 const CUTOUT := preload("res://02_Game/Shaders/ink_cutout.gdshader")
+const KACHEL_SHADER := preload("res://02_Game/Shaders/ink_kacheln.gdshader")
+const WOLKEN := preload("res://03_World/Textures/wolken.png")
 const INK := Color("#1E1E1C")
 
 var terrain: Terrain
@@ -40,14 +42,40 @@ func mat(color: Color, outline := true, tex: Texture2D = null) -> ShaderMaterial
 		o.shader = OUTLINE
 		o.set_shader_parameter("ink", INK)
 		m.next_pass = o
+	m.set_shader_parameter("wolken", WOLKEN)
+	if tex == null:
+		_mark(m, -1, 0.0, color, outline)
 	_mats[key] = m
 	return m
+
+## Ein gemeinsames Material für alles aus dem Kachelstapel, einmal mit und einmal ohne Kontur
+var _stacks := {}
+func _mark(m: ShaderMaterial, layer: int, tile_m: float, color: Color, outline: bool) -> void:
+	if not _stacks.has(outline):
+		var s := ShaderMaterial.new()
+		s.shader = KACHEL_SHADER
+		s.set_shader_parameter("kacheln", preload("res://03_World/Textures/kacheln.png"))
+		s.set_shader_parameter("wolken", WOLKEN)
+		s.set_shader_parameter("watercolor", 0.06)
+		if outline:
+			var o := ShaderMaterial.new()
+			o.shader = OUTLINE
+			o.set_shader_parameter("ink", INK)
+			s.next_pass = o
+		_stacks[outline] = s
+	m.set_meta("stapel", _stacks[outline])
+	m.set_meta("kachel", Vector2(layer, tile_m))
+	m.set_meta("farbe", color)
 
 ## Gezeichnete Kachel aus 03_World/Textures. tile_m > 0: liegt in Weltmetern auf (Pflaster, Mauer).
 func tex(name: String, tile_m := 0.0, outline := true, extra := {}) -> ShaderMaterial:
 	var key := "tex|%s|%s|%s|%s" % [name, tile_m, outline, str(extra)]
 	if not _mats.has(key):
-		var m: ShaderMaterial = mat(Color.WHITE, false, load("res://03_World/Textures/%s.png" % name)).duplicate()
+		var layer := Batch.KACHELN.find(name) if extra.is_empty() else -1
+		# Kacheln aus dem Stapel brauchen kein eigenes Bild, sie werden immer über Batch gezeichnet
+		var m: ShaderMaterial = mat(Color.WHITE, false, null if layer >= 0 else load("res://03_World/Textures/%s.png" % name)).duplicate()
+		if layer >= 0:
+			_mark(m, layer, tile_m, Color.WHITE, outline)
 		m.set_shader_parameter("tile_m", tile_m)
 		m.set_shader_parameter("watercolor", 0.06)
 		if outline:
@@ -66,6 +94,7 @@ func cut(name: String) -> ShaderMaterial:
 		m.set_shader_parameter("albedo_tex", load("res://03_World/Textures/%s.png" % name))
 		m.set_shader_parameter("use_texture", true)
 		m.set_shader_parameter("watercolor", 0.0)
+		m.set_shader_parameter("wolken", WOLKEN)
 		_mats[key] = m
 	return _mats[key]
 
@@ -97,6 +126,7 @@ func mat_ex(color: Color, params: Dictionary, outline := true) -> ShaderMaterial
 		m.next_pass = mat(color, true).next_pass
 	for k in params:
 		m.set_shader_parameter(k, params[k])
+	_mark(m, -1, 0.0, color, outline)
 	_mats[key] = m
 	return m
 

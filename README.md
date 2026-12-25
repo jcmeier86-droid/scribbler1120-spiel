@@ -17,13 +17,15 @@ Steuerung: WASD/Pfeile laufen · Leertaste springen · Enter/F Geschichte lesen 
 ## Stand (Meilenstein 2 – Spielwelt und Geschichten)
 - Start auf der Hauptstraße mit Blick auf die Kirche (Zielbild), Kamera hinter dem Schreiberling, der als gezeichnete Figur geht
 - Häuser aus selbst gezeichneten Kacheln (Fachwerk, Putz, Ziegel, Schiefer), Kirche und Wehrkirchhof nach der Ortschronik (S. 70, 169–172)
-- 11 Geschichten mit Quellenangabe und Quizfrage, Wegweiser, Notizbuch, Klänge, Spielstand, Schluss mit der Kehrwiederglocke
+- 13 Geschichten mit Quellenangabe und Quizfrage, Wegweiser, Notizbuch, Klänge, Spielstand, Schluss mit der Kehrwiederglocke
 - Hoch- und Querformat am Handy
-- Offen: Vorder- und Seitenansicht des Schreiberlings, echte Höhendaten, gezeichnete Fassaden einzelner Häuser
+- Offen: Vorder- und Seitenansicht des Schreiberlings, gezeichnete Fassaden einzelner Häuser
 
 Testen: `godot --headless --path . -- --probelauf` spielt alle Geschichten durch;
 `godot --path . -- "--shots=/tmp:a,-41.5,-63,160"` macht Bilder (Name, x, z, Drehung).
 Kacheln, Figur und Klänge entstehen aus den Skripten in `03_World/tools`.
+Alle Hauskacheln liegen gemeinsam in `kacheln.png` (Reihenfolge wie `KACHELN` in `batch.gd`); nach Änderungen an einer Kachel `texturen_zeichnen.py` neu laufen lassen.
+Handys starten in einer leichteren Stufe und schalten bei Ruckeln selbst weiter herunter (`leistung.gd`). Stufe zum Ansehen festlegen: `-- --handy --stufe=0` bis `3`.
 
 ## Ordner
 00_Concept (Stil, Referenzen) · 01_Character (Schreiberling) · 02_Game (Szenen, Skripte, Shader) · 03_World (Kartendaten, Fassaden, Werkzeuge) · 04_Documentation

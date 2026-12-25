@@ -5,7 +5,15 @@ extends RefCounted
 
 const CELL := 120.0
 
+const KACHELN := ["fachwerk_a", "fachwerk_b", "fachwerk_scheune", "fachwerk_tuer", "scheunentor", "putz_a", "putz_tuer", "giebel", "giebel_schiefer",
+	"schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras"]
+
 var _tools := {}   # "material|x|z" -> [SurfaceTool, Material]
+
+## Materialien aus WorldBuilder.tex() und .mat() tragen ein Merkmal "kachel" (Nummer, Weltmeter, Farbe).
+## Alles mit diesem Merkmal teilt sich ein Material und damit einen Zeichenaufruf je Gebiet.
+static func shared(m: Material) -> Material:
+	return m.get_meta("stapel") if m.has_meta("stapel") else m
 
 func _st(m: Material, at: Vector3) -> SurfaceTool:
 	var key := "%d|%d|%d" % [m.get_instance_id(), floori(at.x / CELL), floori(at.z / CELL)]
@@ -17,7 +25,11 @@ func _st(m: Material, at: Vector3) -> SurfaceTool:
 
 ## Dreieck, Vorderseite zeigt nach out.
 func tri(m: Material, a: Vector3, b: Vector3, c: Vector3, out: Vector3, uv := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], col := Color.WHITE) -> void:
-	var st := _st(m, a)
+	var st := _st(shared(m), a)
+	var tile := Vector2.ZERO
+	if m.has_meta("stapel"):
+		tile = m.get_meta("kachel")
+		col *= m.get_meta("farbe")
 	var n := (b - a).cross(c - a).normalized()
 	var order := [0, 1, 2]
 	if n.dot(out) > 0.0:
@@ -29,6 +41,7 @@ func tri(m: Material, a: Vector3, b: Vector3, c: Vector3, out: Vector3, uv := [V
 		st.set_color(col)
 		st.set_normal(n)
 		st.set_uv(uv[k])
+		st.set_uv2(tile)
 		st.add_vertex(v[k])
 
 ## Viereck a-b-c-d (a unten links, b unten rechts, c oben rechts, d oben links); uv = Rechteck auf der Kachel.
@@ -77,6 +90,8 @@ func flush(parent: Node3D, shadows := true, from := 0.0, to := 0.0) -> void:
 		mi.material_override = _tools[key][1]
 		mi.visibility_range_begin = from
 		mi.visibility_range_end = to
+		if from + to > 0.0:
+			mi.add_to_group("sichtweite")
 		if not shadows:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
@@ -91,22 +106,48 @@ static func merge(node: Node3D, to := 0.0) -> void:
 		var n: Node = stack.pop_back()
 		stack.append_array(n.get_children())
 		var mi := n as MeshInstance3D
-		if mi == null or mi.mesh == null or mi.material_override == null or mi.get_child_count() > 0:
+		if mi == null or mi.mesh == null or mi.material_override == null:
 			continue
 		var at := mi.global_position
-		var key := "%d|%d|%d" % [mi.material_override.get_instance_id(), floori(at.x / CELL), floori(at.z / CELL)]
+		var m := shared(mi.material_override)
+		var key := "%d|%d|%d" % [m.get_instance_id(), floori(at.x / CELL), floori(at.z / CELL)]
 		if not groups.has(key):
 			var st := SurfaceTool.new()
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			groups[key] = [st, mi.material_override]
-		groups[key][0].append_from(mi.mesh, 0, mi.global_transform)
+			groups[key] = [st, m]
+		if m == mi.material_override:
+			groups[key][0].append_from(mi.mesh, 0, mi.global_transform)
+		else:
+			_append(groups[key][0], mi)
 		old.append(mi)
 	for mi in old:
-		mi.queue_free()
+		if mi.get_child_count() > 0:
+			mi.mesh = null              # Lauffläche bleibt, gezeichnet wird das gemeinsame Netz
+		else:
+			mi.queue_free()
 	for key in groups:
 		var out := MeshInstance3D.new()
 		out.mesh = groups[key][0].commit()
 		out.material_override = groups[key][1]
 		out.top_level = true
 		out.visibility_range_end = to
+		if to > 0.0:
+			out.add_to_group("sichtweite")
 		node.add_child(out)
+
+## Einzelteil mit Farbe und Kachelnummer in ein gemeinsames Netz übernehmen
+static func _append(st: SurfaceTool, mi: MeshInstance3D) -> void:
+	var m := mi.material_override
+	var arr := mi.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var uv = arr[Mesh.ARRAY_TEX_UV]
+	var idx = arr[Mesh.ARRAY_INDEX]
+	var t := mi.global_transform
+	var nb := t.basis.inverse().transposed()
+	st.set_color(m.get_meta("farbe"))
+	st.set_uv2(m.get_meta("kachel"))
+	for i in (idx if idx else range(v.size())):
+		st.set_normal((nb * n[i]).normalized())
+		st.set_uv(uv[i] if uv else Vector2.ZERO)
+		st.add_vertex(t * v[i])

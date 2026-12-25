@@ -150,6 +150,8 @@ func _multi(mesh: Mesh, list: Array, m: Material, parent: Node3D, shadow := true
 		mi.material_override = m
 		mi.visibility_range_begin = from
 		mi.visibility_range_end = to
+		if from + to > 0.0:
+			mi.add_to_group("sichtweite")
 		if not shadow:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)

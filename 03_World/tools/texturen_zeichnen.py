@@ -600,7 +600,44 @@ def himmel():
     print("himmel", im.size)
 
 
-ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel)}
+KACHELN = ("fachwerk_a", "fachwerk_b", "fachwerk_scheune", "fachwerk_tuer", "scheunentor", "putz_a", "putz_tuer", "giebel", "giebel_schiefer",
+           "schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras")
+
+
+def kacheln():
+    """Alle Kacheln untereinander in einem Bild: das Spiel liest es als Texturstapel und zeichnet damit ganze Straßenzüge
+    in einem Aufruf. Reihenfolge wie Batch.KACHELN. Nach jeder Änderung an einer Kachel neu erzeugen."""
+    im = Image.new("RGB", (1024, 512 * len(KACHELN)))
+    for i, n in enumerate(KACHELN):
+        im.paste(Image.open(os.path.join(OUT, n + ".png")).convert("RGB").resize((1024, 512), Image.LANCZOS), (0, 512 * i))
+    im.save(os.path.join(OUT, "kacheln.png"))
+    print("kacheln", im.size)
+
+
+def _kachelrauschen(w, h, cx, cy, r):
+    """Weiches Rauschen mit cx mal cy Feldern, das nahtlos wiederholt"""
+    g = r.random((cy, cx))
+    x, y = np.arange(w) * cx / w, np.arange(h) * cy / h
+    i, j = x.astype(int), y.astype(int)
+    f, k = x - i, (y - j)[:, None]
+    f, k = f * f * (3 - 2 * f), k * k * (3 - 2 * k)
+    a, b = g[j][:, i], g[j][:, (i + 1) % cx]
+    c, d = g[(j + 1) % cy][:, i], g[(j + 1) % cy][:, (i + 1) % cx]
+    return (a * (1 - f) + b * f) * (1 - k) + (c * (1 - f) + d * f) * k
+
+
+def rauschen():
+    """Aquarellwolken und Papierkorn als fertige Bilder, damit das Handy sie nicht je Pixel berechnen muss"""
+    r = np.random.default_rng(7)
+    w = _kachelrauschen(256, 256, 32, 32, r) * 0.65 + _kachelrauschen(256, 256, 99, 99, r) * 0.35
+    Image.fromarray((w * 255).astype(np.uint8)).save(os.path.join(OUT, "wolken.png"))
+    n = _kachelrauschen(512, 512, 179, 179, r) * 0.6 + _kachelrauschen(512, 512, 41, 41, r) * 0.4
+    p = 0.82 + 0.18 * n - 0.015 * _kachelrauschen(512, 512, 10, 461, r)
+    Image.fromarray((np.clip(p, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, "papier.png"))
+    print("wolken, papier")
+
+
+ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel, kacheln, rauschen)}
 if __name__ == "__main__":
     for key in (sys.argv[1:] or ALL):
         rng.seed(key)
