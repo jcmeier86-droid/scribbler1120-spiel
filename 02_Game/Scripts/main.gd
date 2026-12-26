@@ -74,7 +74,7 @@ func _build_world() -> void:
 	terrain = Terrain.new(HEIGHT_FILE)
 	builder = WorldBuilder.new(terrain, self)
 	terrain.build(self, builder.tex("gras", 6.0, false, {"watercolor": 0.22, "hatch_strength": 0.12}))
-	builder.build_roads(data["roads"], data["water"])
+	builder.build_roads(data["roads"], data["water"], data["belag"])
 	builder.build_platforms(data.get("platforms", []))
 	var free_spots: Array = [data["start"]]
 	for st in data["stations"]:
@@ -106,7 +106,7 @@ func _build_world() -> void:
 	free_spots.append([dp["unterstand"][0], dp["unterstand"][1], 7.0])
 	for a in dp["autos"]:
 		free_spots.append([a[0], a[1], 4.5])
-	for p in [dp["telefonzelle"], dp["wegweiser"], dp["bank"], data["ehrenmal"]]:
+	for p in [dp["telefonzelle"], dp["wegweiser"], dp["bank"], dp["bergmann"], data["ehrenmal"], data["muehlrad"], data["schilder"][0], data["schilder"][1]]:
 		free_spots.append([p[0], p[1], 4.0])
 	for p in data["weiden"]:
 		free_spots.append([p[0], p[1], 8.0])
@@ -116,6 +116,10 @@ func _build_world() -> void:
 	wz.telefonzelle(_v2(dp["telefonzelle"]), self)
 	wz.wegweiser(_v2(dp["wegweiser"]), Vector2(-83, -28), self)
 	wz.bank(_v2(dp["bank"]), self)
+	wz.bergmann(_v2(dp["bergmann"]), Vector2(-53, -46), self)
+	wz.muehlrad(_v2(data["muehlrad"]), Vector2(-211.9, -70.9), self)
+	for s in data["schilder"]:
+		wz.schild(Vector2(s[0], s[1]), s[2], self)
 	wz.ehrenmal(_v2(data["ehrenmal"]), Vector2(-86, 2), self)
 	for m in data["stuetzmauern"]:
 		wz.stuetzmauer(m, self)
@@ -227,7 +231,12 @@ func _debug_args() -> void:
 			for item in parts[1].split(";"):
 				var f := item.split(",")
 				_place(Vector2(float(f[1]), float(f[2])), float(f[3]))
-				for k in range(12):
+				# Bilder dazwischen nicht zeichnen, das spart ohne Grafikkarte viel Zeit
+				RenderingServer.render_loop_enabled = false
+				for k in range(9):
+					await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				for k in range(4):
 					await get_tree().process_frame
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [parts[0], f[0]])
 			print("Zeichenaufrufe: ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "  Dreiecke: ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))

@@ -131,49 +131,59 @@ func mat_ex(color: Color, params: Dictionary, outline := true) -> ShaderMaterial
 	return m
 
 # ---------------------------------------------------------------- Straßen und Wasser
-## Straßen- oder Bachband: folgt dem Gelände, Knicke auf Gehrung, runde Enden. Mit solid entsteht eine Lauffläche.
-func _strip(batch: Batch, points: Array, width: float, lift: float, m: Material, solid := false) -> void:
-	var pts: Array[Vector2] = []
-	for i in range(points.size() - 1):
-		var a := Vector2(points[i][0], points[i][1])
-		var b := Vector2(points[i + 1][0], points[i + 1][1])
-		var steps := maxi(1, ceili(a.distance_to(b) / 3.0))
-		for s in range(steps):
-			pts.append(a.lerp(b, float(s) / steps))
-	pts.append(Vector2(points[-1][0], points[-1][1]))
-	var left: Array[Vector3] = []
-	var right: Array[Vector3] = []
-	for i in range(pts.size()):
-		var d0 := (pts[i] - pts[maxi(i - 1, 0)]).normalized()
-		var d1 := (pts[mini(i + 1, pts.size() - 1)] - pts[i]).normalized()
-		if i == 0:
-			d0 = d1
-		elif i == pts.size() - 1:
-			d1 = d0
-		var d := (d0 + d1).normalized()
-		var nrm := Vector2(-d.y, d.x) * width * 0.5 / maxf(d.dot(d0), 0.6)
-		left.append(_on_ground(pts[i] + nrm, lift))
-		right.append(_on_ground(pts[i] - nrm, lift))
-	for i in range(pts.size() - 1):
-		_road_tri(batch, m, left[i], right[i], right[i + 1], solid)
-		_road_tri(batch, m, left[i], right[i + 1], left[i + 1], solid)
-	for e in [pts[0], pts[-1]]:
-		var mid := _on_ground(e, lift - 0.01)
-		for k in range(8):
-			var o0 := Vector2.from_angle(TAU * k / 8.0) * width * 0.5
-			var o1 := Vector2.from_angle(TAU * (k + 1) / 8.0) * width * 0.5
-			_road_tri(batch, m, mid, _on_ground(e + o1, lift - 0.01), _on_ground(e + o0, lift - 0.01), solid)
+## Fertige Flächen aus tools/strassen.py: [Kachel, Weltmeter, Farbe, Höhe über dem Boden, Sichtweite (0 = unbegrenzt)].
+## Sie sind an den Maschen des Geländes zerschnitten und liegen daher überall genau auf.
+const LAGEN := {
+	"ufer": ["bruchstein", 1.8, Color.WHITE, 0.03, 0.0],
+	"wasser": ["wasser", 5.0, Color.WHITE, 0.05, 0.0],
+	"saum": ["", 0.0, Color("#A5AB66"), 0.02, 130.0],
+	"feldweg": ["", 0.0, Color("#C9B188"), 0.04, 0.0],
+	"fahrbahn": ["pflaster", 3.0, Color.WHITE, 0.05, 0.0],
+	"rinne": ["bruchstein", 2.2, Color.WHITE, 0.07, 170.0],
+	"gehweg": ["putz_glatt", 2.5, Color("#CFCABF"), 0.17, 0.0],
+	"bord": ["", 0.0, Color("#DAD4C6"), 0.18, 170.0],
+}
+const BEGEHBAR := ["fahrbahn", "gehweg", "bord"]
 
-func _on_ground(p: Vector2, lift: float) -> Vector3:
-	return Vector3(p.x, terrain.surface(p.x, p.y) + lift, p.y)
+static func _zahlen(packed: Array) -> PackedInt32Array:
+	return Marshalls.base64_to_raw(packed[1]).decompress(int(packed[0]), FileAccess.COMPRESSION_DEFLATE).to_int32_array()
 
-func _road_tri(batch: Batch, m: Material, a: Vector3, b: Vector3, c: Vector3, solid: bool) -> void:
-	batch.tri(m, a, b, c, Vector3.UP)
-	if solid:
-		var key := Vector2i(floori(a.x / Batch.CELL), floori(a.z / Batch.CELL))
-		if not _road_faces.has(key):
-			_road_faces[key] = PackedVector3Array()
-		_road_faces[key].append_array([a, b, c])
+func _lage(batch: Batch, name: String, d: Dictionary) -> void:
+	var art: Array = LAGEN[name]
+	var m: Material = mat_ex(art[2], {}, false) if art[0] == "" else tex(art[0], art[1], false)
+	var tint: Color = Color.WHITE if art[0] == "" else art[2]
+	var solid: bool = name in BEGEHBAR
+	var p := _zahlen(d["p"])
+	var v := PackedVector3Array()
+	v.resize(p.size() / 2)
+	for i in range(v.size()):
+		var x := p[i * 2] * 0.01
+		var z := p[i * 2 + 1] * 0.01
+		v[i] = Vector3(x, terrain.surface(x, z) + art[3], z)
+	var idx := _zahlen(d["i"])
+	var no_uv := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+	for i in range(0, idx.size(), 3):
+		var a := v[idx[i]]
+		var b := v[idx[i + 1]]
+		var c := v[idx[i + 2]]
+		batch.tri(m, a, b, c, Vector3.UP, no_uv, tint)
+		if solid:
+			var key := Vector2i(floori(a.x / Batch.CELL), floori(a.z / Batch.CELL))
+			if not _road_faces.has(key):
+				_road_faces[key] = PackedVector3Array()
+			_road_faces[key].append_array([a, b, c])
+	if not d.has("k"):
+		return
+	# freie Kanten bis in den Boden ziehen: Bordstein statt schwebender Platte
+	var down := Vector3.DOWN * (float(art[3]) + 0.12)
+	var k := _zahlen(d["k"])
+	var side := tint.darkened(0.45)
+	for i in range(0, k.size(), 2):
+		var a := v[k[i]]
+		var b := v[k[i + 1]]
+		var out := Vector3(b.z - a.z, 0, a.x - b.x)
+		batch.tri(m, a, b, b + down, out, no_uv, side)
+		batch.tri(m, a, b + down, a + down, out, no_uv, side)
 
 var court := Vector2.ZERO        # Hof des Burgguts
 var _road_segs: Array = []
@@ -182,7 +192,7 @@ var _road_faces := {}
 var _brook: Array = []
 const SUCH := 30.0
 
-func build_roads(roads: Array, water: Array) -> void:
+func build_roads(roads: Array, water: Array, belag: Dictionary) -> void:
 	for r in roads:
 		var pts: Array = r["points"]
 		for i in range(pts.size() - 1):
@@ -200,20 +210,16 @@ func build_roads(roads: Array, water: Array) -> void:
 	var node := Node3D.new()
 	node.name = "Strassen"
 	root.add_child(node)
-	var batch := Batch.new()
 	for w in water:
 		for i in range(w["points"].size() - 1):
 			_brook.append([Vector2(w["points"][i][0], w["points"][i][1]), Vector2(w["points"][i + 1][0], w["points"][i + 1][1])])
-		_strip(batch, w["points"], 4.2, 0.16, tex("bruchstein", 1.8, false))
-		_strip(batch, w["points"], 3.0, 0.28, tex("wasser", 5.0, false))
-	for r in roads:
-		var wd: float = r["width"]
-		if r.get("feldweg", false):
-			_strip(batch, r["points"], wd, 0.22, mat_ex(Color("#C9B188"), {"watercolor": 0.25}, false))
-			continue
-		_strip(batch, r["points"], wd + 1.2, 0.3, tex("bruchstein", 2.2, false))  # Randsteine
-		_strip(batch, r["points"], wd, 0.5, tex("pflaster", 3.0, false), true)  # Kopfsteinpflaster
-	batch.flush(node, false)
+	var fern := Batch.new()
+	var nah := Batch.new()
+	for name in LAGEN:
+		if belag.has(name):
+			_lage(nah if LAGEN[name][4] > 0.0 else fern, name, belag[name])
+	fern.flush(node, false)
+	nah.flush(node, false, 0.0, 170.0)
 	for key in _road_faces:
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new()

@@ -3,9 +3,9 @@ extends RefCounted
 ## St.-Johannis-Kirche nach der Beschreibung in der Ortschronik (S. 70 und 169–172):
 ## wuchtiger Westturm mit Pyramidenhelm, hohes Schiff mit vier Fenstern je Seite, niedrige Seitenschiffe
 ## mit Pultdächern, halbrunde Apsis mit Kegeldach, das nördliche Seitenschiff endet rund, das südliche gerade,
-## Strebemauern, die auf der Südseite über das Pultdach steigen, hohes Chorfenster (Foto S. 179), Zugang nur durch den Turm von Süden. Ringsum die Mauer des Wehrkirchhofs mit Ost- und Westtor.
+## Strebemauern, die auf der Südseite über das Pultdach steigen, hohes Chorfenster (Foto S. 179), schlichter Turm und verschieferter Ostgiebel nach Fotos auf Wikimedia Commons. Grundriss und Höhen nach DOM1 und LoD2 (HVBG), Zugang nur durch den Turm von Süden. Ringsum die Mauer des Wehrkirchhofs mit Ost- und Westtor.
 
-const STONE := Color("#EBD6B4")      # warmer Kalkstein wie auf dem Foto
+const STONE := Color("#D6CAB4")      # warmer Kalkstein wie auf dem Foto
 
 var w: WorldBuilder
 var b: Batch
@@ -37,27 +37,34 @@ func build(d: Dictionary, parent: Node3D) -> void:
 	parent.add_child(body)
 	# Hochschiff mit Satteldach
 	b.box(stone, Vector3((x0 + x1) * 0.5, base + h * 0.5, zc), Vector3(x1 - x0, h, z1 - z0), 0.0, STONE)
-	var rh := (z1 - z0) * 0.55
+	var rh := (z1 - z0) * 0.65
 	var ov := 0.5
 	for s in [-1.0, 1.0]:
 		var ze: float = zc + s * ((z1 - z0) * 0.5 + ov)
 		var ey := top - ov * 1.1
 		b.slope(slate, [Vector3(x0, ey, ze), Vector3(x1 + ov, ey, ze), Vector3(x1 + ov, top + rh, zc), Vector3(x0, top + rh, zc)], Vector3(0, 1, s), 2.6)
-	b.tri(stone, Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x1, top + rh, zc), Vector3.RIGHT, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], STONE)
+	b.slope(slate, [Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x1, top + rh, zc)], Vector3.RIGHT, 2.6)
 	_cs(body, Vector3((x0 + x1) * 0.5, base + (h + rh * 0.6) * 0.5, zc), Vector3(x1 - x0, h + rh * 0.6, z1 - z0))
 	# Fenster im Hochschiff, am Chor ein hohes
 	for s in [-1.0, 1.0]:
 		var zw: float = zc + s * ((z1 - z0) * 0.5 + 0.05)
-		for k in range(3):
-			_panel(win, Vector3(lerpf(x0 + 4.0, x1 - 12.0, k / 2.0), top - 1.9, zw), Vector3(s, 0, 0), 1.3, 2.4, Vector3(0, 0, s))
-		_panel(win, Vector3(x1 - 4.4, base + h * 0.56, zw), Vector3(s, 0, 0), 1.7, 6.6, Vector3(0, 0, s))
+		for k in range(4):
+			_panel(win, Vector3(lerpf(x0 + 3.5, x1 - 11.0, k / 3.0), top - 1.45, zw), Vector3(s, 0, 0), 1.0, 1.9, Vector3(0, 0, s))
+		if s > 0.0:
+			_panel(win, Vector3(x1 - 4.4, base + h * 0.56, zw), Vector3(s, 0, 0), 1.7, 6.6, Vector3(0, 0, s))
+		else:
+			_panel(win, Vector3(x1 - 4.4, top - 3.4, zw), Vector3(s, 0, 0), 1.2, 2.3, Vector3(0, 0, s))
 	# Seitenschiffe mit Pultdach
 	var ad := 4.2
-	var ah := h * 0.36
-	var rise := 3.6
-	var ax0 := x0 + 2.0
-	var ax1 := x1 - 8.6
+	var ah := 4.7
+	var rise := 5.6
+	var ax0 := x0
+	var ax1 := x1 - 7.8
 	for s in [-1.0, 1.0]:
+		if s > 0.0:             # Süden: schmaler, steht höher am Hang
+			ad = 3.6
+			ah = 5.6
+			rise = 4.5
 		var zi: float = zc + s * (z1 - z0) * 0.5
 		var zo: float = zi + s * ad
 		b.box(stone, Vector3((ax0 + ax1) * 0.5, base + ah * 0.5, (zi + zo) * 0.5), Vector3(ax1 - ax0, ah, ad), 0.0, STONE)
@@ -82,14 +89,14 @@ func build(d: Dictionary, parent: Node3D) -> void:
 		_cs(body, Vector3(bx, base + ah * 0.5, z1 + ad + 0.3), Vector3(0.9, ah, 0.9))
 	# Apsiden: große im Osten, kleine am nördlichen Seitenschiff
 	_apse(body, Vector3(x1, base, zc), (z1 - z0) * 0.36, h * 0.72, 3)
-	_apse(body, Vector3(ax1, base, z0 - ad * 0.5), ad * 0.46, ah * 0.8, 1)
-	_tower(body, Vector2(x0 - 2.4, zc), d["tower"], base)
+	_apse(body, Vector3(ax1, base, z0 - 2.1), 1.95, 3.8, 1)
+	_tower(body, Vector2(x0 - 3.8, zc - 0.6), d["tower"], base)
 	# eigener Körper auf Ebene 2: hält die Figur auf, schiebt aber nicht die Kamera
 	var yard := StaticBody3D.new()
 	yard.name = "kirchhofmauer"
 	yard.collision_layer = 2
 	parent.add_child(yard)
-	_wall(yard, x0, x1, z0, z1)
+	_wall(yard, -60.5, -29.5, -2.4, 9.6)
 
 func _cs(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	var cs := CollisionShape3D.new()
@@ -131,19 +138,17 @@ func _apse(body: StaticBody3D, c: Vector3, r: float, h: float, windows: int) -> 
 	body.add_child(cs)
 
 func _tower(body: StaticBody3D, c: Vector2, t: Dictionary, base: float) -> void:
-	var tw: float = t.get("w", 8.0) + 1.0
-	var th := 19.0
+	var tw: float = t.get("w", 8.0)
+	var th := 23.2
 	var stone := w.tex("bruchstein", 3.0)
 	b.box(stone, Vector3(c.x, base + th * 0.5, c.y), Vector3(tw, th, tw), 0.0, STONE)
 	_cs(body, Vector3(c.x, base + th * 0.5, c.y), Vector3(tw, th, tw))
-	for y in [0.36, 0.7]:   # Gesimse
-		b.box(stone, Vector3(c.x, base + th * y, c.y), Vector3(tw + 0.3, 0.28, tw + 0.3), 0.0, Color("#DDD5C2"))
-	# Helm: unten leicht ausgestellt, dann steile Pyramide
+	# Helm: schlichte Pyramide mit kleinem Überstand
 	var y0 := base + th
-	var r0 := tw * 0.5 + 0.7
-	var r1 := tw * 0.5 - 0.4
-	var y1 := y0 + 1.7
-	var ytop := y0 + 14.5
+	var r0 := tw * 0.5 + 0.35
+	var r1 := tw * 0.5 - 0.35
+	var y1 := y0 + 1.3
+	var ytop := y0 + 10.6
 	var tip := Vector3(c.x, ytop, c.y)
 	for s in [[Vector2(1, 0), Vector2(0, 1)], [Vector2(0, 1), Vector2(-1, 0)], [Vector2(-1, 0), Vector2(0, -1)], [Vector2(0, -1), Vector2(1, 0)]]:
 		var o: Vector2 = s[0]
@@ -158,10 +163,12 @@ func _tower(body: StaticBody3D, c: Vector2, t: Dictionary, base: float) -> void:
 		var on := Vector3(o.x, 0, o.y)
 		var right := Vector3(a.x, 0, a.y)
 		var face := Vector3(c.x, 0, c.y) + on * (tw * 0.5 + 0.06)
-		_panel(w.cut("schalloeffnung"), face + Vector3.UP * (base + th * 0.84), right, 3.0, 3.0, on)
-		_panel(w.cut("turmuhr"), face + Vector3.UP * (base + th * 0.6), right, 2.3, 2.3, on)
+		if o == Vector2(1, 0) or o == Vector2(0, -1):
+			_panel(w.cut("schalloeffnung"), face + Vector3.UP * (base + th * 0.9), right, 1.9, 1.9, on)
+		else:
+			_panel(w.cut("bogenfenster"), face + Vector3.UP * (base + th * 0.82), right, 0.6, 1.1, on)
 		if o != Vector2(0, 1):
-			_panel(w.cut("bogenfenster"), face + Vector3.UP * (base + th * 0.27), right, 0.8, 1.9, on)
+			_panel(w.cut("bogenfenster"), face + Vector3.UP * (base + th * 0.3), right, 0.6, 1.3, on)
 	var iron := w.mat(Color("#C9A24A"), false)
 	b.box(iron, tip + Vector3(0, 0.6, 0), Vector3(0.12, 1.6, 0.12))
 	b.box(iron, tip + Vector3(0.2, 1.4, 0), Vector3(1.1, 0.4, 0.06))

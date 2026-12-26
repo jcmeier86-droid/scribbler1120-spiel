@@ -28,6 +28,8 @@ from rasterio.io import MemoryFile
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
 from shapely.strtree import STRtree
 
+import strassen
+
 B = "{http://www.opengis.net/citygml/building/1.0}"
 G = "{http://www.opengis.net/gml}"
 # Nullpunkt des Spiels in ETRS89 / UTM 32N, bestimmt aus 213 Gebäuden des Lageplans (Restfehler 0,4 m, keine Drehung)
@@ -404,7 +406,7 @@ def baeume(dgm, dom, liste, data):
     hoch = np.argwhere((h >= ho) & (h > 1.3))
     haus = STRtree([b["p"].buffer(1.2) for b in liste])
     wald = STRtree([Polygon(w["points"]).buffer(2) for w in data["waelder"]])
-    weg = STRtree([LineString(r["points"]).buffer(r["width"] / 2 + 0.9) for r in data["roads"]] + [LineString(w["points"]).buffer(1.8) for w in data["water"]])
+    weg = STRtree([LineString(r["points"]).buffer(r["width"] / 2 + 2.1) for r in data["roads"]] + [LineString(w["points"]).buffer(1.8) for w in data["water"]])
     pts = sorted(((float(h[i, j]), j + 0.5 + dom.x0 - OST, NORD - (dom.y1 - i - 0.5)) for i, j in hoch), reverse=True)
     netz, out = {}, []
     for hh, x, z in pts:
@@ -462,6 +464,8 @@ def main():
     neu = haeuser(liste, alt, dgm, dom, data["roads"], data.get("aussehen", []))
     data["buildings"] = [b for b in alt if b["id"] == "kirche"] + neu
     wege_freihalten(data["roads"], neu)
+    strassen.einebnen(gel, data["roads"])
+    data["belag"] = strassen.belag(data, gel)
     data["baeume"] = baeume(dgm, dom, liste, data)
     data["source"] = ("Gelände, Gebäude mit Dachformen, Baumstandorte und Dachfarben: Geobasisdaten der Hessischen Verwaltung für Bodenmanagement und "
                       "Geoinformation (HVBG), DGM1, DOM1, LoD2 und DOP20, Open Data. Straßen und Wirme im Ortskern nach dem Lageplan 1:500 (HVBG, Stand 2011). "

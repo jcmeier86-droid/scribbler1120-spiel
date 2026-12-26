@@ -458,6 +458,102 @@ func ehrenmal(p: Vector2, von: Vector2, parent: Node3D) -> void:
 		b.box(w.mat(Color("#4B5148"), true), v3(front + u * k + o * 0.09, y + 0.95 + hgt * 0.5), Vector3(0.5, hgt, 0.05), rot)
 	_sperre(v3(p + o * 0.3, y + 1.0), Vector3(4.0, 3.0, 2.2), rot, parent)
 
+## Bergmann aus Bronze, der einen Fels anbohrt (Denkmal am Dorfplatz)
+func bergmann(p: Vector2, zu: Vector2, parent: Node3D) -> void:
+	var o := (zu - p).normalized()           # Blickrichtung, dort steht der Fels
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(o.y, o.x)
+	var y := w.terrain.surface(p.x, p.y)
+	var bronze := w.mat(Color("#4E5B5E"), true)
+	var hell := w.mat(Color("#66767A"), true)
+	_fels(v3(p, y - 0.2), 1.25, 0.46, Color("#8E877A"))
+	var f := p + o * 1.9
+	_fels(v3(f, y - 0.2), 1.05, 2.9, Color("#8E877A"))
+	var g := y + 0.24
+	for s in [-1.0, 1.0]:                    # Schrittstellung
+		b.box(bronze, v3(p + u * 0.14 * s + o * 0.2 * s, g + 0.25), Vector3(0.2, 0.5, 0.18), rot)
+		b.box(bronze, v3(p + u * 0.13 * s + o * 0.1 * s, g + 0.68), Vector3(0.23, 0.48, 0.21), rot)
+		b.box(hell, v3(p + u * 0.14 * s + o * (0.2 * s + 0.07), g + 0.05), Vector3(0.36, 0.13, 0.2), rot)
+		b.box(hell, v3(p + u * 0.29 * s + o * 0.16, g + 1.32), Vector3(0.36, 0.17, 0.16), rot)
+		b.box(hell, v3(p + u * 0.2 * s + o * 0.46, g + 1.27), Vector3(0.36, 0.14, 0.14), rot + 0.3 * s)
+	b.box(hell, v3(p + o * 0.03, g + 1.18), Vector3(0.32, 0.66, 0.5), rot)
+	b.box(bronze, v3(p + o * 0.12, g + 1.63), Vector3(0.24, 0.27, 0.21), rot)
+	b.box(hell, v3(p + o * 0.12, g + 1.8), Vector3(0.38, 0.1, 0.32), rot)
+	b.box(hell, v3(p + o * 0.1, g + 1.87), Vector3(0.26, 0.09, 0.24), rot)
+	b.box(bronze, v3(p + o * 0.72, g + 1.24), Vector3(0.6, 0.17, 0.17), rot)
+	b.box(hell, v3(p + o * 1.2, g + 1.24), Vector3(0.6, 0.06, 0.06), rot)
+	b.box(bronze, v3(p + o * 0.6, g + 0.6), Vector3(0.09, 1.2, 0.09), rot)
+	_sperre(v3(p + o * 0.95, y + 1.0), Vector3(3.5, 2.4, 1.5), rot, parent)
+
+## Unregelmäßiger Felsblock mit flacher Kuppe
+func _fels(c: Vector3, r: float, h: float, col: Color) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(c)
+	var rows := []
+	for t in [[0.0, 1.0], [0.35, 0.95], [0.7, 0.72], [1.0, 0.38]]:
+		var row := []
+		for k in range(8):
+			var a := TAU * (k + 0.5 * (rows.size() % 2)) / 8.0
+			row.append(c + Vector3(cos(a), 0, sin(a)) * r * t[1] * rng.randf_range(0.82, 1.12) + Vector3.UP * h * t[0] * rng.randf_range(0.93, 1.04))
+		rows.append(row)
+	for i in range(3):
+		for k in range(8):
+			var n := (k + 1) % 8
+			var o: Vector3 = (rows[i][k] + rows[i][n]) * 0.5 - c
+			o.y = 0.2
+			var m := w.mat(col.darkened(rng.randf_range(0.0, 0.2)), true)
+			b.tri(m, rows[i][k], rows[i][n], rows[i + 1][n], o)
+			b.tri(m, rows[i][k], rows[i + 1][n], rows[i + 1][k], o)
+	for k in range(1, 7):
+		b.tri(w.mat(col, true), rows[3][0], rows[3][k], rows[3][k + 1], Vector3.UP)
+
+## Mühlrad der Alten Mühle, dreht sich nicht. o = von der Hauswand weg
+func muehlrad(p: Vector2, haus: Vector2, parent: Node3D) -> void:
+	var o := (p - haus).normalized()
+	var u := Vector2(-o.y, o.x)
+	var r := 1.75
+	var y := w.terrain.surface(p.x, p.y) + r - 0.35
+	var wood := w.mat(Color("#4A362A"), true)
+	var pale := w.mat(Color("#6A4A36"), true)
+	var c := v3(p, y)
+	var on := v3(o, 0.0)
+	var n := 16
+	for s in [-0.45, 0.45]:
+		for k in range(n):
+			var a := TAU * k / n
+			var e := TAU * (k + 1) / n
+			var da := v3(u, 0.0) * cos(a) + Vector3.UP * sin(a)
+			var de := v3(u, 0.0) * cos(e) + Vector3.UP * sin(e)
+			for f in [1.0, -1.0]:
+				b.quad(wood, c + on * s + da * (r - 0.3), c + on * s + de * (r - 0.3), c + on * s + de * r, c + on * s + da * r, on * f)
+			if k % 2 == 0:
+				var q := on.cross(da) * 0.07
+				for f in [1.0, -1.0]:
+					b.quad(pale, c + on * s - q, c + on * s + q, c + on * s + da * (r - 0.2) + q, c + on * s + da * (r - 0.2) - q, on * f)
+	for k in range(n):                       # Schaufeln
+		var a := TAU * k / n
+		var da := v3(u, 0.0) * cos(a) + Vector3.UP * sin(a)
+		var t := on.cross(da)
+		for f in [1.0, -1.0]:
+			b.quad(pale, c - on * 0.45 + da * (r - 0.36), c + on * 0.45 + da * (r - 0.36), c + on * 0.45 + da * (r + 0.05), c - on * 0.45 + da * (r + 0.05), t * f)
+	b.box(wood, c - on * 0.2, Vector3(1.7, 0.26, 0.26), -atan2(o.y, o.x))
+	for s in [-1.0, 1.0]:                    # Steinlager
+		b.box(w.tex("bruchstein", 3.0), v3(p + o * 0.75 * s, y - 0.95), Vector3(0.4, 1.6, 0.8), -atan2(o.y, o.x), SANDSTEIN)
+	_sperre(v3(p, y - 0.4), Vector3(1.5, 3.2, 3.6), -atan2(o.y, o.x), parent)
+
+## Schild an zwei Pfosten, zur Straße gedreht
+func schild(p: Vector2, text: String, parent: Node3D) -> void:
+	var o := (w.nearest_road(p) - p).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x, p.y)
+	for k in [-1.0, 1.0]:
+		b.box(w.mat(Color("#4A322A"), true), v3(p + u * k, y + 1.25), Vector3(0.12, 2.7, 0.12), rot)
+	b.box(w.mat(Color("#4A322A"), true), v3(p, y + 2.2), Vector3(2.4, 0.78, 0.08), rot)
+	b.box(w.mat(Color("#FAF9F6"), false), v3(p + o * 0.03, y + 2.2), Vector3(2.26, 0.66, 0.06), rot)
+	_schrift(text, v3(p + o * 0.07, y + 2.2), o, 72, Color("#7A2B30"), parent)
+	_sperre(v3(p, y + 1.0), Vector3(2.4, 2.4, 0.3), rot, parent)
+
 ## Stützmauer aus Sandstein mit Holzzaun, hält den Hang neben der Straße
 func stuetzmauer(pts: Array, parent: Node3D) -> void:
 	var cap := w.mat(Color("#CDBB98"), true)

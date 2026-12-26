@@ -41,3 +41,9 @@ Was von Hand kommt, steht in `dorfmitte.json` und bleibt bei jedem Lauf erhalten
 - `extra`, `zur` an einzelnen Häusern für die Wahrzeichen
 
 Das Aussehen im Ortskern ist nach Ortsansicht notiert (unter anderem Mapillary, Fotos CC BY-SA 4.0). Fotos selbst liegen nicht im Repo.
+
+### Straßen (`strassen.py`)
+
+Wird von `amtliche_daten.py` aufgerufen. Das Gelände wird quer zur Fahrbahn waagerecht gelegt und läuft daneben weich aus. Aus den Straßenlinien entstehen fertige Flächen unter `belag` (Fahrbahn mit runden Einmündungen, Gehweg, Bordstein, Rinne, Erdsaum, Feldweg, Bach). Sie sind an den Maschen des Geländes zerschnitten und liegen deshalb überall auf dem Boden auf. Wer Straßen oder Höhen ändert, muss das Werkzeug neu laufen lassen. Lage und Breite der Gehwege sind Gestaltung, nicht vermessen.
+
+Vorlage für das Aussehen einzelner Gebäude (Mühle, Kirche, Markt) waren freie Fotos aus der Kategorie „Adorf (Diemelsee)“ auf Wikimedia Commons, nur zum Ansehen, keine Bilder im Repo.
