@@ -265,6 +265,17 @@ def putz_a():
     s.save("putz_a")
 
 
+def putz_glatt():
+    """Fensterlose Putzwand für Garagen, Anbauten und schmale Mauerstücke"""
+    s = Sheet(1024, 512, (240, 233, 218), 0.16, 36)
+    plaster_marks(s, 90)
+    for x, y, w, h in ((90, 400, 150, 70), (610, 60, 120, 60), (820, 330, 140, 90)):
+        s.hatch(x, y, w, h, 13, (196, 184, 160), 1.3, 0.8)
+    s.line((0, 26), (1024, 26), 2.0, (176, 164, 142), 1)
+    s.line((0, 470), (1024, 470), 2.0, (176, 164, 142), 1)
+    s.save("putz_glatt")
+
+
 def putz_tuer():
     s = Sheet(512, 512, (247, 243, 233), 0.1, 15)
     plaster_marks(s, 30)
@@ -442,6 +453,57 @@ def glastor():
         s.beam((x - 6, 548), (x - 6, 1030), 20)
     s.beam((952, 548), (952, 1030), 20)
     s.save("glastor")
+
+
+def schaufenster():
+    """Ladenfront im Erdgeschoss: Ziegelpfeiler, große Scheiben, Markise (Ladenhäuser am Dorfplatz)"""
+    s = Sheet(1024, 512, (150, 98, 78), 0.1, 41)
+    for r in range(18):
+        y = r * 29
+        s.line((0, y), (1024, y), 1.6, (108, 66, 52), 0.6)
+        for c in range(17):
+            x = c * 64 + (32 if r % 2 else 0)
+            s.line((x, y), (x, y + 29), 1.4, (108, 66, 52), 0.6)
+    s.rect(0, 0, 1024, 74, (244, 238, 224), (150, 138, 118), 2)
+    s.rect(0, 420, 1024, 92, (206, 192, 164), INK, 2)
+    for x in (52, 564):
+        s.rect(x, 110, 408, 300, (246, 243, 234), INK, 3)
+        s.rect(x + 16, 126, 376, 268, (128, 152, 164), INK, 2)
+        s.hatch(x + 210, 230, 172, 156, 13, (84, 104, 118), 1.4)
+        s.rect(x + 46, 250, 120, 120, (232, 222, 196), (120, 108, 90), 2)
+        s.line((x + 204, 126), (x + 204, 394), 9, (246, 243, 234), 0.4)
+    for k in range(32):
+        s.rect(k * 32, 60, 32, 46, (230, 214, 178) if k % 2 else (247, 243, 233), None)
+    s.line((0, 60), (1024, 60), 3, INK, 0.6)
+    s.line((0, 106), (1024, 106), 3, INK, 0.8)
+    s.save("schaufenster")
+
+
+def holzfront():
+    """Senkrechte braune Holzverschalung mit weißen Fenstern (Haus an der Bredelarer Straße)"""
+    s = Sheet(1024, 512, (136, 82, 48), 0.1, 42)
+    for k in range(33):
+        s.line((k * 32, 0), (k * 32, 512), 3.4, (78, 44, 26), 0.6)
+        s.line((k * 32 + 10, 0), (k * 32 + 10, 512), 1.3, (106, 62, 36), 0.8)
+    for cx in (256, 768):
+        window(s, cx, 124, 150, 226)
+    s.line((0, 505), (1024, 505), 3, (78, 44, 26), 0.8)
+    s.save("holzfront")
+
+
+def putz_rotziegel():
+    """Weiße Putzwand mit roten Ziegelfaschen und Stichbogen (Eckhaus Hauptstraße/Bredelarer Straße)"""
+    s = Sheet(1024, 512, (248, 245, 237), 0.1, 43)
+    plaster_marks(s, 40)
+    red = (158, 66, 56)
+    for cx in (256, 768):
+        s.rect(cx - 112, 92, 224, 290, red, INK, 2)
+        for y in range(92, 382, 24):
+            s.line((cx - 112, y), (cx + 112, y), 1.5, (112, 42, 38), 0.5)
+        window(s, cx, 128, 154, 222)
+        s.rect(cx - 124, 366, 248, 18, red, INK, 2)
+    s.rect(0, 0, 1024, 26, red, (112, 42, 38), 2)
+    s.save("putz_rotziegel")
 
 
 def giebel_putz():
@@ -753,7 +815,7 @@ def himmel():
 
 KACHELN = ("fachwerk_a", "fachwerk_b", "fachwerk_scheune", "fachwerk_tuer", "scheunentor", "putz_a", "putz_tuer", "giebel", "giebel_schiefer",
            "schiefer", "dachziegel", "holz", "bruchstein", "pflaster", "wasser", "gras", "giebel_bretter", "giebel_dunkel", "fachwerk_gut", "stein_fenster", "stein_tuer",
-           "backstein", "backstein_tuer", "giebel_backstein", "giebel_hell", "glastor")
+           "backstein", "backstein_tuer", "giebel_backstein", "giebel_hell", "glastor", "putz_glatt", "schaufenster", "holzfront", "putz_rotziegel")
 
 
 def kacheln():
@@ -789,7 +851,7 @@ def rauschen():
     print("wolken, papier")
 
 
-ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, giebel_bretter, giebel_dunkel, fw_gut, stein_fenster, stein_tuer, backstein, backstein_tuer, giebel_backstein, giebel_hell, glastor, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel, kacheln, rauschen)}
+ALL = {f.__name__: f for f in (fw_a, fw_b, fw_tuer, fw_scheune, scheunentor, putz_a, putz_tuer, giebel, giebel_putz, giebel_bretter, giebel_dunkel, fw_gut, stein_fenster, stein_tuer, backstein, backstein_tuer, giebel_backstein, giebel_hell, glastor, putz_glatt, schaufenster, holzfront, putz_rotziegel, schiefer, dach, pflaster, bruchstein, gras, laub, holz, kirche_teile, wasser, feder, tafel, himmel, kacheln, rauschen)}
 if __name__ == "__main__":
     for key in (sys.argv[1:] or ALL):
         rng.seed(key)

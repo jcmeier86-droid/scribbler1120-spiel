@@ -23,3 +23,21 @@ Das Werkzeug richtet die Karte an den Häusern des Lageplans aus, schreibt Stra�
 Beim Neuaufbau gehen die Handeinträge `wand`, `giebel`, `tuer`, `extra`, `zur` einzelner Häuser sowie `dorfplatz`, `weiden` und `ortsschilder` verloren, sie danach wieder eintragen. Der Lageplan führt die Kirche auch als Scheune (`plan_4a`, `plan_4b`): diese beiden löschen.
 
 Die Namensnennung der Karten und Höhendaten steht auf dem Titelblatt und muss dort bleiben.
+
+## Amtliche Geodaten (Stand der Spielwelt)
+
+`python3 amtliche_daten.py <ordner> ../Geographic_Data/dorfmitte.json`, immer als letzter Schritt nach `dorf_und_hoehen.py`. Ersetzt Gelände, Häuser und Bäume durch die Daten der Hessischen Verwaltung für Bodenmanagement und Geoinformation (HVBG). Sie sind Open Data und frei nutzbar.
+
+Im Ordner liegen vier Downloads aus dem Downloadcenter von gds.hessen.de für die Gemeinde Diemelsee, Kacheln rund um Adorf:
+- `dgm.zip`: Digitales Geländemodell 1 m (DGM1)
+- `dom.zip`: Digitales Oberflächenmodell 1 m (DOM1), daraus Bäume, Gauben und Schornsteine
+- `lod2.zip`: 3D-Gebäudemodelle (LoD2), daraus Umriss, Traufe, First und Dachflächen
+- `dop.zip`: Luftbilder 20 cm (DOP20), nur für die Dachfarbe, landen nicht im Repo
+
+Braucht `numpy`, `pillow`, `rasterio` und `shapely`. Spiel-Koordinaten: x = Ost − 486470,15, z = 5689909,09 − Nord (UTM 32), Höhe 0 = 340 m über NHN.
+
+Was von Hand kommt, steht in `dorfmitte.json` und bleibt bei jedem Lauf erhalten:
+- `aussehen`: Aussehen einzelner Häuser, gefunden über `pos` im Umriss. Felder `style`, `art`, `wand`, `giebel`, `tuer` (Kachelnamen), `eg` (Ladenfront im Erdgeschoss zur Straße), `farbe` (Putzton), `geschosse`, `roof_color`
+- `extra`, `zur` an einzelnen Häusern für die Wahrzeichen
+
+Das Aussehen im Ortskern ist nach Ortsansicht notiert (unter anderem Mapillary, Fotos CC BY-SA 4.0). Fotos selbst liegen nicht im Repo.

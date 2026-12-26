@@ -234,6 +234,7 @@ func build_buildings(list: Array) -> void:
 	var batch := Batch.new()
 	var far := Batch.new()
 	var haus := Haus.new(self, batch, far)
+	var echt := Echthaus.new(self, batch, far)
 	for b in list:
 		if b["id"] == "kirche":
 			var tower := Batch.new()             # die Kirche bleibt von überall zu sehen
@@ -243,7 +244,10 @@ func build_buildings(list: Array) -> void:
 			church_wall = k.wall_n
 			tower.flush(node)
 		else:
-			haus.build(b, node)
+			if b.has("waende"):
+				echt.build(b, node)
+			else:
+				haus.build(b, node)
 			_facade(b, node)
 	batch.flush(node, true, 0.0, 200.0)
 	far.flush(node, false, 125.0, 0.0)      # ferne Häuser vereinfacht und ohne Kontur
@@ -273,28 +277,31 @@ func _facade(b: Dictionary, node: Node3D) -> void:
 func remember_houses(list: Array) -> void:
 	_houses.clear()
 	for b in list:
-		var f: Array = b["footprint"]
-		var p0 := Vector2(f[0][0], f[0][1])
-		var p1 := Vector2(f[1][0], f[1][1])
-		var p2 := Vector2(f[2][0], f[2][1])
-		var c := (p0 + p2) * 0.5
-		var rad := p0.distance_to(p2) * 0.5 + 4.5
-		for ix in range(floori((c.x - rad) / SUCH), floori((c.x + rad) / SUCH) + 1):
-			for iz in range(floori((c.y - rad) / SUCH), floori((c.y + rad) / SUCH) + 1):
+		var ring := PackedVector2Array()
+		var box := Rect2(b["footprint"][0][0], b["footprint"][0][1], 0, 0)
+		for p in b["footprint"]:
+			ring.append(Vector2(p[0], p[1]))
+			box = box.expand(ring[-1])
+		box = box.grow(4.5)
+		for ix in range(floori(box.position.x / SUCH), floori(box.end.x / SUCH) + 1):
+			for iz in range(floori(box.position.y / SUCH), floori(box.end.y / SUCH) + 1):
 				var key := Vector2i(ix, iz)
 				if not _house_cells.has(key):
 					_house_cells[key] = []
 				_house_cells[key].append(_houses.size())
-		_houses.append([c, (p1 - p0).normalized(), p0.distance_to(p1) * 0.5, p1.distance_to(p2) * 0.5])
+		_houses.append([box, ring])
 
 ## gap höchstens 4,5 m
 func in_house(p: Vector2, gap: float) -> bool:
 	for i in _house_cells.get(Vector2i((p / SUCH).floor()), []):
-		var h: Array = _houses[i]
-		var d: Vector2 = p - h[0]
-		var u: Vector2 = h[1]
-		if absf(d.dot(u)) < h[2] + gap and absf(d.dot(Vector2(-u.y, u.x))) < h[3] + gap:
+		if not _houses[i][0].has_point(p):
+			continue
+		var ring: PackedVector2Array = _houses[i][1]
+		if Geometry2D.is_point_in_polygon(p, ring):
 			return true
+		for k in range(ring.size()):
+			if _dist_seg(p, ring[k], ring[(k + 1) % ring.size()]) < gap:
+				return true
 	return false
 
 ## Nächster Punkt auf einer Straße (bis etwa 70 m)
@@ -362,41 +369,27 @@ func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
 	return p.distance_to(a + ab * t)
 
-## areas: [Rechteck, Anzahl, größter Abstand zur Straße]
-## fixed: einzelne Bäume an festen Stellen [x, z]
-func build_trees(areas: Array, keep_free: Array, woods: Array, fixed: Array) -> void:
+## spots: gemessene Bäume und Büsche als [x, z, Höhe], keep_free: [x, z, Radius]
+func build_trees(spots: Array, keep_free: Array, woods: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
 	var node := Node3D.new()
 	node.name = "Baeume"
 	root.add_child(node)
 	var trees := Baeume.new(self)
-	for area in areas:
-		var box: Rect2 = area[0]
-		var placed := 0
-		var tries := 0
-		while placed < area[1] and tries < area[1] * 12:
-			tries += 1
-			var p := Vector2(rng.randf_range(box.position.x, box.end.x), rng.randf_range(box.position.y, box.end.y))
-			var big := rng.randf() < 0.62
-			var rd := road_distance(p)
-			if rd < 5.5 or rd > area[2] or in_house(p, 2.2 if big else 0.6):
-				continue
-			var ok := true
-			for f in keep_free:
-				if p.distance_to(Vector2(f[0], f[1])) < (f[2] if f.size() > 2 else 8.0):
-					ok = false
-					break
-			if not ok or in_water(p, 3.7):
-				continue
-			placed += 1
-			if big:
-				trees.tree(p, rng.randf_range(0.85, 1.4), rng, node)
-			else:
-				for k in range(rng.randi_range(1, 3)):
-					trees.bush(p + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 1.2, rng.randf_range(0.7, 1.2), rng)
-	for p in fixed:
-		trees.tree(Vector2(p[0], p[1]), rng.randf_range(0.62, 0.8), rng, node)
+	for t in spots:
+		var p := Vector2(t[0], t[1])
+		var ok := not in_house(p, 0.8)
+		for f in keep_free:
+			if p.distance_to(Vector2(f[0], f[1])) < (f[2] if f.size() > 2 else 4.0):
+				ok = false
+				break
+		if not ok:
+			continue
+		if t[2] > 3.6:
+			trees.tree(p, clampf(t[2] / Baeume.HOEHE, 0.55, 2.6), rng, node)
+		else:
+			trees.bush(p, clampf(t[2] / 1.7, 0.7, 1.5), rng)
 	trees.flush(node)
 	trees.forest(node, woods)
 

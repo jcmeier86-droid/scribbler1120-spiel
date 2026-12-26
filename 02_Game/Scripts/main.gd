@@ -106,11 +106,19 @@ func _build_world() -> void:
 	free_spots.append([dp["unterstand"][0], dp["unterstand"][1], 7.0])
 	for a in dp["autos"]:
 		free_spots.append([a[0], a[1], 4.5])
+	for p in [dp["telefonzelle"], dp["wegweiser"], dp["bank"], data["ehrenmal"]]:
+		free_spots.append([p[0], p[1], 4.0])
 	for p in data["weiden"]:
 		free_spots.append([p[0], p[1], 8.0])
 	for s in data["ortsschilder"]:
 		free_spots.append([s["pos"][0], s["pos"][1], 9.0])
 	wz.dorfplatz(_v2(dp["unterstand"]), masts, _v2(dp["baum"]), lamps, self)
+	wz.telefonzelle(_v2(dp["telefonzelle"]), self)
+	wz.wegweiser(_v2(dp["wegweiser"]), Vector2(-83, -28), self)
+	wz.bank(_v2(dp["bank"]), self)
+	wz.ehrenmal(_v2(data["ehrenmal"]), Vector2(-86, 2), self)
+	for m in data["stuetzmauern"]:
+		wz.stuetzmauer(m, self)
 	wz.gelaender(data["water"], self)
 	for p in data["weiden"]:
 		wz.weide(_v2(p), self)
@@ -119,8 +127,7 @@ func _build_world() -> void:
 		if s.has("holz"):
 			wz.ortsschild(_v2(s["holz"]), _v2(s["von"]), self)
 	marks.flush(self, true, 0.0, 200.0)
-	var core := Rect2(_v2(data["plan"][0]), _v2(data["plan"][1]) - _v2(data["plan"][0]))
-	builder.build_trees([[core, 260, 60.0], [Rect2(-940, -740, 1700, 1160), 720, 42.0]], free_spots, data["waelder"], dp["baeume"])
+	builder.build_trees(data["baeume"], free_spots, data["waelder"])
 	var props := Node3D.new()
 	props.name = "Bauteile"
 	add_child(props)

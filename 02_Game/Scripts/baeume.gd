@@ -6,6 +6,7 @@ extends RefCounted
 const GREENS := ["#6F9A4E", "#5C8A48", "#84A656", "#4E7D4A", "#97AD5C", "#6E9458"]
 
 const GRID := 60.0            # Kantenlänge der Gebiete in Metern
+const HOEHE := 6.8           # Höhe eines Baums in Größe 1
 const NEAR := 95.0            # bis hier volle Baumkronen
 
 var w: WorldBuilder
