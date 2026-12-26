@@ -83,6 +83,25 @@ def ziehe(ziel, bild, von, nach, normal=0.0, tempo=1.0):
     ziel.alpha_composite(stueck, (x0, y0))
 
 
+def weich(w, a, b):
+    t = np.clip((w - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def biege(bild, feld):
+    """Bild weich verziehen: feld(X, Y) liefert die Verschiebung (rechts, runter) in Bildpunkten"""
+    a = np.array(bild).astype(float)
+    a[..., :3] *= a[..., 3:] / 255
+    Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(float)
+    dx, dy = feld(X, Y)
+    sx, sy = np.clip(X - dx, 0, a.shape[1] - 2), np.clip(Y - dy, 0, a.shape[0] - 2)
+    ix, iy = sx.astype(int), sy.astype(int)
+    fx, fy = (sx - ix)[..., None], (sy - iy)[..., None]
+    t = (a[iy, ix] * (1 - fx) + a[iy, ix + 1] * fx) * (1 - fy) + (a[iy + 1, ix] * (1 - fx) + a[iy + 1, ix + 1] * fx) * fy
+    t[..., :3] = np.where(t[..., 3:] > 0, t[..., :3] * 255 / np.maximum(t[..., 3:], 1), 30).clip(0, 255)
+    return Image.fromarray(t.astype("uint8"))
+
+
 def tusche(bild, breite=7):
     """dunkle Kontur um Schnittkanten, wie sie die Zeichnung überall hat"""
     a = np.array(bild)
@@ -119,6 +138,23 @@ for name, sp in (("bein_l", -1), ("bein_r", 1)):
     f = flaeche()
     lege(f, bein, lage(sp * S, S * 0.965, (246, 684), (MITTE + sp * 82, 1278), sp * 9))
     teile_v[name] = f
+
+
+def aufrecht_vorn(X, Y):
+    """Im Sitzen steckt der Kopf zwischen den Schultern: Kopf hoch, Schultern runter"""
+    ab = np.abs(X - 505)
+    kopf = np.maximum(1 - weich(ab, 105, 190), 1 - weich(Y, 138, 178))
+    hoch = -34 * kopf * (1 - weich(Y, 300, 640))
+    schulter = np.where(X < 505, 66, 44) * weich(ab, 95, 215) * (1 - weich(Y, 300, 720)) * weich(Y, 138, 178)
+    # die hochgezogene Schulter steht auch zu weit außen
+    ein = np.where(X < 505, 34, -14) * weich(ab, 120, 300) * (1 - weich(Y, 380, 760)) * weich(Y, 138, 178)
+    return ein, hoch + schulter
+
+
+# oben Platz schaffen: der Kopf rückt über den Bildrand hinaus, deshalb erst nach dem Verziehen einpassen
+hoeher = Image.new("RGBA", (BREIT, HOCH + 60), (30, 30, 28, 0))
+hoeher.paste(rumpf, (0, 60))
+rumpf = biege(hoeher, lambda X, Y: aufrecht_vorn(X, Y - 60))
 teile_v["rumpf"] = tusche(rumpf, 7)
 
 # ------------------------------------------------------------------ von der Seite (blickt nach rechts)
@@ -143,7 +179,25 @@ schenkel = schnitt(vorn, [(160, 470), (256, 470), (290, 560), (290, 640), (160, 
 lege(f, schenkel, lage(1.25, 2.4, (225, 640), (MITTE - 2, 1235)))
 lege(f, knie, lage(S, S, (394, 490), (MITTE, 1290)))
 teile_s["oben"] = tusche(f, 5)
-teile_s["rumpf"] = tusche(rumpf_s, 7)
+
+
+def aufrecht_seite(X, Y):
+    """Runder Schreibrücken wird gerade: Kopf zurück und hoch, Blick etwas heben, Rücken einziehen"""
+    kopf = 1 - weich(Y, 170, 330)
+    w = np.radians(-7)
+    rx, ry = X - 470, Y - 230
+    dx = -66 * (1 - weich(Y, 230, 560)) + kopf * (rx * np.cos(w) - ry * np.sin(w) - rx)
+    dy = -30 * (1 - weich(Y, 200, 440)) + kopf * (rx * np.sin(w) + ry * np.cos(w) - ry)
+    dx += 46 * np.exp(-((Y - 390) / 135) ** 2) * (1 - weich(X, 320, 450))
+    return dx, dy
+
+
+hoeher = Image.new("RGBA", (BREIT, HOCH + 60), (30, 30, 28, 0))
+hoeher.paste(rumpf_s, (0, 60))
+teile_s["rumpf"] = tusche(biege(hoeher, lambda X, Y: aufrecht_seite(X, Y - 60)), 7)
+
+
+RAND = 60                                 # die Rümpfe sind oben um so viel höher als die Zeichenfläche
 
 
 def bogen(datei, teile, breite):
@@ -156,7 +210,7 @@ def bogen(datei, teile, breite):
         if x + x1 - x0 > breite:
             x, y, zeile = 0, y + zeile + 12, 0
         platz.append((name, t.crop((x0, y0, x1, y1)), x, y))
-        print(f'{datei} {name}: Rect2({x0}, {y0}, {x1 - x0}, {y1 - y0}) bei ({x}, {y})')
+        print(f'{datei} {name}: Rect2({x0}, {y0 - (RAND if name == "rumpf" else 0)}, {x1 - x0}, {y1 - y0}) bei ({x}, {y})')
         x += x1 - x0 + 12
         zeile = max(zeile, y1 - y0)
     b = Image.new("RGBA", (breite, (y + zeile + 3) // 4 * 4), (30, 30, 28, 0))
@@ -168,8 +222,9 @@ def bogen(datei, teile, breite):
 bogen("schreiberling_vorn.png", {k: teile_v[k] for k in ("rumpf", "bein_l", "bein_r")}, 1024)
 bogen("schreiberling_seite.png", {k: teile_s[k] for k in ("rumpf", "oben", "unten")}, 1024)
 if len(sys.argv) > 1:                     # Vorschau
-    g = Image.new("RGBA", (1700, HOCH + 20), (221, 224, 214, 255))
+    g = Image.new("RGBA", (1700, HOCH + 80), (221, 224, 214, 255))
     for i, folge in enumerate([[teile_v["bein_l"], teile_v["bein_r"], teile_v["rumpf"]], [teile_s["oben"], teile_s["unten"], teile_s["rumpf"]]]):
         for t in folge:
-            g.alpha_composite(t.crop((100, 0, 900, HOCH)), (i * 800 + 20, 10))
+            r = t.height - HOCH
+            g.alpha_composite(t.crop((100, 0, 900, t.height)), (i * 800 + 20, 70 - r))
     g.save(sys.argv[1])

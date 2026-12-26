@@ -27,22 +27,22 @@ const TEILE := {
 		BEIN_LV: [Rect2(304, 1228, 189, 412), Vector2(830, 1015), Vector2(215, 1230), 0.0, 306.5, 1.0],
 		BEIN_RH: [Rect2(108, 1216, 196, 472), Vector2(620, 1015), Vector2(398, 1230), 0.0, 306.5, 1.0],
 		BEIN_RV: [Rect2(304, 1228, 189, 412), Vector2(830, 1015), Vector2(398, 1230), 0.0, 0.0, 1.0],
-		KOPF: [Rect2(170, 0, 293, 270), Vector2(620, 740), Vector2(320, 235), 1.0, 0.0, 1.0],
+		KOPF: [Rect2(170, -16, 293, 270), Vector2(620, 740), Vector2(320, 219), 1.0, 0.0, 1.0],
 		RUMPF: [Rect2(8, 192, 566, 1057), Vector2(0, 0), Vector2(310, 1000), 2.0, 0.0, 1.0],
 		ARM_L: [Rect2(1, 298, 133, 465), Vector2(850, 0), Vector2(98, 340), 3.0, 0.0, 1.0],
 		ARM_R: [Rect2(458, 298, 196, 693), Vector2(620, 0), Vector2(510, 350), 3.0, 0.0, 1.0],
 	},
 	Ansicht.VORN: {
-		VORN_L: [Rect2(280, 1137, 241, 544), Vector2(640, 0), Vector2(418, 1200), 0.0, 0.0, 1.0],
-		VORN_R: [Rect2(479, 1137, 241, 544), Vector2(0, 1246), Vector2(582, 1200), 0.0, 0.0, 1.0],
-		RUMPF: [Rect2(161, 1, 628, 1234), Vector2(0, 0), Vector2(500, 1000), 2.0, 0.0, 1.0],
+		VORN_L: [Rect2(280, 1137, 241, 544), Vector2(631, 0), Vector2(418, 1200), 0.0, 0.0, 1.0],
+		VORN_R: [Rect2(479, 1137, 241, 544), Vector2(0, 1280), Vector2(582, 1200), 0.0, 0.0, 1.0],
+		RUMPF: [Rect2(161, -33, 619, 1268), Vector2(0, 0), Vector2(500, 1000), 2.0, 0.0, 1.0],
 	},
 	Ansicht.SEITE: {
-		FERN_OBEN: [Rect2(416, 826, 185, 491), Vector2(508, 0), Vector2(500, 880), 0.0, 0.0, 0.72],
-		FERN_UNTEN: [Rect2(402, 1271, 231, 372), Vector2(705, 0), Vector2(500, 1290), -1.0, 0.0, 0.72],
-		NAH_OBEN: [Rect2(416, 826, 185, 491), Vector2(508, 0), Vector2(500, 880), 2.0, 0.0, 1.0],
-		NAH_UNTEN: [Rect2(402, 1271, 231, 372), Vector2(705, 0), Vector2(500, 1290), 1.0, 0.0, 1.0],
-		RUMPF: [Rect2(329, 47, 496, 1191), Vector2(0, 0), Vector2(490, 950), 3.0, 0.0, 1.0],
+		FERN_OBEN: [Rect2(416, 826, 185, 491), Vector2(497, 0), Vector2(500, 880), 0.0, 0.0, 0.72],
+		FERN_UNTEN: [Rect2(402, 1271, 231, 372), Vector2(694, 0), Vector2(500, 1290), -1.0, 0.0, 0.72],
+		NAH_OBEN: [Rect2(416, 826, 185, 491), Vector2(497, 0), Vector2(500, 880), 2.0, 0.0, 1.0],
+		NAH_UNTEN: [Rect2(402, 1271, 231, 372), Vector2(694, 0), Vector2(500, 1290), 1.0, 0.0, 1.0],
+		RUMPF: [Rect2(330, 18, 485, 1220), Vector2(0, 0), Vector2(490, 950), 3.0, 0.0, 1.0],
 	},
 }
 
@@ -198,7 +198,7 @@ func _von_der_seite(h: PackedVector4Array, vor: float, hebt: float, wippen: floa
 		h[FERN_OBEN + bein * 2] = Vector4(0, wippen, huefte, 1)
 		var versatz := knie_ab.rotated(huefte) - knie_ab
 		h[FERN_UNTEN + bein * 2] = Vector4(versatz.x, versatz.y + wippen, huefte - knick, 1)
-	h[RUMPF] = Vector4(0, wippen, -0.035 * _gang + sin(_schritt * 2.0) * 0.008 * _gang, 1)
+	h[RUMPF] = Vector4(0, wippen, -0.01 * _gang + sin(_schritt * 2.0) * 0.008 * _gang, 1)
 
 ## Schrittnummer für das Geräusch
 func schritt_nummer() -> int:
