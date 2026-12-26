@@ -173,6 +173,9 @@ func _lage(batch: Batch, name: String, d: Dictionary) -> void:
 			_road_faces[key].append_array([a, v[idx[i + 1]], v[idx[i + 2]]])
 	if not d.has("k"):
 		return
+	if name == "wasser":
+		_ufersperre(v, _zahlen(d["k"]))
+		return
 	# freie Kanten bis in den Boden ziehen: Bordstein statt schwebender Platte
 	var down := Vector3.DOWN * (float(art[3]) + 0.12)
 	var k := _zahlen(d["k"])
@@ -184,6 +187,29 @@ func _lage(batch: Batch, name: String, d: Dictionary) -> void:
 		var out := Vector3(b.z - a.z, 0, a.x - b.x)
 		batch.tri(m, a, b, b + down, out, no_uv, side)
 		batch.tri(m, a, b + down, a + down, out, no_uv, side)
+
+## Unsichtbare Wand rund um das Wasser: niemand läuft über den Bach. Straßen und Wege sind aus dem Wasser
+## ausgespart und bleiben als Übergänge frei. Ebene 2 hält Figuren auf, nicht die Kamera.
+func _ufersperre(v: PackedVector3Array, k: PackedInt32Array) -> void:
+	var faces := PackedVector3Array()
+	var up := Vector3.UP * 3.0
+	var down := Vector3.DOWN
+	for i in range(0, k.size(), 2):
+		var a := v[k[i]]
+		var b := v[k[i + 1]]
+		faces.append_array([a + down, b + down, b + up, a + down, b + up, a + up])
+	if faces.is_empty():
+		return
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(faces)
+	sh.backface_collision = true
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	var body := StaticBody3D.new()
+	body.name = "Ufersperre"
+	body.collision_layer = 2
+	body.add_child(cs)
+	_strassen.add_child(body, true)
 
 var court := Vector2.ZERO        # Hof des Burgguts
 var _road_segs: Array = []

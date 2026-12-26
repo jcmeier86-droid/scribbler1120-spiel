@@ -213,7 +213,7 @@ def belag(data, gel, hoefe):
              **{k: g.difference(trocken).intersection(welt) for k, g in bach.items()}}
     out = {k: _dreiecke(g, netz) for k, g in lagen.items() if not g.is_empty}
     for k, v in out.items():
-        if k not in ("fahrbahn", "gehweg", "bord", "rinne", "platz", "hof"):
+        if k not in ("fahrbahn", "gehweg", "bord", "rinne", "platz", "hof", "wasser"):
             v.pop("k")
     print("Belag, Dreiecke:", {k: len(v["i"]) for k, v in out.items()})
     return _viertel(out)
