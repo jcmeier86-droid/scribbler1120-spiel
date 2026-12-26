@@ -145,6 +145,7 @@ func dorfplatz(at: Vector2, masten: Array, baum: Vector2, laternen: Array, paren
 	_sperre(v3(at - o * 1.75, g + 1.3), Vector3(6.0, 2.6, 0.5), rot, parent)
 	for k in [-2.85, 2.85]:
 		_sperre(v3(at + u * k - o * 0.6, g + 1.3), Vector3(0.45, 2.6, 2.6), rot, parent)
+	_sperre(v3(at, g + 1.9), Vector3(7.0, 3.8, 4.8), rot, parent, 4)      # Kamera bleibt draußen
 	# Masten
 	var white := w.mat(Color("#F2F2EE"), true)
 	for p in masten:
@@ -580,9 +581,9 @@ func stuetzmauer(pts: Array, parent: Node3D) -> void:
 			_sperre(v3(m, (y + top) * 0.5 + 0.5), Vector3(ln, top - y + 1.6, 0.6), rot, parent)
 
 ## Hält die Figur auf, nicht die Kamera
-func _sperre(at: Vector3, size: Vector3, rot: float, parent: Node3D) -> void:
+func _sperre(at: Vector3, size: Vector3, rot: float, parent: Node3D, ebene := 2) -> void:
 	var body := StaticBody3D.new()
-	body.collision_layer = 2
+	body.collision_layer = ebene
 	body.position = at
 	body.rotation.y = rot
 	var cs := CollisionShape3D.new()

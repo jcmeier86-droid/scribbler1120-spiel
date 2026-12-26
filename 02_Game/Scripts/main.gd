@@ -42,6 +42,8 @@ var persist := true
 var lauf: Laufquiz
 var persist_pause := false       # im Laufquiz bleibt der Spielstand unberührt
 
+var _nachbau := true             # die Ortsränder entstehen erst, wenn das Titelblatt schon steht
+
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(AREA_FILE))
 	_fit_window()
@@ -79,7 +81,7 @@ func _build_world() -> void:
 	terrain = Terrain.new(HEIGHT_FILE)
 	builder = WorldBuilder.new(terrain, self)
 	terrain.build(self, builder.tex("gras", 6.0, false, {"watercolor": 0.22, "hatch_strength": 0.12}))
-	builder.build_roads(data["roads"], data["water"], data["belag"])
+	builder.build_roads(data["roads"], data["water"], data["belag"], _v2(data["start"]))
 	builder.build_platforms(data.get("platforms", []))
 	var free_spots: Array = [data["start"]]
 	for st in data["stations"]:
@@ -89,15 +91,13 @@ func _build_world() -> void:
 	var court := _v2(data["hof"])
 	var court_size := _v2(data["hof_groesse"])
 	free_spots.append([court.x, court.y, court_size.x])
-	for c in _square_spots():
-		free_spots.append([c.x, c.y, c.z + 3.0])
 	free_spots.append([fountain.x, fountain.y, 5.0])
 	# Kirchhof innerhalb der Mauer bleibt Wiese mit einzelnen Bäumen am Rand
 	for x in range(-74, -22, 8):
 		free_spots.append([x, 3.6, 11.0])
 	var houses: Array = data["buildings"]
 	builder.court = court
-	builder.build_buildings(houses)
+	builder.build_buildings(houses, _v2(data["start"]))
 	builder.remember_houses(houses)
 	var marks := Batch.new()
 	var wz := builder.marks(marks)
@@ -108,11 +108,13 @@ func _build_world() -> void:
 		masts.append(_v2(m))
 	for m in dp["laternen"]:
 		lamps.append(_v2(m))
-	free_spots.append([dp["unterstand"][0], dp["unterstand"][1], 7.0])
+	free_spots.append([dp["unterstand"][0], dp["unterstand"][1], 4.5])
 	for a in dp["autos"]:
-		free_spots.append([a[0], a[1], 4.5])
+		free_spots.append([a[0], a[1], 2.5])
 	for p in [dp["telefonzelle"], dp["wegweiser"], dp["bank"], dp["bergmann"], data["ehrenmal"], data["muehlrad"], data["schilder"][0], data["schilder"][1]]:
-		free_spots.append([p[0], p[1], 4.0])
+		free_spots.append([p[0], p[1], 1.8])
+	for a in data["parkplatz"]:
+		free_spots.append([a[0], a[1], 2.5])
 	for p in data["weiden"]:
 		free_spots.append([p[0], p[1], 8.0])
 	for s in data["ortsschilder"]:
@@ -142,10 +144,12 @@ func _build_world() -> void:
 	add_child(props)
 	builder.domaene(court, court_size, props)
 	builder.fountain(fountain, props)
-	_squares(props)
 	for i in range(dp["autos"].size()):
 		var a: Array = dp["autos"][i]
 		builder.car(Vector3(a[0], terrain.surface(a[0], a[1]), a[1]), a[2], Color(WorldBuilder.CAR_COLORS[(i * 3 + 1) % 7]), props)
+	for i in range(data["parkplatz"].size()):
+		var a: Array = data["parkplatz"][i]
+		builder.car(Vector3(a[0], terrain.surface(a[0], a[1]), a[1]), 1.32 if a[2] == "quer" else 0.2, Color(WorldBuilder.CAR_COLORS[(i * 5 + 2) % 7]), props)
 	builder.scatter_props(data["roads"], free_spots, 110, props)
 	Batch.merge(props, 200.0)
 	builder.windmills([[110.0, -680.0], [240.0, -590.0]])
@@ -196,6 +200,8 @@ func _debug_args() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
 		return
+	while builder.nachbauen(1 << 30):       # Tests brauchen das ganze Dorf sofort
+		pass
 	for a in args:
 		if a == "--titel":
 			break
@@ -357,7 +363,7 @@ func _spawn_passanten(count: int) -> void:
 		p.name = "Passant_%d" % i
 		add_child(p)
 		p.setup(r, 1.0 if i % 2 == 0 else -1.0, builder, player, rng)
-	for c in _square_spots():
+	for c: Vector3 in [Vector3(-26.0, -61.5, 5.5), Vector3(data["hof"][0], data["hof"][1], 15.0)]:   # Dorfplatz und Burghof
 		for k in range(2):
 			var loop := []
 			for a in range(9):
@@ -367,24 +373,6 @@ func _spawn_passanten(count: int) -> void:
 			var walker := Passant.new()
 			add_child(walker)
 			walker.setup({"points": loop, "width": 0.0}, 0.0, builder, player, rng)
-
-## Plätze als (x, z, Radius)
-func _square_spots() -> Array:
-	return [Vector3(data["platz"][0], data["platz"][1], 9.0), Vector3(data["amt_platz"][0], data["amt_platz"][1], 6.0)]
-
-func _squares(parent: Node3D) -> void:
-	for c in _square_spots():
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = c.z + 3.0
-		cyl.bottom_radius = c.z + 3.0
-		cyl.height = 0.6
-		cyl.radial_segments = 24
-		var pave := MeshInstance3D.new()
-		pave.mesh = cyl
-		pave.position = Vector3(c.x, terrain.surface(c.x, c.y) - 0.05, c.y)
-		pave.material_override = builder.tex("pflaster", 3.0, false)
-		parent.add_child(pave)
-		pave.create_trimesh_collision()
 
 # ---------------------------------------------------------------- Oberfläche
 func _ui() -> void:
@@ -639,6 +627,10 @@ func _next_goal() -> Area3D:
 	return null
 
 func _process(delta: float) -> void:
+	if _nachbau:
+		_nachbau = builder.nachbauen(6000)
+		if not _nachbau:
+			leistung.setze(leistung.stufe)      # Sichtweiten auch für die neuen Häuser
 	# am Rand der Karte ist Schluss
 	var edge := terrain.half() - 12.0
 	player.position.x = clampf(player.position.x, -edge, edge)

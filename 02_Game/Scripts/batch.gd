@@ -46,6 +46,61 @@ func tri(m: Material, a: Vector3, b: Vector3, c: Vector3, out: Vector3, uv := [V
 		st.set_uv2(tile)
 		st.add_vertex(v[k])
 
+## Viele Bodendreiecke auf einmal (Straßen, Bäche), deutlich schneller als einzeln. Alle Dreiecke laufen gleich herum.
+func flaechen(m: Material, v: PackedVector3Array, idx: PackedInt32Array, col: Color) -> void:
+	var tile := Vector2.ZERO
+	if m.has_meta("stapel"):
+		tile = m.get_meta("kachel")
+		col *= m.get_meta("farbe")
+	var cells := {}
+	for i in range(0, idx.size(), 3):
+		var a := v[idx[i]]
+		var key := Vector2i(floori(a.x / CELL), floori(a.z / CELL))
+		if not cells.has(key):
+			cells[key] = PackedInt32Array()
+		cells[key].append_array(idx.slice(i, i + 3))
+	for key in cells:
+		var part: PackedInt32Array = cells[key]
+		var pts := PackedVector3Array()
+		var nrm := PackedVector3Array()
+		pts.resize(part.size())
+		nrm.resize(part.size())
+		for i in range(0, part.size(), 3):
+			var a := v[part[i]]
+			var b := v[part[i + 1]]
+			var c := v[part[i + 2]]
+			var n := (b - a).cross(c - a).normalized()
+			if n.y > 0.0:                # Vorderseite im Uhrzeigersinn, von oben gesehen
+				var t := b
+				b = c
+				c = t
+			else:
+				n = -n
+			pts[i] = a
+			pts[i + 1] = b
+			pts[i + 2] = c
+			nrm[i] = n
+			nrm[i + 1] = n
+			nrm[i + 2] = n
+		var cols := PackedColorArray()
+		cols.resize(pts.size())
+		cols.fill(col)
+		var uv := PackedVector2Array()
+		uv.resize(pts.size())
+		var uv2 := PackedVector2Array()
+		uv2.resize(pts.size())
+		uv2.fill(tile)
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = pts
+		arr[Mesh.ARRAY_NORMAL] = nrm
+		arr[Mesh.ARRAY_COLOR] = cols
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		_st(shared(m), pts[0]).append_from(mesh, 0, Transform3D.IDENTITY)
+
 ## Viereck a-b-c-d (a unten links, b unten rechts, c oben rechts, d oben links); uv = Rechteck auf der Kachel.
 func quad(m: Material, a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3, uv := Rect2(0, 0, 1, 1), col := Color.WHITE) -> void:
 	var u0 := uv.position
