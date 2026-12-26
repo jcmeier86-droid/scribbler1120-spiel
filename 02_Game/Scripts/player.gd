@@ -1,7 +1,8 @@
 class_name Player
 extends CharacterBody3D
 ## Der Schreiberling: freie 360°-Bewegung relativ zur Kamera, Springen, Kamera hinter der Schulter.
-## Gezeigt wird die Werkstatt-Figur (schreiberling_figur.gd), die sich rundum dreht.
+## Gezeigt wird die Originalzeichnung aus dem Charakterbogen als Legetrick-Figur (schreiberling_figur.gd).
+## Weil es die Rückansicht ist, dreht die Kamera beim Umkehren hinter ihn.
 ## Liegt unter 01_Character/Schreiberling/Export/schreiberling.glb ein animiertes 3D-Modell,
 ## wird es stattdessen verwendet (Animationen: "Idle", "Walk", "Jump" – z. B. aus Mixamo).
 
@@ -20,6 +21,7 @@ const LOOK := Vector3(0, 1.75, 0)
 var touch_move := Vector2.ZERO        # von der Touch-Steuerung gesetzt
 var input_locked := false
 var cam_yaw := 0.0
+var umkehr := INF                     # Blickrichtung während „zurück“ gedrückt ist
 var cam_hold := 0.0                   # solange > 0, dreht die Kamera nicht von selbst nach
 var _jump_request := false
 var _visual: Node3D
@@ -133,9 +135,18 @@ func _physics_process(delta: float) -> void:
 	if input_locked:
 		input = Vector2.ZERO
 	# Kamera schwenkt beim Seitwärtsgehen sanft mit, so bleibt sie hinter dem Schreiberling
-	if cam_hold <= 0.0:
+	if cam_hold <= 0.0 and umkehr == INF:
 		cam_yaw -= input.x * 1.25 * delta
+	# „Zurück“ heißt umdrehen: Er läuft auf die Kamera zu, sie schwenkt zügig hinter ihn
 	var dir := Vector3(input.x, 0, input.y).rotated(Vector3.UP, cam_yaw)
+	if input.y > (0.35 if umkehr != INF else 0.6):
+		if umkehr == INF:
+			umkehr = cam_yaw + PI
+		umkehr += input.x * 1.25 * delta
+		dir = Vector3(-input.x, 0, -input.y).rotated(Vector3.UP, umkehr)
+		cam_yaw = lerp_angle(cam_yaw, umkehr, minf(1.0, delta * 6.0))
+	else:
+		umkehr = INF
 	var target := dir * speed
 	velocity.x = move_toward(velocity.x, target.x, accel * speed * delta)
 	velocity.z = move_toward(velocity.z, target.z, accel * speed * delta)
@@ -156,6 +167,7 @@ func _animate(delta: float, dir: Vector3) -> void:
 	if _visual and dir.length() > 0.1:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 10.0))
 	if _figur:
+		_figur.wenden(dir.rotated(Vector3.UP, -cam_pivot.rotation.y).x)
 		_figur.bewegen(delta, v / speed, v * delta, is_on_floor())
 		if moving and is_on_floor() and _figur.schritt_nummer() != _letzter_schritt:
 			_letzter_schritt = _figur.schritt_nummer()

@@ -1,7 +1,10 @@
 # Spielfigur: der Schreiberling
 
 - `Reference/charakterbogen.png` – verbindliche Vorlage (Scribbler1120)
-- `Reference/rueckansicht_freigestellt.png` – Platzhalter im Spiel, bis das 3D-Modell fertig ist
+- `Reference/rueckansicht_freigestellt.png` – die Rückansicht, so läuft er im Spiel
+- `tools/teile.py` – schneidet die Rückansicht in bewegliche Teile (Kopf, Rock, Arme, Beine) → `02_Game/UI/bilder/schreiberling_teile.png`
+
+**Entscheidung Jan (26.12.2026):** Der Schreiberling muss aussehen wie im Charakterbogen. Keine aus Formen gebaute 3D-Figur.
 
 ## Weg zum 3D-Modell (Meilenstein 2)
 1. Aus dem Charakterbogen per KI ein erstes Modell erzeugen (z. B. Meshy oder Tripo, Eingabe: Vorder-, Seiten- und Rückansicht).

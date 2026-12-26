@@ -314,7 +314,7 @@ func _stelle(t: Dictionary, p: Vector2, richtung: Vector2) -> void:
 	var f: SchreiberlingFigur = t["figur"]
 	f.position = Vector3(p.x, spiel.terrain.surface(p.x, p.y) + 0.15, p.y)
 	if richtung.length() > 0.01:
-		f.rotation.y = atan2(-richtung.x, -richtung.y)
+		f.wenden(Vector2(richtung).normalized().rotated(spiel.player.cam_pivot.rotation.y).x)
 
 func _anzeigen() -> void:
 	var zeile := ""
