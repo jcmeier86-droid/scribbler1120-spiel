@@ -312,7 +312,7 @@ func _weiterlaufen(t: Dictionary, delta: float) -> void:
 
 func _stelle(t: Dictionary, p: Vector2, richtung: Vector2) -> void:
 	var f: SchreiberlingFigur = t["figur"]
-	f.position = Vector3(p.x, spiel.terrain.surface(p.x, p.y) + 0.15, p.y)
+	f.position = Vector3(p.x, spiel.terrain.surface(p.x, p.y) + 0.05, p.y)
 	if richtung.length() > 0.01:
 		f.wenden(Vector2(richtung).normalized().rotated(spiel.player.cam_pivot.rotation.y).x)
 
