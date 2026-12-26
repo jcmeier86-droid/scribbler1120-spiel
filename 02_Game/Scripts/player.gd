@@ -2,7 +2,7 @@ class_name Player
 extends CharacterBody3D
 ## Der Schreiberling: freie 360°-Bewegung relativ zur Kamera, Springen, Kamera hinter der Schulter.
 ## Gezeigt wird die Originalzeichnung aus dem Charakterbogen als Legetrick-Figur (schreiberling_figur.gd).
-## Weil es die Rückansicht ist, dreht die Kamera beim Umkehren hinter ihn.
+## Sie zeigt ihn von hinten, von vorn oder von der Seite, je nachdem, wohin er läuft.
 ## Liegt unter 01_Character/Schreiberling/Export/schreiberling.glb ein animiertes 3D-Modell,
 ## wird es stattdessen verwendet (Animationen: "Idle", "Walk", "Jump" – z. B. aus Mixamo).
 
@@ -22,6 +22,7 @@ var touch_move := Vector2.ZERO        # von der Touch-Steuerung gesetzt
 var input_locked := false
 var cam_yaw := 0.0
 var umkehr := INF                     # Blickrichtung während „zurück“ gedrückt ist
+var umkehr_t := 0.0
 var cam_hold := 0.0                   # solange > 0, dreht die Kamera nicht von selbst nach
 var _jump_request := false
 var _visual: Node3D
@@ -104,7 +105,9 @@ func _setup_camera() -> void:
 func snap_camera() -> void:
 	cam_pivot.global_position = global_position + LOOK
 	cam_pivot.rotation.y = cam_yaw
-	if _visual:
+	if _figur:
+		_figur.blick = cam_yaw
+	elif _visual:
 		_visual.rotation.y = cam_yaw
 
 func request_jump() -> void:
@@ -136,15 +139,18 @@ func _physics_process(delta: float) -> void:
 		input = Vector2.ZERO
 	# Kamera schwenkt beim Seitwärtsgehen sanft mit, so bleibt sie hinter dem Schreiberling
 	if cam_hold <= 0.0 and umkehr == INF:
-		cam_yaw -= input.x * 1.25 * delta
-	# „Zurück“ heißt umdrehen: Er läuft auf die Kamera zu, sie schwenkt zügig hinter ihn
+		cam_yaw -= input.x * 0.9 * delta
+	# „Zurück“: Er läuft auf die Kamera zu. Hält man es länger, schwenkt sie langsam hinter ihn
 	var dir := Vector3(input.x, 0, input.y).rotated(Vector3.UP, cam_yaw)
 	if input.y > (0.35 if umkehr != INF else 0.6):
 		if umkehr == INF:
 			umkehr = cam_yaw + PI
+			umkehr_t = 0.0
+		umkehr_t += delta
 		umkehr += input.x * 1.25 * delta
 		dir = Vector3(-input.x, 0, -input.y).rotated(Vector3.UP, umkehr)
-		cam_yaw = lerp_angle(cam_yaw, umkehr, minf(1.0, delta * 6.0))
+		if umkehr_t > 2.0 and cam_hold <= 0.0:
+			cam_yaw = rotate_toward(cam_yaw, umkehr, delta * 1.8)
 	else:
 		umkehr = INF
 	var target := dir * speed
@@ -164,10 +170,10 @@ func _animate(delta: float, dir: Vector3) -> void:
 	var v := Vector2(velocity.x, velocity.z).length()
 	var moving := v > 0.5
 	_shadow.visible = is_on_floor()
-	if _visual and dir.length() > 0.1:
+	if _visual and not _figur and dir.length() > 0.1:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 10.0))
 	if _figur:
-		_figur.wenden(dir.rotated(Vector3.UP, -cam_pivot.rotation.y).x)
+		_figur.wenden(Vector2(dir.x, dir.z), delta)
 		_figur.bewegen(delta, v / speed, v * delta, is_on_floor())
 		if moving and is_on_floor() and _figur.schritt_nummer() != _letzter_schritt:
 			_letzter_schritt = _figur.schritt_nummer()

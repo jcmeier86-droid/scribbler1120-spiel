@@ -1,4 +1,5 @@
-// Scribbler1120 – der gezeichnete Schreiberling als Legetrick-Figur: steht immer aufrecht zur Kamera,
+// Scribbler1120 – der gezeichnete Schreiberling als Legetrick-Figur: steht immer aufrecht zur Kamera
+// (Rück-, Vorder- oder Seitenansicht wählt schreiberling_figur.gd),
 // die ausgeschnittenen Teile der Originalzeichnung bewegen sich um ihre Gelenke.
 // UV2.x = Nummer des Teils, UV2.y = Ebene (hinten nach vorn)
 shader_type spatial;
@@ -20,7 +21,7 @@ void vertex() {
 	if (h.w <= 0.0) { p = vec2(0.0); }
 	p = vec2(p.x * cos(h.z) - p.y * sin(h.z), p.x * sin(h.z) + p.y * cos(h.z)) + gelenk[teil] + h.xy;
 	if (teil == 4) {
-		float tief = clamp((1.15 - VERTEX.y) / 0.65, 0.0, 1.0);
+		float tief = clamp((1.1 - VERTEX.y) / 0.6, 0.0, 1.0);
 		p.x += schwung * tief * tief;
 	}
 	p.x *= flip;
@@ -34,7 +35,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(figur, UV);
 	float blau = smoothstep(0.03, 0.12, t.b - max(t.r, t.g)) * umfaerben;
-	ALBEDO = mix(t.rgb, jacke * (t.b / 0.38), blau);
+	ALBEDO = COLOR.rgb * mix(t.rgb, jacke * (t.b / 0.38), blau);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 }

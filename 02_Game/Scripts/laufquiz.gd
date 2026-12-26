@@ -307,14 +307,14 @@ func _weiterlaufen(t: Dictionary, delta: float) -> void:
 			p = p.move_toward(n, rest)
 			rest = 0.0
 	t["pos"] = p
-	_stelle(t, p, richtung)
+	_stelle(t, p, richtung, delta)
 	t["figur"].bewegen(delta, t["v"] / spiel.player.speed, t["v"] * delta, true)
 
-func _stelle(t: Dictionary, p: Vector2, richtung: Vector2) -> void:
+func _stelle(t: Dictionary, p: Vector2, richtung: Vector2, dt := 1.0) -> void:
 	var f: SchreiberlingFigur = t["figur"]
 	f.position = Vector3(p.x, spiel.terrain.surface(p.x, p.y) + 0.05, p.y)
 	if richtung.length() > 0.01:
-		f.wenden(Vector2(richtung).normalized().rotated(spiel.player.cam_pivot.rotation.y).x)
+		f.wenden(richtung, dt)
 
 func _anzeigen() -> void:
 	var zeile := ""
