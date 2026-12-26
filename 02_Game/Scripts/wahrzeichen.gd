@@ -2,7 +2,7 @@ class_name Wahrzeichen
 extends RefCounted
 ## Besondere Bauteile einzelner Häuser und Plätze, gezeichnet nach Fotos in der Ortschronik:
 ## Burggut (S. 385), Postamt (S. 370 und 372), Dorfplatz (S. 419 und 420), Wirme am Kattwinkel (S. 87 und 424),
-## umgebaute Scheune in der Arolser Straße (S. 422).
+## umgebaute Scheune in der Arolser Straße (S. 422). Telefonzelle, Wegweiser, Bank und Ehrenmal nach Ortsansicht.
 
 const SANDSTEIN := Color("#DCC39A")
 const DUNKEL := Color("#33343A")
@@ -90,11 +90,10 @@ func postamt(ring: Array[Vector2], cen: Vector2, y0: float, top: float, parent: 
 	l.rotation.y = atan2(out.x, out.y)
 	l.visibility_range_end = 90.0
 	parent.add_child(l)
-	var lz := ring[1].distance_to(ring[2])
 	for i in range(4):
 		var no := v3(Haus._out(ring[i], ring[(i + 1) % 4], cen), 0.0)
 		var ur := v3((ring[(i + 1) % 4] - ring[i]).normalized(), 0.0)
-		var pitch := Haus._ridge(lz) / (lz * (0.5 if i % 2 == 0 else 0.45))
+		var pitch: float = d["neigung"]
 		var f := v3((ring[i] + ring[(i + 1) % 4]) * 0.5, top + pitch - 0.05) - no
 		var pts: Array[Vector3] = []
 		for k in range(13):
@@ -139,7 +138,7 @@ func dorfplatz(at: Vector2, masten: Array, baum: Vector2, laternen: Array, paren
 	for k in [-1.0, 1.0]:
 		b.tri(w.mat(Color("#5A4238"), true), c0 + ur * 3.3 * k + on * 2.3, c0 + ur * 3.3 * k - on * 2.2, c0 + ur * 3.3 * k + Vector3.UP * 1.25, ur * k)
 	# Türmchen
-	b.box(w.mat(Color("#4A5058"), true), v3(at - u * 1.4, g + 4.1), Vector3(1.6, 1.7, 1.6), rot)
+	b.box(w.mat(Color("#2F5F9E"), true), v3(at - u * 1.4, g + 4.1), Vector3(1.6, 1.7, 1.6), rot)
 	var t0 := v3(at - u * 1.4, g + 4.95)
 	for q in [[ur, on], [on, -ur], [-ur, -on], [-on, ur]]:
 		b.slope(tile, [t0 + (q[0] - q[1]) * 1.05, t0 + (q[0] + q[1]) * 1.05, t0 + Vector3.UP * 0.75], Vector3.UP + q[0], 2.4)
@@ -371,6 +370,214 @@ func ortsschild(p: Vector2, von: Vector2, parent: Node3D) -> void:
 	_schrift("Adorf", c + on * 0.12 + Vector3.UP * 0.75, o, 80, Color("#FAF9F6"), parent)
 	_schrift("1120", c + on * 0.12 + Vector3.UP * 0.35, o, 56, Color("#FAF9F6"), parent)
 	_sperre(v3(p, y + 1.0), Vector3(2.8, 2.4, 0.5), rot, parent)
+
+## Rote Telefonzelle am Dorfplatz
+func telefonzelle(p: Vector2, parent: Node3D) -> void:
+	var o := (w.nearest_road(p) - p).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x, p.y)
+	var red := w.mat(Color("#B3302C"), true)
+	b.box(red, v3(p, y + 0.15), Vector3(1.04, 0.5, 1.04), rot)
+	b.box(w.mat(Color("#8FA6AE"), false), v3(p, y + 1.3), Vector3(0.86, 1.9, 0.86), rot)
+	for i in [-1.0, 1.0]:
+		for k in [-1.0, 1.0]:
+			b.box(red, v3(p + (u * i + o * k) * 0.46, y + 1.3), Vector3(0.13, 2.0, 0.13), rot)
+	for k in range(5):
+		b.box(red, v3(p, y + 0.62 + k * 0.36), Vector3(0.96, 0.05, 0.96), rot)
+	b.box(red, v3(p, y + 2.36), Vector3(1.08, 0.3, 1.08), rot)
+	b.box(red, v3(p, y + 2.58), Vector3(0.8, 0.16, 0.8), rot)
+	for f in [o, -o, u, -u]:
+		b.box(w.mat(Color("#F6EFD8"), false), v3(p + f * 0.545, y + 2.37), Vector3(0.8 if f in [o, -o] else 0.02, 0.17, 0.02 if f in [o, -o] else 0.8), rot)
+	_sperre(v3(p, y + 1.2), Vector3(1.1, 2.6, 1.1), rot, parent)
+
+## Gelber Vorwegweiser, lesbar für alle, die aus Richtung Gartenstraße kommen
+func wegweiser(p: Vector2, von: Vector2, parent: Node3D) -> void:
+	var o := (von - p).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x, p.y)
+	var ink := Color("#1E1E1C")
+	b.box(w.mat(Color("#9A9992"), true), v3(p - o * 0.07, y + 1.9), Vector3(0.11, 4.0, 0.11), rot)
+	for t in [[3.5, 0.72, "↑", "Bredelar", "Padberg"], [2.72, 0.72, "→", "Bad Arolsen", "Marsberg"]]:
+		b.box(w.mat(ink, false), v3(p, y + t[0]), Vector3(2.06, t[1], 0.05), rot)
+		b.box(w.mat(GELB, true), v3(p + o * 0.015, y + t[0]), Vector3(1.98, t[1] - 0.08, 0.05), rot)
+		_schrift(t[3], v3(p + o * 0.05, y + t[0] + 0.16), o, 46, ink, parent)
+		_schrift(t[4], v3(p + o * 0.05, y + t[0] - 0.16), o, 46, ink, parent)
+		# Pfeil aus Balken, die Schrift hat keine Pfeilzeichen
+		var side := u * (0.78 if t[2] == "→" else -0.78)
+		var c := v3(p + o * 0.05 + side, y + t[0])
+		if t[2] == "→":
+			b.box(w.mat(ink, false), c - v3(u * 0.05, 0.0), Vector3(0.2, 0.05, 0.02), rot)
+			b.tri(w.mat(ink, false), c + v3(u * 0.04, 0.11), c + v3(u * 0.04, -0.11), c + v3(u * 0.18, 0.0), v3(o, 0.0))
+		else:
+			b.box(w.mat(ink, false), c - Vector3.UP * 0.06, Vector3(0.05, 0.24, 0.02), rot)
+			b.tri(w.mat(ink, false), c + v3(u * 0.11, 0.04), c + v3(-u * 0.11, 0.04), c + Vector3.UP * 0.19, v3(o, 0.0))
+	_sperre(v3(p, y + 1.0), Vector3(0.3, 2.4, 0.3), rot, parent)
+
+## Blaue Bank mit zwei Blumenkübeln am Dorfplatz
+func bank(p: Vector2, parent: Node3D) -> void:
+	var o := (w.nearest_road(p) - p).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x, p.y)
+	var blue := w.mat(Color("#2F5F9E"), true)
+	b.box(blue, v3(p, y + 0.46), Vector3(1.9, 0.09, 0.5), rot)
+	b.box(blue, v3(p - o * 0.26, y + 0.82), Vector3(1.9, 0.42, 0.07), rot)
+	for k in [-0.8, 0.8]:
+		b.box(blue, v3(p + u * k, y + 0.2), Vector3(0.09, 0.5, 0.46), rot)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for k in [-1.9, 1.9]:
+		var q: Vector2 = p + u * k
+		b.box(w.mat(Color("#B9B4A6"), true), v3(q, y + 0.26), Vector3(0.9, 0.62, 0.9), rot)
+		_blumen(q, y + 0.6, rng)
+	_sperre(v3(p, y + 0.5), Vector3(4.6, 1.2, 0.8), rot, parent)
+
+## Ehrenmal am Kirchturm: Pyramide aus groben Natursteinen mit drei Bogentafeln
+func ehrenmal(p: Vector2, von: Vector2, parent: Node3D) -> void:
+	var o := (von - p).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x, p.y)
+	for q in [u * 1.6 + o, u * -1.6 + o]:
+		y = minf(y, w.terrain.surface(p.x + q.x, p.y + q.y))
+	var stone := w.tex("bruchstein", 1.7)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1920
+	b.box(stone, v3(p + o * 0.5, y), Vector3(4.6, 0.5, 2.9), rot, Color("#CFC7B4"))
+	b.box(stone, v3(p + o * 0.3, y + 0.2), Vector3(4.0, 0.6, 2.3), rot, Color("#CFC7B4"))
+	for k in range(9):
+		var t := k / 9.0
+		var wd := lerpf(3.3, 0.8, pow(t, 0.72))
+		b.box(stone, v3(p + u * rng.randf_range(-0.06, 0.06), y + 0.8 + k * 0.52), Vector3(wd, 0.6, wd * 0.52), rot + rng.randf_range(-0.05, 0.05), Color("#B9AE98").lerp(Color("#E3D9C2"), rng.randf()))
+	var front := p + o * 0.89
+	b.box(w.mat(Color("#D8CBAE"), true), v3(front, y + 1.55), Vector3(2.3, 1.5, 0.16), rot)
+	for k in [-0.68, 0.0, 0.68]:
+		var hgt := 1.1 if k == 0.0 else 0.92
+		b.box(w.mat(Color("#4B5148"), true), v3(front + u * k + o * 0.09, y + 0.95 + hgt * 0.5), Vector3(0.5, hgt, 0.05), rot)
+	_sperre(v3(p + o * 0.3, y + 1.0), Vector3(4.0, 3.0, 2.2), rot, parent)
+
+## Bergmann aus Bronze, der einen Fels anbohrt (Denkmal am Dorfplatz)
+func bergmann(p: Vector2, zu: Vector2, parent: Node3D) -> void:
+	var o := (zu - p).normalized()           # Blickrichtung, dort steht der Fels
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(o.y, o.x)
+	var y := w.terrain.surface(p.x, p.y)
+	var bronze := w.mat(Color("#4E5B5E"), true)
+	var hell := w.mat(Color("#66767A"), true)
+	_fels(v3(p, y - 0.2), 1.25, 0.46, Color("#8E877A"))
+	var f := p + o * 1.9
+	_fels(v3(f, y - 0.2), 1.05, 2.9, Color("#8E877A"))
+	var g := y + 0.24
+	for s in [-1.0, 1.0]:                    # Schrittstellung
+		b.box(bronze, v3(p + u * 0.14 * s + o * 0.2 * s, g + 0.25), Vector3(0.2, 0.5, 0.18), rot)
+		b.box(bronze, v3(p + u * 0.13 * s + o * 0.1 * s, g + 0.68), Vector3(0.23, 0.48, 0.21), rot)
+		b.box(hell, v3(p + u * 0.14 * s + o * (0.2 * s + 0.07), g + 0.05), Vector3(0.36, 0.13, 0.2), rot)
+		b.box(hell, v3(p + u * 0.29 * s + o * 0.16, g + 1.32), Vector3(0.36, 0.17, 0.16), rot)
+		b.box(hell, v3(p + u * 0.2 * s + o * 0.46, g + 1.27), Vector3(0.36, 0.14, 0.14), rot + 0.3 * s)
+	b.box(hell, v3(p + o * 0.03, g + 1.18), Vector3(0.32, 0.66, 0.5), rot)
+	b.box(bronze, v3(p + o * 0.12, g + 1.63), Vector3(0.24, 0.27, 0.21), rot)
+	b.box(hell, v3(p + o * 0.12, g + 1.8), Vector3(0.38, 0.1, 0.32), rot)
+	b.box(hell, v3(p + o * 0.1, g + 1.87), Vector3(0.26, 0.09, 0.24), rot)
+	b.box(bronze, v3(p + o * 0.72, g + 1.24), Vector3(0.6, 0.17, 0.17), rot)
+	b.box(hell, v3(p + o * 1.2, g + 1.24), Vector3(0.6, 0.06, 0.06), rot)
+	b.box(bronze, v3(p + o * 0.6, g + 0.6), Vector3(0.09, 1.2, 0.09), rot)
+	_sperre(v3(p + o * 0.95, y + 1.0), Vector3(3.5, 2.4, 1.5), rot, parent)
+
+## Unregelmäßiger Felsblock mit flacher Kuppe
+func _fels(c: Vector3, r: float, h: float, col: Color) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(c)
+	var rows := []
+	for t in [[0.0, 1.0], [0.35, 0.95], [0.7, 0.72], [1.0, 0.38]]:
+		var row := []
+		for k in range(8):
+			var a := TAU * (k + 0.5 * (rows.size() % 2)) / 8.0
+			row.append(c + Vector3(cos(a), 0, sin(a)) * r * t[1] * rng.randf_range(0.82, 1.12) + Vector3.UP * h * t[0] * rng.randf_range(0.93, 1.04))
+		rows.append(row)
+	for i in range(3):
+		for k in range(8):
+			var n := (k + 1) % 8
+			var o: Vector3 = (rows[i][k] + rows[i][n]) * 0.5 - c
+			o.y = 0.2
+			var m := w.mat(col.darkened(rng.randf_range(0.0, 0.2)), true)
+			b.tri(m, rows[i][k], rows[i][n], rows[i + 1][n], o)
+			b.tri(m, rows[i][k], rows[i + 1][n], rows[i + 1][k], o)
+	for k in range(1, 7):
+		b.tri(w.mat(col, true), rows[3][0], rows[3][k], rows[3][k + 1], Vector3.UP)
+
+## Mühlrad der Alten Mühle, dreht sich nicht. o = von der Hauswand weg
+func muehlrad(p: Vector2, haus: Vector2, parent: Node3D) -> void:
+	var o := (p - haus).normalized()
+	var u := Vector2(-o.y, o.x)
+	var r := 1.75
+	var y := w.terrain.surface(p.x, p.y) + r - 0.35
+	var wood := w.mat(Color("#4A362A"), true)
+	var pale := w.mat(Color("#6A4A36"), true)
+	var c := v3(p, y)
+	var on := v3(o, 0.0)
+	var n := 16
+	for s in [-0.45, 0.45]:
+		for k in range(n):
+			var a := TAU * k / n
+			var e := TAU * (k + 1) / n
+			var da := v3(u, 0.0) * cos(a) + Vector3.UP * sin(a)
+			var de := v3(u, 0.0) * cos(e) + Vector3.UP * sin(e)
+			for f in [1.0, -1.0]:
+				b.quad(wood, c + on * s + da * (r - 0.3), c + on * s + de * (r - 0.3), c + on * s + de * r, c + on * s + da * r, on * f)
+			if k % 2 == 0:
+				var q := on.cross(da) * 0.07
+				for f in [1.0, -1.0]:
+					b.quad(pale, c + on * s - q, c + on * s + q, c + on * s + da * (r - 0.2) + q, c + on * s + da * (r - 0.2) - q, on * f)
+	for k in range(n):                       # Schaufeln
+		var a := TAU * k / n
+		var da := v3(u, 0.0) * cos(a) + Vector3.UP * sin(a)
+		var t := on.cross(da)
+		for f in [1.0, -1.0]:
+			b.quad(pale, c - on * 0.45 + da * (r - 0.36), c + on * 0.45 + da * (r - 0.36), c + on * 0.45 + da * (r + 0.05), c - on * 0.45 + da * (r + 0.05), t * f)
+	b.box(wood, c - on * 0.2, Vector3(1.7, 0.26, 0.26), -atan2(o.y, o.x))
+	for s in [-1.0, 1.0]:                    # Steinlager
+		b.box(w.tex("bruchstein", 3.0), v3(p + o * 0.75 * s, y - 0.95), Vector3(0.4, 1.6, 0.8), -atan2(o.y, o.x), SANDSTEIN)
+	_sperre(v3(p, y - 0.4), Vector3(1.5, 3.2, 3.6), -atan2(o.y, o.x), parent)
+
+## Schild an zwei Pfosten, zur Straße gedreht
+func schild(p: Vector2, text: String, parent: Node3D) -> void:
+	var o := (w.nearest_road(p) - p).normalized()
+	var u := Vector2(-o.y, o.x)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x, p.y)
+	for k in [-1.0, 1.0]:
+		b.box(w.mat(Color("#4A322A"), true), v3(p + u * k, y + 1.25), Vector3(0.12, 2.7, 0.12), rot)
+	b.box(w.mat(Color("#4A322A"), true), v3(p, y + 2.2), Vector3(2.4, 0.78, 0.08), rot)
+	b.box(w.mat(Color("#FAF9F6"), false), v3(p + o * 0.03, y + 2.2), Vector3(2.26, 0.66, 0.06), rot)
+	_schrift(text, v3(p + o * 0.07, y + 2.2), o, 72, Color("#7A2B30"), parent)
+	_sperre(v3(p, y + 1.0), Vector3(2.4, 2.4, 0.3), rot, parent)
+
+## Stützmauer aus Sandstein mit Holzzaun, hält den Hang neben der Straße
+func stuetzmauer(pts: Array, parent: Node3D) -> void:
+	var cap := w.mat(Color("#CDBB98"), true)
+	var wood := w.mat(Color("#5A4238"), true)
+	for i in range(pts.size() - 1):
+		var a := Vector2(pts[i][0], pts[i][1])
+		var e := Vector2(pts[i + 1][0], pts[i + 1][1])
+		var n := maxi(1, ceili(a.distance_to(e) / 4.0))
+		for k in range(n):
+			var p := a.lerp(e, float(k) / n)
+			var q := a.lerp(e, float(k + 1) / n)
+			var m := (p + q) * 0.5
+			var o := (w.nearest_road(m) - m).normalized()
+			var y := w.terrain.surface(m.x, m.y)
+			var top := maxf(y + 1.5, w.terrain.surface(m.x - o.x * 2.0, m.y - o.y * 2.0) + 0.35)
+			var u := (q - p).normalized()
+			var rot := -atan2(u.y, u.x)
+			var ln := p.distance_to(q) + 0.12
+			b.box(w.tex("bruchstein", 3.0), v3(m, (y - 0.8 + top) * 0.5), Vector3(ln, top - y + 0.8, 0.5), rot, SANDSTEIN)
+			b.box(cap, v3(m, top + 0.05), Vector3(ln, 0.12, 0.62), rot)
+			b.box(wood, v3(p, top + 0.55), Vector3(0.1, 0.95, 0.1), rot)
+			for h in [0.35, 0.65, 0.95]:
+				b.box(wood, v3(m + o * 0.06, top + h), Vector3(ln, 0.13, 0.04), rot)
+			_sperre(v3(m, (y + top) * 0.5 + 0.5), Vector3(ln, top - y + 1.6, 0.6), rot, parent)
 
 ## Hält die Figur auf, nicht die Kamera
 func _sperre(at: Vector3, size: Vector3, rot: float, parent: Node3D) -> void:

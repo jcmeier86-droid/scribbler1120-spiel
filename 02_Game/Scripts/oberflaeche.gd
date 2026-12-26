@@ -248,7 +248,7 @@ func _build_title() -> void:
 	leiten.pressed.connect(func(): quiz_pressed.emit(true))
 	quiz.add_child(leiten)
 	var c := _text(12, Color("#6B6A65"))
-	c.text = "Karte: © OpenStreetMap-Mitwirkende, Overture Maps, Microsoft, HVBG  ·  Höhen: Copernicus DEM GLO-30, © DLR/Airbus, EU/ESA; SRTM, NASA"
+	c.text = "Gelände, Häuser und Bäume: Geobasisdaten HVBG, Open Data  ·  Straßen, Bäche, Wald: © OpenStreetMap-Mitwirkende, Overture Maps"
 	v.add_child(c)
 
 func show_title(has_save: bool) -> void:

@@ -6,7 +6,8 @@ extends RefCounted
 const GREENS := ["#6F9A4E", "#5C8A48", "#84A656", "#4E7D4A", "#97AD5C", "#6E9458"]
 
 const GRID := 60.0            # Kantenlänge der Gebiete in Metern
-const NEAR := 95.0            # bis hier volle Baumkronen
+const HOEHE := 6.8           # Höhe eines Baums in Größe 1
+const NEAR := 75.0            # bis hier volle Baumkronen
 
 var w: WorldBuilder
 var _crowns: Array[ArrayMesh] = []
@@ -122,7 +123,7 @@ func flush(parent: Node3D) -> void:
 		for e in _inst[k]:
 			all.append(e)
 	_multi(_far, all, w.tex("laub", 0.0, false, {"shade_floor": 0.55, "hatch_strength": 0.0, "watercolor": 0.1}), parent, false, NEAR, 0.0)
-	_multi(_bush, _bushes, leaf, parent, true, 0.0, 120.0)
+	_multi(_bush, _bushes, leaf, parent, true, 0.0, 90.0)
 	var wood := []
 	for t in _wood:
 		wood.append([t, Color.WHITE])

@@ -131,49 +131,59 @@ func mat_ex(color: Color, params: Dictionary, outline := true) -> ShaderMaterial
 	return m
 
 # ---------------------------------------------------------------- Straßen und Wasser
-## Straßen- oder Bachband: folgt dem Gelände, Knicke auf Gehrung, runde Enden. Mit solid entsteht eine Lauffläche.
-func _strip(batch: Batch, points: Array, width: float, lift: float, m: Material, solid := false) -> void:
-	var pts: Array[Vector2] = []
-	for i in range(points.size() - 1):
-		var a := Vector2(points[i][0], points[i][1])
-		var b := Vector2(points[i + 1][0], points[i + 1][1])
-		var steps := maxi(1, ceili(a.distance_to(b) / 3.0))
-		for s in range(steps):
-			pts.append(a.lerp(b, float(s) / steps))
-	pts.append(Vector2(points[-1][0], points[-1][1]))
-	var left: Array[Vector3] = []
-	var right: Array[Vector3] = []
-	for i in range(pts.size()):
-		var d0 := (pts[i] - pts[maxi(i - 1, 0)]).normalized()
-		var d1 := (pts[mini(i + 1, pts.size() - 1)] - pts[i]).normalized()
-		if i == 0:
-			d0 = d1
-		elif i == pts.size() - 1:
-			d1 = d0
-		var d := (d0 + d1).normalized()
-		var nrm := Vector2(-d.y, d.x) * width * 0.5 / maxf(d.dot(d0), 0.6)
-		left.append(_on_ground(pts[i] + nrm, lift))
-		right.append(_on_ground(pts[i] - nrm, lift))
-	for i in range(pts.size() - 1):
-		_road_tri(batch, m, left[i], right[i], right[i + 1], solid)
-		_road_tri(batch, m, left[i], right[i + 1], left[i + 1], solid)
-	for e in [pts[0], pts[-1]]:
-		var mid := _on_ground(e, lift - 0.01)
-		for k in range(8):
-			var o0 := Vector2.from_angle(TAU * k / 8.0) * width * 0.5
-			var o1 := Vector2.from_angle(TAU * (k + 1) / 8.0) * width * 0.5
-			_road_tri(batch, m, mid, _on_ground(e + o1, lift - 0.01), _on_ground(e + o0, lift - 0.01), solid)
+## Fertige Flächen aus tools/strassen.py: [Kachel, Weltmeter, Farbe, Höhe über dem Boden, Sichtweite (0 = unbegrenzt)].
+## Sie sind an den Maschen des Geländes zerschnitten und liegen daher überall genau auf.
+const LAGEN := {
+	"ufer": ["bruchstein", 1.8, Color.WHITE, 0.03, 0.0],
+	"wasser": ["wasser", 5.0, Color.WHITE, 0.05, 0.0],
+	"saum": ["", 0.0, Color("#A5AB66"), 0.02, 130.0],
+	"feldweg": ["", 0.0, Color("#C9B188"), 0.04, 0.0],
+	"fahrbahn": ["pflaster", 3.0, Color.WHITE, 0.05, 0.0],
+	"rinne": ["bruchstein", 2.2, Color.WHITE, 0.07, 170.0],
+	"gehweg": ["putz_glatt", 2.5, Color("#CFCABF"), 0.17, 0.0],
+	"bord": ["", 0.0, Color("#DAD4C6"), 0.18, 170.0],
+}
+const BEGEHBAR := ["fahrbahn", "gehweg", "bord"]
 
-func _on_ground(p: Vector2, lift: float) -> Vector3:
-	return Vector3(p.x, terrain.surface(p.x, p.y) + lift, p.y)
+static func _zahlen(packed: Array) -> PackedInt32Array:
+	return Marshalls.base64_to_raw(packed[1]).decompress(int(packed[0]), FileAccess.COMPRESSION_DEFLATE).to_int32_array()
 
-func _road_tri(batch: Batch, m: Material, a: Vector3, b: Vector3, c: Vector3, solid: bool) -> void:
-	batch.tri(m, a, b, c, Vector3.UP)
-	if solid:
-		var key := Vector2i(floori(a.x / Batch.CELL), floori(a.z / Batch.CELL))
-		if not _road_faces.has(key):
-			_road_faces[key] = PackedVector3Array()
-		_road_faces[key].append_array([a, b, c])
+func _lage(batch: Batch, name: String, d: Dictionary) -> void:
+	var art: Array = LAGEN[name]
+	var m: Material = mat_ex(art[2], {}, false) if art[0] == "" else tex(art[0], art[1], false)
+	var tint: Color = Color.WHITE if art[0] == "" else art[2]
+	var solid: bool = name in BEGEHBAR
+	var p := _zahlen(d["p"])
+	var v := PackedVector3Array()
+	v.resize(p.size() / 2)
+	for i in range(v.size()):
+		var x := p[i * 2] * 0.01
+		var z := p[i * 2 + 1] * 0.01
+		v[i] = Vector3(x, terrain.surface(x, z) + art[3], z)
+	var idx := _zahlen(d["i"])
+	var no_uv := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+	for i in range(0, idx.size(), 3):
+		var a := v[idx[i]]
+		var b := v[idx[i + 1]]
+		var c := v[idx[i + 2]]
+		batch.tri(m, a, b, c, Vector3.UP, no_uv, tint)
+		if solid:
+			var key := Vector2i(floori(a.x / Batch.CELL), floori(a.z / Batch.CELL))
+			if not _road_faces.has(key):
+				_road_faces[key] = PackedVector3Array()
+			_road_faces[key].append_array([a, b, c])
+	if not d.has("k"):
+		return
+	# freie Kanten bis in den Boden ziehen: Bordstein statt schwebender Platte
+	var down := Vector3.DOWN * (float(art[3]) + 0.12)
+	var k := _zahlen(d["k"])
+	var side := tint.darkened(0.45)
+	for i in range(0, k.size(), 2):
+		var a := v[k[i]]
+		var b := v[k[i + 1]]
+		var out := Vector3(b.z - a.z, 0, a.x - b.x)
+		batch.tri(m, a, b, b + down, out, no_uv, side)
+		batch.tri(m, a, b + down, a + down, out, no_uv, side)
 
 var court := Vector2.ZERO        # Hof des Burgguts
 var _road_segs: Array = []
@@ -182,7 +192,7 @@ var _road_faces := {}
 var _brook: Array = []
 const SUCH := 30.0
 
-func build_roads(roads: Array, water: Array) -> void:
+func build_roads(roads: Array, water: Array, belag: Dictionary) -> void:
 	for r in roads:
 		var pts: Array = r["points"]
 		for i in range(pts.size() - 1):
@@ -200,20 +210,16 @@ func build_roads(roads: Array, water: Array) -> void:
 	var node := Node3D.new()
 	node.name = "Strassen"
 	root.add_child(node)
-	var batch := Batch.new()
 	for w in water:
 		for i in range(w["points"].size() - 1):
 			_brook.append([Vector2(w["points"][i][0], w["points"][i][1]), Vector2(w["points"][i + 1][0], w["points"][i + 1][1])])
-		_strip(batch, w["points"], 4.2, 0.16, tex("bruchstein", 1.8, false))
-		_strip(batch, w["points"], 3.0, 0.28, tex("wasser", 5.0, false))
-	for r in roads:
-		var wd: float = r["width"]
-		if r.get("feldweg", false):
-			_strip(batch, r["points"], wd, 0.22, mat_ex(Color("#C9B188"), {"watercolor": 0.25}, false))
-			continue
-		_strip(batch, r["points"], wd + 1.2, 0.3, tex("bruchstein", 2.2, false))  # Randsteine
-		_strip(batch, r["points"], wd, 0.5, tex("pflaster", 3.0, false), true)  # Kopfsteinpflaster
-	batch.flush(node, false)
+	var fern := Batch.new()
+	var nah := Batch.new()
+	for name in LAGEN:
+		if belag.has(name):
+			_lage(nah if LAGEN[name][4] > 0.0 else fern, name, belag[name])
+	fern.flush(node, false)
+	nah.flush(node, false, 0.0, 170.0)
 	for key in _road_faces:
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
@@ -234,6 +240,7 @@ func build_buildings(list: Array) -> void:
 	var batch := Batch.new()
 	var far := Batch.new()
 	var haus := Haus.new(self, batch, far)
+	var echt := Echthaus.new(self, batch, far)
 	for b in list:
 		if b["id"] == "kirche":
 			var tower := Batch.new()             # die Kirche bleibt von überall zu sehen
@@ -243,7 +250,10 @@ func build_buildings(list: Array) -> void:
 			church_wall = k.wall_n
 			tower.flush(node)
 		else:
-			haus.build(b, node)
+			if b.has("waende"):
+				echt.build(b, node)
+			else:
+				haus.build(b, node)
 			_facade(b, node)
 	batch.flush(node, true, 0.0, 200.0)
 	far.flush(node, false, 125.0, 0.0)      # ferne Häuser vereinfacht und ohne Kontur
@@ -273,28 +283,31 @@ func _facade(b: Dictionary, node: Node3D) -> void:
 func remember_houses(list: Array) -> void:
 	_houses.clear()
 	for b in list:
-		var f: Array = b["footprint"]
-		var p0 := Vector2(f[0][0], f[0][1])
-		var p1 := Vector2(f[1][0], f[1][1])
-		var p2 := Vector2(f[2][0], f[2][1])
-		var c := (p0 + p2) * 0.5
-		var rad := p0.distance_to(p2) * 0.5 + 4.5
-		for ix in range(floori((c.x - rad) / SUCH), floori((c.x + rad) / SUCH) + 1):
-			for iz in range(floori((c.y - rad) / SUCH), floori((c.y + rad) / SUCH) + 1):
+		var ring := PackedVector2Array()
+		var box := Rect2(b["footprint"][0][0], b["footprint"][0][1], 0, 0)
+		for p in b["footprint"]:
+			ring.append(Vector2(p[0], p[1]))
+			box = box.expand(ring[-1])
+		box = box.grow(4.5)
+		for ix in range(floori(box.position.x / SUCH), floori(box.end.x / SUCH) + 1):
+			for iz in range(floori(box.position.y / SUCH), floori(box.end.y / SUCH) + 1):
 				var key := Vector2i(ix, iz)
 				if not _house_cells.has(key):
 					_house_cells[key] = []
 				_house_cells[key].append(_houses.size())
-		_houses.append([c, (p1 - p0).normalized(), p0.distance_to(p1) * 0.5, p1.distance_to(p2) * 0.5])
+		_houses.append([box, ring])
 
 ## gap höchstens 4,5 m
 func in_house(p: Vector2, gap: float) -> bool:
 	for i in _house_cells.get(Vector2i((p / SUCH).floor()), []):
-		var h: Array = _houses[i]
-		var d: Vector2 = p - h[0]
-		var u: Vector2 = h[1]
-		if absf(d.dot(u)) < h[2] + gap and absf(d.dot(Vector2(-u.y, u.x))) < h[3] + gap:
+		if not _houses[i][0].has_point(p):
+			continue
+		var ring: PackedVector2Array = _houses[i][1]
+		if Geometry2D.is_point_in_polygon(p, ring):
 			return true
+		for k in range(ring.size()):
+			if _dist_seg(p, ring[k], ring[(k + 1) % ring.size()]) < gap:
+				return true
 	return false
 
 ## Nächster Punkt auf einer Straße (bis etwa 70 m)
@@ -362,41 +375,27 @@ func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
 	return p.distance_to(a + ab * t)
 
-## areas: [Rechteck, Anzahl, größter Abstand zur Straße]
-## fixed: einzelne Bäume an festen Stellen [x, z]
-func build_trees(areas: Array, keep_free: Array, woods: Array, fixed: Array) -> void:
+## spots: gemessene Bäume und Büsche als [x, z, Höhe], keep_free: [x, z, Radius]
+func build_trees(spots: Array, keep_free: Array, woods: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
 	var node := Node3D.new()
 	node.name = "Baeume"
 	root.add_child(node)
 	var trees := Baeume.new(self)
-	for area in areas:
-		var box: Rect2 = area[0]
-		var placed := 0
-		var tries := 0
-		while placed < area[1] and tries < area[1] * 12:
-			tries += 1
-			var p := Vector2(rng.randf_range(box.position.x, box.end.x), rng.randf_range(box.position.y, box.end.y))
-			var big := rng.randf() < 0.62
-			var rd := road_distance(p)
-			if rd < 5.5 or rd > area[2] or in_house(p, 2.2 if big else 0.6):
-				continue
-			var ok := true
-			for f in keep_free:
-				if p.distance_to(Vector2(f[0], f[1])) < (f[2] if f.size() > 2 else 8.0):
-					ok = false
-					break
-			if not ok or in_water(p, 3.7):
-				continue
-			placed += 1
-			if big:
-				trees.tree(p, rng.randf_range(0.85, 1.4), rng, node)
-			else:
-				for k in range(rng.randi_range(1, 3)):
-					trees.bush(p + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 1.2, rng.randf_range(0.7, 1.2), rng)
-	for p in fixed:
-		trees.tree(Vector2(p[0], p[1]), rng.randf_range(0.62, 0.8), rng, node)
+	for t in spots:
+		var p := Vector2(t[0], t[1])
+		var ok := not in_house(p, 0.8)
+		for f in keep_free:
+			if p.distance_to(Vector2(f[0], f[1])) < (f[2] if f.size() > 2 else 4.0):
+				ok = false
+				break
+		if not ok:
+			continue
+		if t[2] > 3.6:
+			trees.tree(p, clampf(t[2] / Baeume.HOEHE, 0.55, 2.6), rng, node)
+		else:
+			trees.bush(p, clampf(t[2] / 1.7, 0.7, 1.5), rng)
 	trees.flush(node)
 	trees.forest(node, woods)
 
