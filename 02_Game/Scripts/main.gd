@@ -39,6 +39,8 @@ var talk: Array = []             # noch offene Seiten: {"text": …} oder {"quiz
 var talk_station: Dictionary = {}
 var tried: Array = []
 var persist := true
+var lauf: Laufquiz
+var persist_pause := false       # im Laufquiz bleibt der Spielstand unberührt
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(AREA_FILE))
@@ -65,6 +67,9 @@ func _ready() -> void:
 		persist = false
 	add_child(leistung)
 	leistung.setup(sonne, _handy())
+	lauf = Laufquiz.new()
+	add_child(lauf)
+	lauf.setup(self)
 	_load()
 	_update_hud()
 	ui.show_title(not solved.is_empty() or not feathers.is_empty())
@@ -205,6 +210,11 @@ func _debug_args() -> void:
 		if a.begins_with("--geh="):
 			var g := a.substr(6).split(",")
 			player.touch_move = Vector2(float(g[0]), float(g[1]))
+		if a == "--laufquiz" or a == "--leiter":
+			lauf.beginnen(a == "--leiter")
+		if a == "--quiztest":
+			await _quiztest()
+			get_tree().quit()
 		if a == "--read":
 			await get_tree().create_timer(0.5).timeout
 			_interact()
@@ -225,6 +235,26 @@ func _debug_args() -> void:
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [parts[0], f[0]])
 			print("Zeichenaufrufe: ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "  Dreiecke: ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 			get_tree().quit()
+
+## Laufquiz im Zeitraffer: als Spielleiter alle Runden durchspielen
+func _quiztest() -> void:
+	seed(1)
+	lauf.beginnen(true)
+	var ok := true
+	while lauf.aktiv:
+		var sicher := 0
+		while lauf.phase != "tafel" and sicher < 20000:
+			lauf._process(0.1)
+			sicher += 1
+		var da := lauf.teilnehmer.filter(func(t): return t["da"]).size()
+		print("Runde ", lauf.runde, ": ", lauf.ziel["id"], "  Richtzeit ", roundi(lauf.richtzeit), " s, angekommen ", da, "/", lauf.teilnehmer.size(), "  ", lauf.teilnehmer.map(func(t): return "%s %d s %d P" % [t["name"], roundi(t["zeit"]), t["punkte"]]))
+		ok = ok and da == lauf.teilnehmer.size()
+		lauf.weiter()
+	# jedes Ziel muss über das Wegenetz erreichbar sein
+	for s in data["stations"]:
+		var w: PackedVector2Array = lauf.netz.weg(Vector2(data["start"][0], data["start"][1]), Laufquiz._pos(s))
+		print("  ", s["id"], " ", roundi(Strassennetz.laenge(w)), " m, Luftlinie ", roundi(w[0].distance_to(w[w.size() - 1])), " m")
+	print("Laufquiz-Test: ", "bestanden" if ok else "NICHT bestanden")
 
 ## Spielt alle Geschichten einmal durch (erst falsch, dann richtig antworten) und prüft den Schluss.
 func _selftest() -> void:
@@ -356,8 +386,9 @@ func _ui() -> void:
 	ui = Oberflaeche.new()
 	layer.add_child(ui)
 	ui.start_pressed.connect(_start)
-	ui.next_pressed.connect(_next_page)
-	ui.answer_pressed.connect(_answer)
+	ui.quiz_pressed.connect(func(leiter: bool): lauf.beginnen(leiter))
+	ui.next_pressed.connect(func(): lauf.weiter() if lauf.aktiv else _next_page())
+	ui.answer_pressed.connect(func(i: int): lauf.antworten(i) if lauf.aktiv else _answer(i))
 	ui.read_pressed.connect(_interact)
 	ui.jump_pressed.connect(func(): player.request_jump())
 	ui.reread_pressed.connect(_reread)
@@ -398,7 +429,7 @@ func _start(fresh: bool) -> void:
 	_refresh_near()
 
 func _on_feather(body: Node, i: int) -> void:
-	if body != player or not playing or feathers.has(i):
+	if body != player or not playing or feathers.has(i) or lauf.aktiv:
 		return
 	feathers[i] = true
 	builder.feathers[i].visible = false
@@ -419,7 +450,7 @@ func _on_station_exit(body: Node, s: Area3D) -> void:
 		_refresh_near()
 
 func _refresh_near() -> void:
-	ui.read_btn.visible = playing and near_station != null and not ui.dialog.visible
+	ui.read_btn.visible = playing and near_station != null and not ui.dialog.visible and not lauf.aktiv
 	if near_station:
 		ui.read_btn.text = "Läuten" if _finale_here() else "Lesen"
 
@@ -427,7 +458,9 @@ func _finale_here() -> bool:
 	return near_station != null and near_station.get_meta("station")["id"] == "kirche" and solved.size() == builder.stations.size()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact"):
+	if lauf.aktiv:
+		_touch(event)
+	elif event.is_action_pressed("interact"):
 		if not playing:
 			_start(false)
 		else:
@@ -438,7 +471,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			k = event.keycode - KEY_KP_1
 		if k >= 0 and k < ui.d_buttons.get_child_count() and not k in tried:
 			_answer(k)
-	if playing:
+	if playing and not lauf.aktiv:
 		_touch(event)
 
 func _interact() -> void:
@@ -514,9 +547,21 @@ func _reread(id: String) -> void:
 		if s["id"] == id:
 			_open_station(s)
 
+func zurueck_zum_titel() -> void:
+	playing = false
+	persist_pause = false
+	near_station = null
+	for i in range(builder.feathers.size()):
+		builder.feathers[i].visible = not feathers.has(i)
+	ui.close_dialog()
+	player.input_locked = true
+	_place(Vector2(data["start"][0], data["start"][1]), data.get("start_yaw", 0.0))
+	_update_hud()
+	ui.show_title(not solved.is_empty() or not feathers.is_empty())
+
 # ---------------------------------------------------------------- Spielstand
 func _save() -> void:
-	if not persist:
+	if not persist or persist_pause:
 		return
 	var f := FileAccess.open(SAVE_FILE, FileAccess.WRITE)
 	if f:
@@ -588,6 +633,8 @@ func _process(delta: float) -> void:
 			f.rotation.y += delta * 2.0
 	for r in builder.rotors:
 		r.rotation.z -= delta * 0.7
+	if lauf.aktiv:
+		return
 	var goal := _next_goal()
 	for s in builder.stations:
 		var m: Label3D = s.get_node("Marker")

@@ -10,6 +10,7 @@ signal read_pressed
 signal jump_pressed
 signal reread_pressed(id: String)
 signal sound_toggled(on: bool)
+signal quiz_pressed(leiter: bool)
 
 const F_HEAD := preload("res://02_Game/UI/fonts/Fraunces-600.woff2")
 const F_TEXT := preload("res://02_Game/UI/fonts/Inter-400.woff2")
@@ -107,6 +108,8 @@ func layout() -> void:
 		title_card.custom_minimum_size.x = 440.0
 		title_card.offset_left = -s.x * 0.5 + 28.0
 		title_card.offset_right = title_card.offset_left + 440.0
+	# wenig Höhe: Tastenhilfe weglassen, damit alles aufs Blatt passt
+	title_card.find_child("Hilfe", true, false).visible = portrait or s.y > 760.0
 	_fit = 6
 	kompass.offset_top = 128.0 if portrait else 18.0
 	inkwell.scale = Vector2.ONE * (0.8 if portrait else 1.0)
@@ -218,6 +221,7 @@ func _build_title() -> void:
 	v.add_child(t)
 	var k := _text(17, Color("#6B6A65"))
 	k.text = "Laufen: Joystick oder Pfeiltasten  ·  Umsehen: wischen oder Q und E  ·  Springen: Hopp! oder Leertaste"
+	k.name = "Hilfe"
 	v.add_child(k)
 	var row := HBoxContainer.new()
 	row.name = "Knoepfe"
@@ -234,6 +238,15 @@ func _build_title() -> void:
 	again.visible = false
 	again.pressed.connect(func(): start_pressed.emit(true))
 	row.add_child(again)
+	var quiz := HBoxContainer.new()
+	quiz.add_theme_constant_override("separation", 12)
+	v.add_child(quiz)
+	var lauf := _flat("Laufquiz üben", false)
+	lauf.pressed.connect(func(): quiz_pressed.emit(false))
+	quiz.add_child(lauf)
+	var leiten := _flat("Als Spielleiter zuschauen", false)
+	leiten.pressed.connect(func(): quiz_pressed.emit(true))
+	quiz.add_child(leiten)
 	var c := _text(12, Color("#6B6A65"))
 	c.text = "Karte: © OpenStreetMap-Mitwirkende, Overture Maps, Microsoft, HVBG  ·  Höhen: Copernicus DEM GLO-30, © DLR/Airbus, EU/ESA; SRTM, NASA"
 	v.add_child(c)

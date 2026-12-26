@@ -1,16 +1,13 @@
 class_name Player
 extends CharacterBody3D
 ## Der Schreiberling: freie 360°-Bewegung relativ zur Kamera, Springen, Kamera hinter der Schulter.
-## Die gezeichnete Rückansicht aus dem Charakterbogen geht als Legetrick-Figur (figur.gdshader).
+## Gezeigt wird die Werkstatt-Figur (schreiberling_figur.gd), die sich rundum dreht.
 ## Liegt unter 01_Character/Schreiberling/Export/schreiberling.glb ein animiertes 3D-Modell,
 ## wird es stattdessen verwendet (Animationen: "Idle", "Walk", "Jump" – z. B. aus Mixamo).
 
 signal step_taken
 
 const MODEL_PATH := "res://01_Character/Schreiberling/Export/schreiberling.glb"
-const SPRITE := preload("res://02_Game/UI/bilder/schreiberling_rueck.png")
-const FIGUR := preload("res://02_Game/Shaders/figur.gdshader")
-const HEIGHT := 1.95
 const LOOK := Vector3(0, 1.75, 0)
 
 @export var speed := 6.2
@@ -26,11 +23,9 @@ var cam_yaw := 0.0
 var cam_hold := 0.0                   # solange > 0, dreht die Kamera nicht von selbst nach
 var _jump_request := false
 var _visual: Node3D
-var _figur: ShaderMaterial
+var _figur: SchreiberlingFigur
 var _anim: AnimationPlayer
-var _walk_t := 0.0
-var _gang := 0.0
-var _flip := 1.0
+var _letzter_schritt := 0
 var _shadow: MeshInstance3D
 var cam_pivot: Node3D
 var spring: SpringArm3D
@@ -57,19 +52,9 @@ func _setup_visual() -> void:
 		add_child(_visual)
 		_anim = _visual.find_child("AnimationPlayer", true, false)
 	else:
-		var quad := QuadMesh.new()
-		quad.size = Vector2(HEIGHT * SPRITE.get_width() / SPRITE.get_height(), HEIGHT)
-		quad.center_offset = Vector3(0, HEIGHT * 0.5, 0)
-		_figur = ShaderMaterial.new()
-		_figur.shader = FIGUR
-		_figur.set_shader_parameter("figur", SPRITE)
-		var mi := MeshInstance3D.new()
-		mi.mesh = quad
-		mi.material_override = _figur
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 2.2, 2))
-		add_child(mi)
-		_visual = mi
+		_figur = SchreiberlingFigur.new()
+		add_child(_figur)
+		_visual = _figur
 	# weicher Tuscheschatten unter den Füßen
 	_shadow = MeshInstance3D.new()
 	var disc := PlaneMesh.new()
@@ -117,6 +102,8 @@ func _setup_camera() -> void:
 func snap_camera() -> void:
 	cam_pivot.global_position = global_position + LOOK
 	cam_pivot.rotation.y = cam_yaw
+	if _visual:
+		_visual.rotation.y = cam_yaw
 
 func request_jump() -> void:
 	_jump_request = true
@@ -158,8 +145,6 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 	_jump_request = false
 	move_and_slide()
-	if absf(input.x) > 0.35:
-		_flip = signf(input.x)
 	_animate(delta, dir)
 	cam_pivot.global_position = cam_pivot.global_position.lerp(global_position + LOOK, minf(1.0, delta * 9.0))
 	cam_pivot.rotation.y = lerp_angle(cam_pivot.rotation.y, cam_yaw, minf(1.0, delta * 7.0))
@@ -168,22 +153,14 @@ func _animate(delta: float, dir: Vector3) -> void:
 	var v := Vector2(velocity.x, velocity.z).length()
 	var moving := v > 0.5
 	_shadow.visible = is_on_floor()
+	if _visual and dir.length() > 0.1:
+		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 10.0))
 	if _figur:
-		_gang = move_toward(_gang, clampf(v / speed, 0.0, 1.0) if is_on_floor() else 0.0, delta * 6.0)
-		if moving and is_on_floor():
-			var before := floori(_walk_t / PI)
-			_walk_t += delta * v * 1.75
-			if floori(_walk_t / PI) != before:
-				step_taken.emit()
-		_figur.set_shader_parameter("phase", _walk_t)
-		_figur.set_shader_parameter("gang", _gang)
-		_figur.set_shader_parameter("flip", _flip)
-		_figur.set_shader_parameter("sprung", 0.0 if is_on_floor() else 1.0)
-		_visual.position.y = absf(sin(_walk_t)) * 0.05 * _gang
-	elif _visual:
-		if dir.length() > 0.1:
-			_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 10.0))
-		if _anim:
-			var want := "Jump" if not is_on_floor() else ("Walk" if moving else "Idle")
-			if _anim.has_animation(want) and _anim.current_animation != want:
-				_anim.play(want, 0.2)
+		_figur.bewegen(delta, v / speed, v * delta, is_on_floor())
+		if moving and is_on_floor() and _figur.schritt_nummer() != _letzter_schritt:
+			_letzter_schritt = _figur.schritt_nummer()
+			step_taken.emit()
+	elif _anim:
+		var want := "Jump" if not is_on_floor() else ("Walk" if moving else "Idle")
+		if _anim.has_animation(want) and _anim.current_animation != want:
+			_anim.play(want, 0.2)

@@ -32,3 +32,8 @@ Handys starten in einer leichteren Stufe und schalten bei Ruckeln selbst weiter 
 00_Concept (Stil, Referenzen) · 01_Character (Schreiberling) · 02_Game (Szenen, Skripte, Shader) · 03_World (Kartendaten, Fassaden, Werkzeuge) · 04_Documentation
 
 Kartendaten: Lage nach OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL).
+
+## Laufquiz (Übung)
+Vom Titelblatt aus: alle starten am selben Ort, laufen zum Ziel, bekommen Punkte nach Tempo (1–5) und beantworten dort
+eine Frage (+2). Nach fünf Runden steht der König von Adorf fest. „Als Spielleiter zuschauen“ zeigt die Karte mit allen.
+Die Mitspieler steuert bisher der Computer. Test im Zeitraffer: `godot --headless --path . -- --quiztest`
