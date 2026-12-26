@@ -42,6 +42,14 @@ Was von Hand kommt, steht in `dorfmitte.json` und bleibt bei jedem Lauf erhalten
 
 Das Aussehen im Ortskern ist nach Ortsansicht notiert (unter anderem Mapillary, Fotos CC BY-SA 4.0). Fotos selbst liegen nicht im Repo.
 
+### Bis zur Grube und fehlende Häuser (`bis_zur_grube.py`)
+
+`python3 bis_zur_grube.py <ordner mit Overture-GeoJSON> <dorfmitte.json> <lod2.zip>`, vor `amtliche_daten.py`. Ergänzt Straßen, Bäche und Wald bis zur Grube Christiane (Welt: x −1080 bis 960, z −1680 bis 960) und schreibt unter `neubauten` Häuser, die im amtlichen LoD2 noch fehlen (Umrisse aus OpenStreetMap und Microsoft über Overture, Höhe und Dach angenommen). Ausnahmen und Handwerte stehen oben im Werkzeug (`KEIN_HAUS`, `HAND`).
+
+### Schilder, Karte und Testmodus
+
+`schilder` (Text am Standort) und `orte` (Beschriftung der Gesamtkarte) stehen in `dorfmitte.json`. Betriebe tragen bewusst neutrale Namen, echte Firmennamen erst nach Zustimmung. Der Testmodus (`-- --testmodus` oder `?testmodus` in der Adresse) erlaubt Antippen der Karte zum Hinspringen.
+
 ### Straßen (`strassen.py`)
 
 Wird von `amtliche_daten.py` aufgerufen. Das Gelände wird quer zur Fahrbahn waagerecht gelegt und läuft daneben weich aus. Aus den Straßenlinien entstehen fertige Flächen unter `belag` (Fahrbahn mit runden Einmündungen, Gehweg, Bordstein, Rinne, Erdsaum, Feldweg, Bach). Sie sind an den Maschen des Geländes zerschnitten und liegen deshalb überall auf dem Boden auf. Wer Straßen oder Höhen ändert, muss das Werkzeug neu laufen lassen. Lage und Breite der Gehwege sind Gestaltung, nicht vermessen. Gepflasterte Höfe werden aus dem Luftbild DOP20 abgelesen (graue, ebene Flächen an Häusern), Plätze stehen von Hand in `plaetze`. Bäche rücken auf die tiefste Linie im DGM1. Die Kirchhofmauer (`mauer` beim Gebäude `kirche`) folgt den Kanten im DGM1/DOM1.

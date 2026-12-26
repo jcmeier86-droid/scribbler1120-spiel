@@ -14,6 +14,7 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
 GEHWEG = 1.5          # Breite der Gehwege in Metern
+SCHMAL = 1.1          # in den engen Straßen
 BORD = 0.22           # Breite des Bordsteins
 VIERTEL = 240          # Kantenlänge der Gebiete, wie VIERTEL in world_builder.gd
 RINNE = 0.35          # Randsteine an Straßen ohne Gehweg
@@ -26,10 +27,11 @@ class Netz:
 
     def __init__(self, gel):
         k = gel["kern"]
-        self.halb, self.grob, self.fein = gel["halb"], gel["raster"], k["raster"]
-        self.welt = np.array(gel["cm"], float).reshape(gel["n"], gel["n"]) / 100
+        self.w0, self.grob, self.fein = (gel["x"], gel["z"]), gel["raster"], k["raster"]
+        self.welt = np.array(gel["cm"], float).reshape(gel["nz"], gel["nx"]) / 100
         self.kern = np.array(k["cm"], float).reshape(k["nz"], k["nx"]) / 100
         self.k0 = (k["x"], k["z"])
+        self.w1 = tuple(o + (n - 1) * self.grob for o, n in zip(self.w0, (gel["nx"], gel["nz"])))
         self.k1 = (k["x"] + (k["nx"] - 1) * self.fein, k["z"] + (k["nz"] - 1) * self.fein)
 
     def hoehe(self, x, z):
@@ -40,7 +42,7 @@ class Netz:
             f, g = gz - i, gx - j
             return h[i, j] * (1 - f) * (1 - g) + h[i, j + 1] * (1 - f) * g + h[i + 1, j] * f * (1 - g) + h[i + 1, j + 1] * f * g
         innen = (x >= self.k0[0]) & (x <= self.k1[0]) & (z >= self.k0[1]) & (z <= self.k1[1])
-        return np.where(innen, an(self.kern, *self.k0, self.fein), an(self.welt, -self.halb, -self.halb, self.grob))
+        return np.where(innen, an(self.kern, *self.k0, self.fein), an(self.welt, *self.w0, self.grob))
 
 
 def _verlauf(netz, wege, tiefer=0.0):
@@ -59,7 +61,7 @@ def _verlauf(netz, wege, tiefer=0.0):
 
 
 def _angleichen(netz, linien):
-    for feld, x0, z0, s in ((netz.welt, -netz.halb, -netz.halb, netz.grob), (netz.kern, *netz.k0, netz.fein)):
+    for feld, x0, z0, s in ((netz.welt, *netz.w0, netz.grob), (netz.kern, *netz.k0, netz.fein)):
         summe, gewicht, stark = np.zeros_like(feld), np.zeros_like(feld), np.zeros_like(feld)
         for halb, p, h in linien:
             eben, aus = halb + s * 0.6, 2.5 + s
@@ -96,7 +98,7 @@ def einebnen(gel, wege, baeche):
     _angleichen(netz, strassen)
     # Rand des Kerns liegt genau auf dem groben Gitter
     f = netz.grob // netz.fein
-    j, i = int((netz.k0[0] + netz.halb) // netz.grob), int((netz.k0[1] + netz.halb) // netz.grob)
+    j, i = int((netz.k0[0] - netz.w0[0]) // netz.grob), int((netz.k0[1] - netz.w0[1]) // netz.grob)
     nz, nx = netz.kern.shape
     aussen = np.round(netz.welt[i:i + (nz - 1) // f + 1, j:j + (nx - 1) // f + 1], 2)
     for m in (0, -1):
@@ -119,7 +121,7 @@ def _dreiecke(flaeche, netz):
     """Fläche an den Geländedreiecken zerschneiden: Punkte in cm, Dreiecke, freie Kanten"""
     kern = box(*netz.k0, *netz.k1)
     stuecke = []
-    for teil, x0, z0, s in ((flaeche.intersection(kern), *netz.k0, netz.fein), (flaeche.difference(kern), -netz.halb, -netz.halb, netz.grob)):
+    for teil, x0, z0, s in ((flaeche.intersection(kern), *netz.k0, netz.fein), (flaeche.difference(kern), *netz.w0, netz.grob)):
         for t in _teile(teil, 40) if not teil.is_empty else []:
             a, c, b, d = t.bounds
             xs, zs = np.meshgrid(np.arange((a - x0) // s, (b - x0) // s + 1) * s + x0, np.arange((c - z0) // s, (d - z0) // s + 1) * s + z0)
@@ -181,7 +183,7 @@ def _sauber(g, r=0.25, klein=2.0):
 
 def belag(data, gel, hoefe):
     netz = Netz(gel)
-    welt = box(-netz.halb, -netz.halb, netz.halb, netz.halb).buffer(-0.5)
+    welt = box(*netz.w0, *netz.w1).buffer(-0.5)
     puffer = lambda r, plus=0.0: LineString(r["points"]).buffer(r["width"] / 2 + plus, quad_segs=4)
     strassen = [r for r in data["roads"] if not r.get("feldweg")]
     haus = unary_union([Polygon(b["footprint"]).buffer(0) for b in data["buildings"] if b.get("art") != "dach"])
@@ -192,7 +194,7 @@ def belag(data, gel, hoefe):
     fahr = unary_union([puffer(r) for r in strassen])
     fahr = fahr.union(fahr.buffer(3.5, quad_segs=4).buffer(-3.5, quad_segs=4).difference(haus.buffer(0.6)).difference(ufer_breit)).simplify(0.04).intersection(welt)
     feld = unary_union([puffer(r) for r in data["roads"] if r.get("feldweg")]).simplify(0.05).difference(fahr).intersection(welt)
-    geh = unary_union([puffer(r, GEHWEG) for r in strassen if r["width"] >= 5 and r["name"]])
+    geh = unary_union([puffer(r, GEHWEG if r["width"] >= 5 else SCHMAL) for r in strassen if r["width"] >= 4 and r["name"] and not r.get("aussen")])
     platz = unary_union([Polygon(p["points"]).buffer(-1).buffer(1) for p in data["plaetze"]]).difference(unary_union([fahr, haus, ufer_breit]))
     geh = _sauber(geh.simplify(0.04).intersection(ort).difference(unary_union([fahr, haus.buffer(0.05), ufer_breit, feld, platz])).intersection(welt), 0.3, 6.0)
     # Bordstein, Rinne und Erdsaum nur im Ortskern, weiter draußen sieht man sie kaum und Handys sparen sie

@@ -3,6 +3,11 @@ extends Control
 ## Tintenfass-Anzeige: gezeichnetes Tintenfass mit Feder, daneben Fortschrittsbalken in Vereinsgrün.
 
 var progress := 0.0
+## Breite des Balkens, im Hochformat schmaler wegen der Knöpfe daneben
+var breite := 230.0:
+	set(b):
+		breite = b
+		queue_redraw()
 const INK := Color("#1E1E1C")
 const GREEN := Color("#2E6B3E")
 const PAPER := Color("#FAF9F6")
@@ -29,7 +34,7 @@ func _draw() -> void:
 	draw_polyline(quill + PackedVector2Array([quill[0]]), INK, 2.0, true)
 	draw_line(Vector2(32, 30), Vector2(66, -6), INK, 2.0, true)
 	# Balken
-	var r := Rect2(74, 40, 230, 16)
+	var r := Rect2(74, 40, breite, 16)
 	draw_rect(r, PAPER)
 	draw_rect(Rect2(r.position + Vector2(2, 2), Vector2((r.size.x - 4) * progress, r.size.y - 4)), GREEN)
 	draw_rect(r, INK, false, 2.5)

@@ -3,11 +3,14 @@ extends RefCounted
 ## Baut Häuser aus dem amtlichen 3D-Gebäudemodell (LoD2): echter Umriss, echte Trauf- und Firsthöhen, echte Dachflächen.
 ## Fachwerk, Fenster, Türen und Ziegel sind die gezeichneten Kacheln.
 ## Felder je Haus (tools/amtliche_daten.py): waende = [x0, z0, x1, z1, nach außen x, z, [Weg, Höhe, …]],
-## eg = Kachel fürs Erdgeschoss zur Straße, farbe = Putzton (beides von Hand, siehe "aussehen" in dorfmitte.json),
+## eg = Kachel fürs Erdgeschoss zur Straße (mit eg_rundum an allen Wänden), farbe = Putzton (beides von Hand, siehe "aussehen" in dorfmitte.json),
+## seiten = [{nach: [x, z], wand, farbe}] eigene Kachel für Wände in eine Richtung, oben = Kachel fürs oberste Geschoss,
+## giebel = "wand" heißt: Giebel wie die Wand darunter,
 ## dach = [freie Kanten als 0/1, [x, Höhe, z, …]], gauben, kamine.
 
 const JOCH := Haus.JOCH
 const GESCHOSS := 2.85
+const TUER := 0.45                 # so viel der Kachel nimmt die Tür samt Rahmen ein
 
 var w: WorldBuilder
 var b: Batch
@@ -120,8 +123,13 @@ func _wall(wl: Array, d: Dictionary, level: float, lo: float, fw: bool, name: St
 	var ground := minf(w.terrain.surface(a.x, a.y), w.terrain.surface(c.x, c.y)) - 0.7
 	b.quad(w.tex("bruchstein", 3.0), Haus.v3(a + so, ground), Haus.v3(c + so, ground), Haus.v3(c + so, minf(level, eave)), Haus.v3(a + so, minf(level, eave)), on, Rect2(0, 0, 1, 1), Color("#D8D2C4"))
 	var h := eave - level
-	var n := maxi(1, roundi(ln / JOCH))
+	var n := maxi(1, roundi(ln / (4.4 if name == "rolltor" else JOCH)))
 	var blank := plain or ln < 1.7
+	for s in d.get("seiten", []):
+		if o.dot(Vector2(s["nach"][0], s["nach"][1]).normalized()) > 0.8:
+			name = s["wand"]
+			tint = Color(s.get("farbe", "#FFFFFF"))
+			break
 	var bare: String = {"stein_fenster": "bruchstein", "backstein": "giebel_backstein"}.get(d.get("wand", ""), "fachwerk_scheune" if fw else "putz_glatt")
 	var m := w.tex(bare if blank else name, 3.0 if blank and bare == "bruchstein" else 0.0)
 	if h > 0.3:
@@ -132,9 +140,12 @@ func _wall(wl: Array, d: Dictionary, level: float, lo: float, fw: bool, name: St
 			var t: Material = m
 			if fw and art == "wohnhaus" and not blank and not d.has("wand"):
 				t = w.tex("putz_a") if f == 0 and hash(d["id"] + "eg") % 10 < 3 else w.tex(["fachwerk_a", "fachwerk_b"][(hash(d["id"]) + f) % 2])
-			if f == 0 and d.has("eg") and not blank and ln > 3.5 and _to_road((a + c) * 0.5, o):
+			if f == 0 and d.has("eg") and not blank and ln > 3.5 and (d.has("eg_rundum") or _to_road((a + c) * 0.5, o)):
 				t = w.tex(d["eg"])      # Ladenfront zur Straße
-			b.quad(t, Haus.v3(a, y0), Haus.v3(c, y0), Haus.v3(c, y0 + fh), Haus.v3(a, y0 + fh), on, Rect2(0.5 * (rng.randi() % 2), 0, n * 0.5, 1), tint)
+			var hoch: bool = d.has("oben") and f == floors - 1 and floors > 1
+			if hoch:
+				t = w.tex(d["oben"])
+			b.quad(t, Haus.v3(a, y0), Haus.v3(c, y0), Haus.v3(c, y0 + fh), Haus.v3(a, y0 + fh), on, Rect2(0.5 * (rng.randi() % 2), 0, n * 0.5, 1), Color.WHITE if hoch else tint)
 			if f > 0 and fw and art == "wohnhaus":
 				# Balkenkopfzone zwischen den Geschossen
 				var p := o * 0.09
@@ -171,7 +182,7 @@ func _gable(a: Vector2, u: Vector2, ln: float, on: Vector3, prof: Array, eave: f
 			t0 = minf(t0, prof[k])
 			t1 = maxf(t1, prof[k])
 	var mid := (t0 + t1) * 0.5
-	var drawn := not blank and ln > 3.4 and top - eave > 1.3 and mid > ln * 0.22 and mid < ln * 0.78
+	var drawn: bool = not blank and d.get("giebel", "") != "wand" and ln > 3.4 and top - eave > 1.3 and mid > ln * 0.22 and mid < ln * 0.78
 	var m := wall
 	var col := tint
 	if drawn:
@@ -200,17 +211,71 @@ func _door(a: Vector2, u: Vector2, o: Vector2, ln: float, n: int, y0: float, fh:
 	var bw := ln / n
 	var p := a + u * bw * (n / 2) + o * 0.04
 	var name: String = d.get("tuer", "scheunentor" if art != "wohnhaus" else ("fachwerk_tuer" if fw else "putz_tuer"))
+	var platz := 9.0
+	if art == "wohnhaus":
+		platz = _vorplatz(p + u * bw * 0.5, u, o, bw * TUER * 0.5)
+		if platz < 0.5:
+			# die Straße reicht bis an die Wand: Haustür zu ebener Erde statt Treppe auf der Fahrbahn
+			y0 = minf(y0, w.terrain.surface(p.x + u.x * bw * 0.5 + o.x * 0.3, p.y + u.y * bw * 0.5 + o.y * 0.3) + 0.12)
+			p += o * 0.05
 	b.quad(w.tex(name), Haus.v3(p, y0), Haus.v3(p + u * bw, y0), Haus.v3(p + u * bw, y0 + fh), Haus.v3(p, y0 + fh), Haus.v3(o, 0.0), Rect2(0, 0, 1, 1), tint)
-	if art != "wohnhaus":
+	if art != "wohnhaus" or platz < 0.5:
 		return
 	var m := p + u * bw * 0.5
-	var ground := w.terrain.surface(m.x + o.x, m.y + o.y)
-	for s in range(clampi(ceili((y0 - ground) / 0.2), 1, 7)):
-		var top := y0 - s * 0.2
-		var hgt := top - ground + 0.6
-		b.box(w.tex("bruchstein", 3.0), Haus.v3(m + o * (0.3 + s * 0.3), top - hgt * 0.5), Vector3(1.7, hgt, 0.34), -atan2(u.y, u.x), Color("#E4DED0"))
+	_treppe(m, u, o, bw * TUER + 0.24, y0, platz)
 	if rng.randf() < 0.4:
 		b.box(w.mat(Color("#33343A"), false), Haus.v3(m + u * 0.95 + o * 0.14, y0 + 2.15), Vector3(0.16, 0.3, 0.16))
+
+## So weit reicht der eigene Grund vor der Tür, bevor Gehweg oder Straße anfangen (höchstens 3 m)
+func _vorplatz(m: Vector2, u: Vector2, o: Vector2, halb: float) -> float:
+	var t := 0.2
+	while t < 3.0:
+		for s in [-halb, 0.0, halb]:
+			if w.strassenrand(m + u * s + o * t) < 0.0:
+				return t - 0.2
+		t += 0.2
+	return 3.0
+
+## Stufen so breit wie die Tür: geradeaus, wenn davor Platz ist, sonst ein Podest mit Stufen an der Wand entlang
+func _treppe(m: Vector2, u: Vector2, o: Vector2, breit: float, y0: float, platz: float) -> void:
+	const HOCH := 0.18
+	const TIEF := 0.3
+	var stein := w.tex("bruchstein", 3.0)
+	var hell := Color("#E4DED0")
+	var rot := -atan2(u.y, u.x)
+	var vorn := w.terrain.surface(m.x + o.x, m.y + o.y)
+	var n := clampi(ceili((y0 - vorn) / HOCH), 1, 12)
+	if n * TIEF <= platz:
+		for s in range(n):
+			var q := m + o * ((s + 0.5) * TIEF)
+			var boden := w.terrain.surface(q.x, q.y)
+			var top := y0 - 0.02 - s * HOCH
+			if s > 0 and top < boden + 0.04:
+				break
+			b.box(stein, Haus.v3(q, (top + boden - 0.4) * 0.5), Vector3(breit, top - boden + 0.4, TIEF + 0.03), rot, hell)
+		return
+	var tief := minf(platz, 1.1)
+	# zur höheren Seite, dort braucht es weniger Stufen
+	var weit := breit * 0.5 + 1.2
+	var dir := 1.0 if w.terrain.surface(m.x + u.x * weit, m.y + u.y * weit) >= w.terrain.surface(m.x - u.x * weit, m.y - u.y * weit) else -1.0
+	var mitte := m + o * tief * 0.5
+	b.box(stein, Haus.v3(mitte, (y0 - 0.02 + vorn - 0.5) * 0.5), Vector3(breit, y0 - 0.02 - vorn + 0.5, tief), rot, hell)
+	var zuletzt := mitte
+	for s in range(1, 13):
+		var q := mitte + u * dir * (breit * 0.5 + (s - 0.5) * TIEF)
+		var boden := w.terrain.surface(q.x, q.y)
+		var top := y0 - 0.02 - s * HOCH
+		if top < boden + 0.04:
+			break
+		b.box(stein, Haus.v3(q, (top + boden - 0.4) * 0.5), Vector3(TIEF + 0.03, top - boden + 0.4, tief), rot, hell)
+		zuletzt = q
+	if y0 - vorn > 0.7:                        # Geländer an der Straßenseite
+		var eisen := w.mat(Color("#33343A"), false)
+		var g0 := m + o * (tief - 0.05) - u * dir * breit * 0.5
+		var g1 := m + o * (tief - 0.05) + u * dir * breit * 0.5
+		for g: Vector2 in [g0, (g0 + g1) * 0.5, g1]:
+			b.box(eisen, Haus.v3(g, y0 + 0.45), Vector3(0.05, 0.95, 0.05), rot)
+		b.box(eisen, Haus.v3((g0 + g1) * 0.5, y0 + 0.92), Vector3(breit, 0.05, 0.05), rot)
 
 func _roof(d: Dictionary, rng: RandomNumberGenerator, faces: PackedVector3Array) -> void:
 	var slate: bool = d["roof_color"] != "#7A2B30"

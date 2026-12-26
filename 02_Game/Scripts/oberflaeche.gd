@@ -11,6 +11,7 @@ signal jump_pressed
 signal reread_pressed(id: String)
 signal sound_toggled(on: bool)
 signal quiz_pressed(leiter: bool)
+signal karte_pressed
 
 const F_HEAD := preload("res://02_Game/UI/fonts/Fraunces-600.woff2")
 const F_TEXT := preload("res://02_Game/UI/fonts/Inter-400.woff2")
@@ -36,6 +37,7 @@ var d_buttons: VBoxContainer
 var next_btn: Button
 var title_card: PanelContainer
 var book: PanelContainer
+var karte: Gesamtkarte
 var book_list: VBoxContainer
 var toast: Label
 var sound_on := true
@@ -77,9 +79,12 @@ func _ready() -> void:
 	tools.offset_top = 16
 	tools.add_theme_constant_override("separation", 10)
 	add_child(tools)
+	var kt := _flat("Karte", false)
+	kt.pressed.connect(func(): karte_pressed.emit())
+	tools.add_child(kt)
 	var bk := _flat("Notizbuch", false)
 	bk.pressed.connect(func():
-		book.visible = not book.visible and not dialog.visible
+		book.visible = not book.visible and not dialog.visible and not karte.visible
 		_fit = 6)
 	tools.add_child(bk)
 	var snd := _flat("Ton an", false)
@@ -90,6 +95,13 @@ func _ready() -> void:
 	tools.add_child(snd)
 	_build_dialog()
 	_build_book()
+	karte = Gesamtkarte.new()
+	karte.font = F_BOLD
+	add_child(karte)
+	for k in [["+", 1.6], ["–", 1.0 / 1.6], ["Schließen", 0.0]]:
+		var b := _flat(k[0], k[1] == 0.0)
+		b.custom_minimum_size = Vector2(54, 54)
+		karte.knopf(b, k[1])
 	_build_title()
 	get_viewport().size_changed.connect(layout)
 	layout()
@@ -113,6 +125,7 @@ func layout() -> void:
 	_fit = 6
 	kompass.offset_top = 128.0 if portrait else 18.0
 	inkwell.scale = Vector2.ONE * (0.8 if portrait else 1.0)
+	inkwell.breite = 180.0 if portrait else 230.0
 	hud.position = Vector2(78, 60) if portrait else Vector2(92, 74)
 	toast.offset_top = 200.0 if portrait else 90.0
 
@@ -252,6 +265,7 @@ func _build_title() -> void:
 	v.add_child(c)
 
 func show_title(has_save: bool) -> void:
+	karte.visible = false
 	title_card.visible = true
 	_fit = 6
 	title_card.find_child("Neu", true, false).visible = has_save

@@ -19,6 +19,7 @@ const SOUNDS := {
 
 var data: Dictionary
 var terrain: Terrain
+var rand: Rect2                  # so weit darf man laufen
 var builder: WorldBuilder
 var player: Player
 var ui: Oberflaeche
@@ -65,7 +66,7 @@ func _ready() -> void:
 		voices.append(a)
 	_ui()
 	_fit_window()
-	if not OS.get_cmdline_user_args().is_empty():
+	if Array(OS.get_cmdline_user_args()) not in [[], ["--testmodus"]]:
 		persist = false
 	add_child(leistung)
 	leistung.setup(sonne, _handy())
@@ -79,6 +80,7 @@ func _ready() -> void:
 
 func _build_world() -> void:
 	terrain = Terrain.new(HEIGHT_FILE)
+	rand = terrain.grenzen().grow(-12.0)
 	builder = WorldBuilder.new(terrain, self)
 	terrain.build(self, builder.tex("gras", 6.0, false, {"watercolor": 0.22, "hatch_strength": 0.12}))
 	builder.build_roads(data["roads"], data["water"], data["belag"], _v2(data["start"]))
@@ -111,7 +113,7 @@ func _build_world() -> void:
 	free_spots.append([dp["unterstand"][0], dp["unterstand"][1], 4.5])
 	for a in dp["autos"]:
 		free_spots.append([a[0], a[1], 2.5])
-	for p in [dp["telefonzelle"], dp["wegweiser"], dp["bank"], dp["bergmann"], data["ehrenmal"], data["muehlrad"], data["schilder"][0], data["schilder"][1]]:
+	for p in [dp["telefonzelle"], dp["wegweiser"], dp["bank"], dp["bergmann"], data["ehrenmal"], data["muehlrad"]] + data["schilder"]:
 		free_spots.append([p[0], p[1], 1.8])
 	for a in data["parkplatz"]:
 		free_spots.append([a[0], a[1], 2.5])
@@ -128,6 +130,8 @@ func _build_world() -> void:
 	for s in data["schilder"]:
 		wz.schild(Vector2(s[0], s[1]), s[2], self)
 	wz.ehrenmal(_v2(data["ehrenmal"]), Vector2(-86, 2), self)
+	for l in data["loren"]:
+		wz.loren(_v2(l["von"]), _v2(l["bis"]), self)
 	for m in data["stuetzmauern"]:
 		wz.stuetzmauer(m, self)
 	wz.gelaender(data["water"], self)
@@ -150,7 +154,7 @@ func _build_world() -> void:
 	for i in range(data["parkplatz"].size()):
 		var a: Array = data["parkplatz"][i]
 		builder.car(Vector3(a[0], terrain.surface(a[0], a[1]), a[1]), 1.32 if a[2] == "quer" else 0.2, Color(WorldBuilder.CAR_COLORS[(i * 5 + 2) % 7]), props)
-	builder.scatter_props(data["roads"], free_spots, 110, props)
+	builder.scatter_props(dorfstrassen(), free_spots, 110, props)
 	Batch.merge(props, 200.0)
 	builder.windmills([[110.0, -680.0], [240.0, -590.0]])
 	builder.build_stations(data["stations"])
@@ -165,6 +169,10 @@ func _build_world() -> void:
 	for s in builder.stations:
 		s.body_entered.connect(_on_station_enter.bind(s))
 		s.body_exited.connect(_on_station_exit.bind(s))
+
+## Straßen im Ort, ohne die Wege draußen bis zur Grube
+func dorfstrassen() -> Array:
+	return data["roads"].filter(func(r: Dictionary) -> bool: return not r.get("aussen", false))
 
 static func _v2(a: Array) -> Vector2:
 	return Vector2(a[0], a[1])
@@ -198,7 +206,7 @@ func _fit_window() -> void:
 ## Mehrere Bilder in einem Lauf: --shots=ordner:name,x,z,drehung;name,x,z,drehung
 func _debug_args() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.is_empty():
+	if Array(args) in [[], ["--testmodus"]]:
 		return
 	while builder.nachbauen(1 << 30):       # Tests brauchen das ganze Dorf sofort
 		pass
@@ -208,6 +216,13 @@ func _debug_args() -> void:
 		if a.begins_with("--at=") or a.begins_with("--pos=") or a.begins_with("--shots=") or a == "--fertig":
 			_start(false)
 	for a in args:
+		if a == "--karte":
+			_start(false)
+			_karte_zeigen()
+		if a.begins_with("--sprung="):
+			var sp := a.substr(9).split(",")
+			_springen(Vector2(float(sp[0]), float(sp[1])))
+			print("Sprung nach ", player.global_position)
 		if a == "--fertig":
 			for s in data["stations"]:
 				solved[s["id"]] = true
@@ -396,7 +411,45 @@ func _ui() -> void:
 	ui.read_pressed.connect(_interact)
 	ui.jump_pressed.connect(func(): player.request_jump())
 	ui.reread_pressed.connect(_reread)
+	ui.karte.daten = data
+	ui.karte.grenzen = rand
+	ui.karte.testmodus = testmodus()
+	ui.karte.gewaehlt.connect(_springen)
+	ui.karte.geschlossen.connect(func(): player.input_locked = ui.dialog.visible or not playing)
+	ui.karte_pressed.connect(_karte_zeigen)
 	ui.sound_toggled.connect(func(on: bool): AudioServer.set_bus_mute(0, not on))
+
+## Testmodus: nur in der Vorschau (Startwert --testmodus) oder mit ?testmodus in der Adresse, nie im normalen Spiel
+static func testmodus() -> bool:
+	if "--testmodus" in OS.get_cmdline_user_args():
+		return true
+	return OS.has_feature("web") and "testmodus" in str(JavaScriptBridge.eval("window.location.search", true))
+
+func _karte_zeigen() -> void:
+	if ui.karte.visible:
+		ui.karte.schliessen()
+	elif playing and not lauf.aktiv and not ui.dialog.visible:
+		player.input_locked = true
+		player.touch_move = Vector2.ZERO
+		ui.book.visible = false
+		var p := player.global_position
+		ui.karte.oeffnen(Vector2(p.x, p.z), player.cam_yaw, solved)
+
+## Testmodus: an die angetippte Stelle springen, bei Haus oder Bach an die nächste freie daneben
+func _springen(ziel: Vector2) -> void:
+	ziel = ziel.clamp(rand.position, rand.end)
+	var frei := ziel
+	var k := 0
+	while (builder.in_house(frei, 1.0) or builder.in_water(frei, 2.4)) and k < 400:
+		k += 1
+		frei = ziel + Vector2.from_angle(k * 2.4) * sqrt(k) * 1.2
+	if k == 400:
+		ui.flash("Hier geht es nicht. Bitte daneben tippen.")
+		return
+	builder.nachbauen_bei(frei, 260.0)
+	leistung.setze(leistung.stufe)
+	_place(frei, rad_to_deg(player.cam_yaw))
+	ui.karte.schliessen()
 
 func _update_hud() -> void:
 	var n := builder.stations.size()
@@ -417,6 +470,7 @@ func _start(fresh: bool) -> void:
 	if playing:
 		return
 	if fresh:
+		ui.karte.visible = false
 		solved.clear()
 		feathers.clear()
 		finished = false
@@ -591,7 +645,7 @@ func _load() -> void:
 func _touch(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if ui.dialog.visible or ui.book.visible:
+			if ui.dialog.visible or ui.book.visible or ui.karte.visible:
 				return
 			if joy_index == -1 and ui.joystick.hit(event.position):
 				joy_index = event.index
@@ -632,9 +686,8 @@ func _process(delta: float) -> void:
 		if not _nachbau:
 			leistung.setze(leistung.stufe)      # Sichtweiten auch für die neuen Häuser
 	# am Rand der Karte ist Schluss
-	var edge := terrain.half() - 12.0
-	player.position.x = clampf(player.position.x, -edge, edge)
-	player.position.z = clampf(player.position.z, -edge, edge)
+	player.position.x = clampf(player.position.x, rand.position.x, rand.end.x)
+	player.position.z = clampf(player.position.z, rand.position.y, rand.end.y)
 	var t := Time.get_ticks_msec() / 1000.0
 	for f in builder.feathers:
 		if f.visible:

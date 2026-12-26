@@ -222,6 +222,9 @@ const SUCH := 30.0
 func build_roads(roads: Array, water: Array, belag: Dictionary, mitte: Vector2) -> void:
 	for r in roads:
 		var pts: Array = r["points"]
+		# halbe Breite samt Gehweg, wie GEHWEG und SCHMAL in tools/strassen.py
+		var breit: float = r["width"]
+		var rand := breit * 0.5 + (0.0 if breit < 4.0 or r["name"] == "" or r.get("aussen", false) else (1.5 if breit >= 5.0 else 1.1))
 		for i in range(pts.size() - 1):
 			var a := Vector2(pts[i][0], pts[i][1])
 			var b := Vector2(pts[i + 1][0], pts[i + 1][1])
@@ -233,7 +236,7 @@ func build_roads(roads: Array, water: Array, belag: Dictionary, mitte: Vector2) 
 				if not _seg_cells.has(key):
 					_seg_cells[key] = []
 				_seg_cells[key].append(_road_segs.size())
-				_road_segs.append([p, q])
+				_road_segs.append([p, q, rand])
 	var node := Node3D.new()
 	node.name = "Strassen"
 	root.add_child(node)
@@ -247,7 +250,7 @@ func build_roads(roads: Array, water: Array, belag: Dictionary, mitte: Vector2) 
 		if c.distance_to(mitte) < SOFORT + VIERTEL * 0.4:
 			_belag(belag[key])
 		else:
-			_belag_offen.append([c.distance_to(mitte), belag[key]])
+			_belag_offen.append([c.distance_to(mitte), belag[key], c])
 	_belag_offen.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 
 var _strassen: Node3D
@@ -314,6 +317,19 @@ func nachbauen(usec: int) -> bool:
 		_bau = [_offen.pop_back(), 0, Batch.new(), Batch.new()]
 	_baue_weiter(usec)
 	return true
+
+## Alles rund um einen Punkt sofort bauen, der Rest folgt weiter nach und nach
+func nachbauen_bei(p: Vector2, umkreis: float) -> void:
+	while not _bau.is_empty():
+		_baue_weiter(1 << 30)
+	var hier := func(l: Array) -> bool: return l.any(func(b: Dictionary) -> bool: return Vector2(b["footprint"][0][0], b["footprint"][0][1]).distance_to(p) < umkreis)
+	for l: Array in _offen.filter(hier):
+		_offen.erase(l)
+		_bau = [l, 0, Batch.new(), Batch.new()]
+		_baue_weiter(1 << 30)
+	for b: Array in _belag_offen.filter(func(e: Array) -> bool: return e[2].distance_to(p) < umkreis + VIERTEL * 0.7):
+		_belag_offen.erase(b)
+		_belag(b[1])
 
 func _baue_weiter(usec: int) -> void:
 	var ende := Time.get_ticks_usec() + usec
@@ -430,6 +446,16 @@ func in_water(p: Vector2, gap: float) -> bool:
 		if _dist_seg(p, s[0], s[1]) < gap:
 			return true
 	return false
+
+## Abstand bis zur Kante der nächsten Straße samt Gehweg, negativ heißt: der Punkt liegt darauf (Umkreis etwa 30 m)
+func strassenrand(p: Vector2) -> float:
+	var best := 30.0
+	var c := Vector2i((p / SUCH).floor())
+	for ix in range(-1, 2):
+		for iz in range(-1, 2):
+			for i in _seg_cells.get(c + Vector2i(ix, iz), []):
+				best = minf(best, _dist_seg(p, _road_segs[i][0], _road_segs[i][1]) - float(_road_segs[i][2]))
+	return best
 
 func road_distance(p: Vector2) -> float:
 	var best := 1e9

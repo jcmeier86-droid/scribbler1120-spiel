@@ -40,7 +40,7 @@ var weiter_btn: Button
 
 func setup(s: Node3D) -> void:
 	spiel = s
-	netz = Strassennetz.new(s.data["roads"])
+	netz = Strassennetz.new(s.dorfstrassen())
 	netz.im_haus = s.builder.in_house
 	rng.randomize()
 	_oberflaeche()

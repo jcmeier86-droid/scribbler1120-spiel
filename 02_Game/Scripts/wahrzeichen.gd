@@ -552,8 +552,35 @@ func schild(p: Vector2, text: String, parent: Node3D) -> void:
 		b.box(w.mat(Color("#4A322A"), true), v3(p + u * k, y + 1.25), Vector3(0.12, 2.7, 0.12), rot)
 	b.box(w.mat(Color("#4A322A"), true), v3(p, y + 2.2), Vector3(2.4, 0.78, 0.08), rot)
 	b.box(w.mat(Color("#FAF9F6"), false), v3(p + o * 0.03, y + 2.2), Vector3(2.26, 0.66, 0.06), rot)
-	_schrift(text, v3(p + o * 0.07, y + 2.2), o, 72, Color("#7A2B30"), parent)
+	_schrift(text, v3(p + o * 0.07, y + 2.2), o, mini(72, 780 / text.length()), Color("#7A2B30"), parent)
 	_sperre(v3(p, y + 1.0), Vector3(2.4, 2.4, 0.3), rot, parent)
+
+## Grüne Förderwagen auf einem kurzen Gleis vor der Grube
+func loren(von: Vector2, bis: Vector2, parent: Node3D) -> void:
+	var u := (bis - von).normalized()
+	var o := Vector2(-u.y, u.x)
+	var rot := -atan2(u.y, u.x)
+	var ln := von.distance_to(bis)
+	var eisen := w.mat(DUNKEL, true)
+	var rost := w.mat(Color("#7A4A34"), true)
+	var gruen := w.mat(Color("#3F7A4C"), true)
+	for k in range(int(ln / 0.8)):
+		var p := von + u * (0.4 + k * 0.8)
+		b.box(w.tex("holz"), v3(p, w.terrain.surface(p.x, p.y) + 0.06), Vector3(0.22, 0.16, 1.3), rot)
+	for s: float in [-0.36, 0.36]:
+		for k in range(int(ln / 2.0)):
+			var p := von + u * (1.0 + k * 2.0) + o * s
+			b.box(rost, v3(p, w.terrain.surface(p.x, p.y) + 0.19), Vector3(2.0, 0.1, 0.07), rot)
+	for k in range(int(ln / 2.5)):
+		var p := von + u * (1.3 + k * 2.5)
+		var y := w.terrain.surface(p.x, p.y) + 0.24
+		for s: float in [-0.6, 0.6]:
+			for t: float in [-0.36, 0.36]:
+				b.box(eisen, v3(p + u * s + o * t, y + 0.17), Vector3(0.34, 0.34, 0.08), rot)
+		b.box(eisen, v3(p, y + 0.38), Vector3(1.9, 0.1, 0.7), rot)
+		b.box(gruen, v3(p, y + 0.84), Vector3(1.85, 0.8, 0.95), rot)
+		b.box(eisen, v3(p, y + 1.25), Vector3(1.65, 0.03, 0.75), rot)
+		_sperre(v3(p, y + 0.6), Vector3(1.9, 1.3, 1.0), rot, parent)
 
 ## Stützmauer aus Sandstein mit Holzzaun, hält den Hang neben der Straße
 func stuetzmauer(pts: Array, parent: Node3D) -> void:

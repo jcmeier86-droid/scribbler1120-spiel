@@ -42,25 +42,30 @@ G = "{http://www.opengis.net/gml}"
 # Nullpunkt des Spiels in ETRS89 / UTM 32N, bestimmt aus 213 Gebäuden des Lageplans (Restfehler 0,4 m, keine Drehung)
 OST, NORD = 486470.15, 5689909.09
 NULL = 340.0                      # Höhe über dem Meer, die im Spiel 0 ist
-HALB, GROB = 960, 6               # ganze Welt: halbe Kantenlänge und Maschenweite
+WELT, GROB = (-1080, -1680, 960, 960), 6   # ganze Welt: x0, z0, x1, z1 (Vielfache von 12) und Maschenweite
 KERN, FEIN = (-204, -258, 264, 180), 3     # Ortskern feiner: x0, z0, x1, z1
 HAND = ("wand", "giebel", "tuer", "extra", "zur", "geschosse")
 FLACH = ("1000",)
+
+
+def drin(x, z, rand=0):
+    """Liegt die Stelle in der Welt, mindestens rand Meter vom Kartenrand entfernt?"""
+    return (x > WELT[0] + rand) & (x < WELT[2] - rand) & (z > WELT[1] + rand) & (z < WELT[3] - rand)
 
 
 class Raster:
     """Kacheln von 1 km als ein Feld in Spielkoordinaten"""
 
     def __init__(self, datei):
-        self.x0, self.y1 = 485000, 5691000
-        self.z = np.full((3000, 3000), np.nan, np.float32)
+        self.x0, self.y1 = 485000, 5692000
+        self.z = np.full((4000, 3000), np.nan, np.float32)
         with zipfile.ZipFile(datei) as f:
             for n in f.namelist():
                 if not n.endswith(".tif"):
                     continue
                 e, m = (int(v) * 1000 for v in n.split("_")[2:4])
                 i, j = self.y1 - 1000 - m, e - self.x0
-                if 0 <= i < 3000 and 0 <= j < 3000:
+                if 0 <= i < 4000 and 0 <= j < 3000:
                     with MemoryFile(f.read(n)) as mf, mf.open() as r:
                         a = r.read(1).astype(np.float32)
                     a[a < -999] = np.nan
@@ -92,21 +97,21 @@ def gelaende(dgm, alt):
     dgm.z[luecken] = np.nanmean(dgm.z)
     grob = glatt(dgm.z, 2.0)
     fein = glatt(dgm.z, 0.9)
-    n = 2 * HALB // GROB + 1
-    ax = np.arange(n) * GROB - HALB
-    zg = np.round(dgm.at(*np.meshgrid(ax, ax), grob) - NULL, 2)
+    wx, wz = WELT[:2]
+    ax, az = np.arange(wx, WELT[2] + 1, GROB), np.arange(wz, WELT[3] + 1, GROB)
+    zg = np.round(dgm.at(*np.meshgrid(ax, az), grob) - NULL, 2)
     x0, z0, x1, z1 = KERN
     ex, ez = np.arange(x0, x1 + 1, FEIN), np.arange(z0, z1 + 1, FEIN)
     zf = dgm.at(*np.meshgrid(ex, ez), fein) - NULL
     # Rand des Kerns liegt genau auf dem groben Gitter
     for m in (0, len(ez) - 1):
-        g = zg[(ez[m] + HALB) // GROB, (x0 + HALB) // GROB:(x1 + HALB) // GROB + 1]
+        g = zg[(ez[m] - wz) // GROB, (x0 - wx) // GROB:(x1 - wx) // GROB + 1]
         zf[m] = np.interp(ex, np.arange(x0, x1 + 1, GROB), g)
     for m in (0, len(ex) - 1):
-        g = zg[(z0 + HALB) // GROB:(z1 + HALB) // GROB + 1, (ex[m] + HALB) // GROB]
+        g = zg[(z0 - wz) // GROB:(z1 - wz) // GROB + 1, (ex[m] - wx) // GROB]
         zf[:, m] = np.interp(ez, np.arange(z0, z1 + 1, GROB), g)
     cm = lambda a: [int(v) for v in np.round(a * 100).ravel()]
-    return {"halb": HALB, "raster": GROB, "n": n, "null_ueber_meer": NULL, "cm": cm(zg),
+    return {"x": wx, "z": wz, "raster": GROB, "nx": len(ax), "nz": len(az), "null_ueber_meer": NULL, "cm": cm(zg),
             "kern": {"x": x0, "z": z0, "raster": FEIN, "nx": len(ex), "nz": len(ez), "cm": cm(zf)},
             "boden": alt["boden"], "boden_raster": alt.get("boden_raster", alt["raster"])}
 
@@ -136,13 +141,45 @@ def lies_lod2(datei):
                         grund += flaechen(s[0])
                     elif s[0].tag == B + "RoofSurface":
                         dach += flaechen(s[0])
-                if grund and np.abs(grund[0].mean(0)[:2]).max() < HALB - 25:
+                if grund and drin(*grund[0].mean(0)[:2], 25):
                     p = Polygon(grund[0][:, :2]).buffer(0)
                     if p.geom_type == "Polygon" and p.area > 5:
                         liste.append({"haus": b.get(G + "id"), "nutzung": (t.findtext(B + "function") or b.findtext(B + "function")).split("_")[1],
                                       "form": t.findtext(B + "roofType") or "1000", "p": p, "unten": grund[0][:, 2].min(), "dach": dach})
             b.clear()
     return liste
+
+
+def neubauten(liste, neu, dgm):
+    """Häuser, die im Gebäudemodell noch fehlen: Umriss aus der Karte, Dach als Gestaltung (Satteldach oder flach)"""
+    polys = [Polygon(n["points"]).buffer(0) for n in neu]
+    baum = STRtree(polys)
+    out = [b for b in liste if not any(polys[i].intersection(b["p"]).area > 0.5 * b["p"].area for i in baum.query(b["p"]))]
+    for nr, (n, p) in enumerate(zip(neu, polys)):
+        r = np.array(p.exterior.coords)[:-1]
+        boden = dgm.at(r[:, 0], r[:, 1]) - NULL
+        unten = float(boden.min())
+        wohnt = 75 < p.area < 330
+        e = {"haus": "neu_%d" % nr, "nutzung": "1000" if wohnt else ("3000" if n.get("hand") else "2000"), "form": "3100", "p": p, "unten": unten, "dach": []}
+        traufe = float(boden.mean()) + n.get("traufe", 3.4 if wohnt else (4.6 if p.area >= 330 else 2.5))
+        if n.get("flach") or p.area < 45:
+            e["form"] = "1000"
+            e["dach"] = [np.c_[r, np.full(len(r), traufe)]]
+        else:
+            q = np.array(p.minimum_rotated_rectangle.exterior.coords)[:4]
+            if np.linalg.norm(q[1] - q[0]) < np.linalg.norm(q[2] - q[1]):
+                q = np.roll(q, -1, 0)                   # q0-q1 ist die lange Seite
+            m0, m1 = (q[0] + q[3]) / 2, (q[1] + q[2]) / 2
+            steil = n.get("neigung", 0.7 if wohnt else 0.3)
+            d = (q[3] - q[0]) / np.linalg.norm(q[3] - q[0])
+            halb = np.linalg.norm(q[3] - q[0]) / 2
+            for h in (Polygon([q[0], q[1], m1, m0]), Polygon([m0, m1, q[2], q[3]])):
+                for t in shapely.get_parts(p.intersection(h)):
+                    if t.geom_type == "Polygon" and t.area > 0.5:
+                        k = np.array(t.exterior.coords)[:-1]
+                        e["dach"].append(np.c_[k, traufe + (halb - np.abs((k - m0) @ d)) * steil])
+        out.append(e)
+    return out
 
 
 def ebene(q):
@@ -419,7 +456,7 @@ def baeume(dgm, dom, liste, data, hof):
     pts = sorted(((float(h[i, j]), j + 0.5 + dom.x0 - OST, NORD - (dom.y1 - i - 0.5)) for i, j in hoch), reverse=True)
     netz, out = {}, []
     for hh, x, z in pts:
-        if max(abs(x), abs(z)) > HALB - 20 or hh > 38:
+        if not drin(x, z, 20) or hh > 38:
             continue
         ab = 3.2 if hh < 3 else 3.5 + hh * 0.16
         key = (int(x // 10), int(z // 10))
@@ -444,16 +481,16 @@ def _graue(datei, n):
     s = 2.5                                     # Bildpunkte je Meter
     e, m = (int(v) * 1000 for v in n.split("_")[2:4])
     gx, gz = e - OST, NORD - m - 1000           # linke obere Ecke im Spiel
-    if gx > HALB or gz > HALB or gx + 1000 < -HALB or gz + 1000 < -HALB:
+    if gx > WELT[2] or gz > WELT[3] or gx + 1000 < WELT[0] or gz + 1000 < WELT[1]:
         return []
     with zipfile.ZipFile(datei) as f:
         a = np.asarray(Image.open(io.BytesIO(f.read(n))).convert("RGB").resize((int(1000 * s),) * 2, Image.BOX)).astype(np.float32)
     r, g, b = a.transpose(2, 0, 1)
     summe = r + g + b + 1
     mitte = (np.arange(int(1000 * s)) + 0.5) / s
-    x, z = np.meshgrid(np.clip(mitte + gx, -HALB, HALB), np.clip(mitte + gz, -HALB, HALB))
+    x, z = np.meshgrid(np.clip(mitte + gx, WELT[0], WELT[2]), np.clip(mitte + gz, WELT[1], WELT[3]))
     grau = (np.abs(2 * g - r - b) / summe < 0.035) & (np.abs(r - b) / summe < 0.09) & (summe > 225)
-    grau &= (np.abs(x) < HALB) & (np.abs(z) < HALB)
+    grau &= drin(x, z)
     grau[grau] = dom.at(x[grau], z[grau]) - dgm.at(x[grau], z[grau]) < 0.5
     q = [shape(q).buffer(0) for q, v in shapes(grau.astype(np.uint8), mask=grau, transform=Affine(1 / s, 0, gx, 0, 1 / s, gz)) if v]
     return [p for p in q if p.area > 6]
@@ -484,7 +521,7 @@ def bach_ins_bett(baeche, dgm):
         q = np.stack([-t[:, 1], t[:, 0]], 1) / np.maximum(np.hypot(*t.T), 1e-6)[:, None]
         ab = np.arange(-6, 6.1, 0.5)
         ort = p[:, None] + q[:, None] * ab[None, :, None]
-        h = dgm.at(np.clip(ort[..., 0], -HALB, HALB), np.clip(ort[..., 1], -HALB, HALB), fein)
+        h = dgm.at(np.clip(ort[..., 0], WELT[0], WELT[2]), np.clip(ort[..., 1], WELT[1], WELT[3]), fein)
         v = ab[np.argmin(h + 0.012 * ab ** 2, 1)]
         for _ in range(6):                      # Ausreißer (Brücken, Durchlässe) weg und glätten
             v[1:-1] = np.median(np.stack([v[:-2], v[1:-1], v[2:]]), 0)
@@ -528,7 +565,7 @@ def main():
     data = json.load(open(datei))
     dgm, dom = Raster(pfad("dgm")), Raster(pfad("dom"))
     gel = gelaende(dgm, json.load(open(hdatei)))
-    liste = lies_lod2(pfad("lod2"))
+    liste = neubauten(lies_lod2(pfad("lod2")), data.get("neubauten", []), dgm)
     dachfarbe(pfad("dop"), liste)
     alt = data["buildings"]
     neu = haeuser(liste, alt, dgm, dom, data["roads"], data.get("aussehen", []))

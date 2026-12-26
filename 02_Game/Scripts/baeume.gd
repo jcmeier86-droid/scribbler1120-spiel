@@ -183,4 +183,10 @@ func forest(parent: Node3D, woods: Array) -> void:
 				var y := w.terrain.surface(p.x, p.y) - (1.9 if scrub else 1.3) * s
 				list.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * 1.1, s)), Vector3(p.x, y, p.y)), Color(GREENS[rng.randi() % GREENS.size()]).darkened(0.02 if scrub else 0.14)])
 			x += gap
+	# Stämme nur in der Nähe, sonst schweben die Kronen am Hang
+	var staemme := []
+	for e in list:
+		if e[0].basis.y.length() > 1.6:
+			staemme.append([e[0], Color.WHITE])
+	_multi(_trunk, staemme, w.mat(Color("#6A4C38"), true), parent, false, 0.0, 170.0)
 	_multi(_wood_mesh, list, w.tex("laub", 0.0, false, {"shade_floor": 0.55, "hatch_strength": 0.0, "watercolor": 0.1}), parent, false, 0.0, 0.0, 140.0)

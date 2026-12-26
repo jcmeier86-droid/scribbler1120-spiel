@@ -2,7 +2,7 @@ class_name Terrain
 extends RefCounted
 ## Gelände von Adorf aus dem amtlichen Geländemodell DGM1 (03_World/Geographic_Data/hoehen.json, siehe tools/amtliche_daten.py).
 ## Höhe 0 im Spiel entspricht null_ueber_meer (340 m ü. NHN), der Maßstab ist 1:1 ohne Überhöhung.
-## Die ganze Welt hat 6 m Maschen, der Ortskern 3 m. An der Naht liegen beide Gitter genau aufeinander.
+## Die ganze Welt (vom Ortsrand im Süden bis zur Grube Christiane im Norden) hat 6 m Maschen, der Ortskern 3 m. An der Naht liegen beide Gitter genau aufeinander.
 
 const FELD := [Color.WHITE, Color("#FFE9A8"), Color("#EBCF95"), Color("#F6E08A")]   # Wiese und drei Ackerfarben
 const STUECK := 32                  # Maschen je Geländestück
@@ -47,28 +47,27 @@ var _kern: Gitter
 var _soil: String
 var _sn := 0
 var _sstep := 12.0
-var _half := 960.0
 
 func _init(file: String) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
-	_half = d["halb"]
-	_welt = Gitter.new(-_half, -_half, d["raster"], int(d["n"]), int(d["n"]), d["cm"])
+	_welt = Gitter.new(d["x"], d["z"], d["raster"], int(d["nx"]), int(d["nz"]), d["cm"])
 	var k: Dictionary = d["kern"]
 	_kern = Gitter.new(k["x"], k["z"], k["raster"], int(k["nx"]), int(k["nz"]), k["cm"])
 	_soil = d["boden"]
 	_sstep = d["boden_raster"]
-	_sn = roundi(_half * 2.0 / _sstep) + 1
+	_sn = roundi((_welt.nx - 1) * _welt.step / _sstep) + 1
 
-func half() -> float:
-	return _half
+## Die ganze Welt von oben gesehen (x, z)
+func grenzen() -> Rect2:
+	return Rect2(_welt.x0, _welt.z0, (_welt.nx - 1) * _welt.step, (_welt.nz - 1) * _welt.step)
 
 ## Höhe genau auf der gebauten Geländeoberfläche, damit Straßen, Häuser und Figuren nicht einsinken oder schweben.
 func surface(x: float, z: float) -> float:
 	return _kern.at(x, z) if _kern.has(x, z) else _welt.at(x, z)
 
 func _color(x: float, z: float) -> Color:
-	var ix := clampi(roundi((x + _half) / _sstep), 0, _sn - 1)
-	var iz := clampi(roundi((z + _half) / _sstep), 0, _sn - 1)
+	var ix := clampi(roundi((x - _welt.x0) / _sstep), 0, _sn - 1)
+	var iz := clampi(roundi((z - _welt.z0) / _sstep), 0, _soil.length() / _sn - 1)
 	return FELD[_soil.unicode_at(iz * _sn + ix) - 48]
 
 ## Baut sichtbares Gelände in Stücken (nur was im Bild ist, wird gezeichnet) und die Kollision.
