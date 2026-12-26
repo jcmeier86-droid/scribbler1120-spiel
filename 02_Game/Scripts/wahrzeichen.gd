@@ -542,6 +542,23 @@ func muehlrad(p: Vector2, haus: Vector2, parent: Node3D) -> void:
 		b.box(w.tex("bruchstein", 3.0), v3(p + o * 0.75 * s, y - 0.95), Vector3(0.4, 1.6, 0.8), -atan2(o.y, o.x), SANDSTEIN)
 	_sperre(v3(p, y - 0.4), Vector3(1.5, 3.2, 3.6), -atan2(o.y, o.x), parent)
 
+## Kleines Türmchen mit Zeltdach auf dem First (hohes Fachwerkhaus an der Flechtdorfer Straße)
+func dachturm(_ring: Array[Vector2], _cen: Vector2, _y0: float, _top: float, _parent: Node3D, d: Dictionary) -> void:
+	var first := Vector3(0, -1e9, 0)
+	for r in d["dach"]:
+		for i in range(0, r[1].size(), 3):
+			if r[1][i + 1] > first.y:
+				first = Vector3(r[1][i], r[1][i + 1], r[1][i + 2])
+	var c := first + Vector3.UP * 0.7
+	b.box(w.mat(Color("#F4F3EE"), true), c, Vector3(2.6, 2.2, 2.6), 0.0)
+	for k in range(4):
+		var o := Vector3.RIGHT.rotated(Vector3.UP, k * PI * 0.5)
+		var u := o.cross(Vector3.UP)
+		var f := c + o * 1.31
+		b.quad(w.mat(DUNKEL, false), f - u * 0.4, f + u * 0.4, f + u * 0.4 + Vector3.UP * 0.7, f - u * 0.4 + Vector3.UP * 0.7, o)
+		var e := c + o * 1.6 + Vector3.UP * 1.1
+		b.tri(w.mat(DUNKEL, true), e - u * 1.6, e + u * 1.6, c + Vector3.UP * 2.5, o + Vector3.UP)
+
 ## Schild an zwei Pfosten, zur Straße gedreht
 func schild(p: Vector2, text: String, parent: Node3D) -> void:
 	var o := (w.nearest_road(p) - p).normalized()
