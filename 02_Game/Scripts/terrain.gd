@@ -114,13 +114,20 @@ func _patch(g: Gitter, cx: int, cz: int, parent: Node3D, material: Material) -> 
 	var uv := PackedVector2Array()
 	var col := PackedColorArray()
 	var idx := PackedInt32Array()
+	var o := roundi(6.0 / g.step)       # Neigung immer über 6 m, damit die Naht zum Ortskern nicht auffällt
 	for j in range(h):
 		for i in range(w):
 			var x := g.x0 + (cx + i) * g.step
 			var z := g.z0 + (cz + j) * g.step
-			v.append(Vector3(x, g.h[(cz + j) * g.nx + cx + i], z))
-			# Neigung immer über 6 m, damit die Naht zum Ortskern nicht auffällt
-			nrm.append(Vector3(surface(x - 6.0, z) - surface(x + 6.0, z), 12.0, surface(x, z - 6.0) - surface(x, z + 6.0)).normalized())
+			var gi := cx + i
+			var gj := cz + j
+			var at := gj * g.nx + gi
+			v.append(Vector3(x, g.h[at], z))
+			var allein := g == _kern or not (x > _kern.x0 - 7.0 and z > _kern.z0 - 7.0 and x < _kern.x0 + _kern.nx * _kern.step + 7.0 and z < _kern.z0 + _kern.nz * _kern.step + 7.0)
+			if allein and gi >= o and gj >= o and gi < g.nx - o and gj < g.nz - o:
+				nrm.append(Vector3(g.h[at - o] - g.h[at + o], 12.0, g.h[at - o * g.nx] - g.h[at + o * g.nx]).normalized())
+			else:
+				nrm.append(Vector3(surface(x - 6.0, z) - surface(x + 6.0, z), 12.0, surface(x, z - 6.0) - surface(x, z + 6.0)).normalized())
 			uv.append(Vector2(x, z) / 8.0)
 			col.append(_color(x, z))
 	for j in range(h - 1):

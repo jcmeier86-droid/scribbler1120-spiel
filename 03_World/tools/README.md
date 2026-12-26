@@ -44,6 +44,6 @@ Das Aussehen im Ortskern ist nach Ortsansicht notiert (unter anderem Mapillary, 
 
 ### Straßen (`strassen.py`)
 
-Wird von `amtliche_daten.py` aufgerufen. Das Gelände wird quer zur Fahrbahn waagerecht gelegt und läuft daneben weich aus. Aus den Straßenlinien entstehen fertige Flächen unter `belag` (Fahrbahn mit runden Einmündungen, Gehweg, Bordstein, Rinne, Erdsaum, Feldweg, Bach). Sie sind an den Maschen des Geländes zerschnitten und liegen deshalb überall auf dem Boden auf. Wer Straßen oder Höhen ändert, muss das Werkzeug neu laufen lassen. Lage und Breite der Gehwege sind Gestaltung, nicht vermessen.
+Wird von `amtliche_daten.py` aufgerufen. Das Gelände wird quer zur Fahrbahn waagerecht gelegt und läuft daneben weich aus. Aus den Straßenlinien entstehen fertige Flächen unter `belag` (Fahrbahn mit runden Einmündungen, Gehweg, Bordstein, Rinne, Erdsaum, Feldweg, Bach). Sie sind an den Maschen des Geländes zerschnitten und liegen deshalb überall auf dem Boden auf. Wer Straßen oder Höhen ändert, muss das Werkzeug neu laufen lassen. Lage und Breite der Gehwege sind Gestaltung, nicht vermessen. Gepflasterte Höfe werden aus dem Luftbild DOP20 abgelesen (graue, ebene Flächen an Häusern), Plätze stehen von Hand in `plaetze`. Bäche rücken auf die tiefste Linie im DGM1. Die Kirchhofmauer (`mauer` beim Gebäude `kirche`) folgt den Kanten im DGM1/DOM1.
 
 Vorlage für das Aussehen einzelner Gebäude (Mühle, Kirche, Markt) waren freie Fotos aus der Kategorie „Adorf (Diemelsee)“ auf Wikimedia Commons, nur zum Ansehen, keine Bilder im Repo.

@@ -15,7 +15,9 @@ from shapely.ops import unary_union
 
 GEHWEG = 1.5          # Breite der Gehwege in Metern
 BORD = 0.22           # Breite des Bordsteins
+VIERTEL = 240          # Kantenlänge der Gebiete, wie VIERTEL in world_builder.gd
 RINNE = 0.35          # Randsteine an Straßen ohne Gehweg
+BETT = 0.6            # so tief liegt der Bach unter der Wiese
 BACH = 1.5            # halbe Breite des Wassers, dazu 0,6 m Ufersteine
 
 
@@ -41,9 +43,8 @@ class Netz:
         return np.where(innen, an(self.kern, *self.k0, self.fein), an(self.welt, -self.halb, -self.halb, self.grob))
 
 
-def einebnen(gel, wege):
-    netz = Netz(gel)
-    k = gel["kern"]
+def _verlauf(netz, wege, tiefer=0.0):
+    """Stützpunkte mit geglätteter Höhe entlang jeder Linie: [halbe Breite, Punkte, Höhen]"""
     linien = []
     for r in wege:
         ln = LineString(r["points"])
@@ -53,7 +54,11 @@ def einebnen(gel, wege):
         # Höhenverlauf entlang der Straße glätten; die Enden bleiben, damit Anschlüsse zusammenpassen
         for _ in range(12):
             h[1:-1] = (h[:-2] + 2 * h[1:-1] + h[2:]) / 4
-        linien.append((r["width"] / 2, p, h))
+        linien.append((r["width"] / 2, p, h - tiefer))
+    return linien
+
+
+def _angleichen(netz, linien):
     for feld, x0, z0, s in ((netz.welt, -netz.halb, -netz.halb, netz.grob), (netz.kern, *netz.k0, netz.fein)):
         summe, gewicht, stark = np.zeros_like(feld), np.zeros_like(feld), np.zeros_like(feld)
         for halb, p, h in linien:
@@ -81,6 +86,14 @@ def einebnen(gel, wege):
             stark[ij] = np.maximum(stark[ij], t * t * (3 - 2 * t))
         ziel = np.divide(summe, gewicht, out=feld.copy(), where=gewicht > 0)
         feld += (ziel - feld) * stark
+
+
+def einebnen(gel, wege, baeche):
+    netz = Netz(gel)
+    k = gel["kern"]
+    strassen = _verlauf(netz, wege)           # vor dem Bachbett messen, damit Brücken nicht durchhängen
+    _angleichen(netz, _verlauf(netz, [{"points": w["points"], "width": 1.0} for w in baeche], BETT))
+    _angleichen(netz, strassen)
     # Rand des Kerns liegt genau auf dem groben Gitter
     f = netz.grob // netz.fein
     j, i = int((netz.k0[0] + netz.halb) // netz.grob), int((netz.k0[1] + netz.halb) // netz.grob)
@@ -135,13 +148,38 @@ def _packen(a):
     return [len(roh), base64.b64encode(zlib.compress(roh, 9)).decode()]
 
 
+def _viertel(lagen):
+    """Nach Gebieten teilen: das Spiel baut den Ortskern sofort und die Ränder danach. {"x|z": {Lage: {p, i, k}}}"""
+    out = {}
+    for name, d in lagen.items():
+        for art in ("i", "k"):
+            if art not in d or not len(d[art]):
+                continue
+            feld = np.floor(d["p"][d[art][:, 0]] / 100 / VIERTEL).astype(int)
+            for f in np.unique(feld, axis=0):
+                teil = d[art][(feld == f).all(1)]
+                out.setdefault("%d|%d" % tuple(f), {}).setdefault(name, {})[art] = teil
+        for v in out.values():
+            if name in v:
+                t = v[name]
+                alle = np.concatenate([a.ravel() for a in t.values()])
+                nr, neu = np.unique(alle, return_inverse=True)
+                n = 0
+                for art in list(t):
+                    g = t[art].size
+                    t[art] = _packen(neu[n:n + g])
+                    n += g
+                t["p"] = _packen(d["p"][nr])
+    return out
+
+
 def _sauber(g, r=0.25, klein=2.0):
     """Splitter entfernen"""
     g = g.buffer(-r, join_style=2).buffer(r, join_style=2)
     return unary_union([p for p in shapely.get_parts(g) if p.geom_type == "Polygon" and p.area > klein])
 
 
-def belag(data, gel):
+def belag(data, gel, hoefe):
     netz = Netz(gel)
     welt = box(-netz.halb, -netz.halb, netz.halb, netz.halb).buffer(-0.5)
     puffer = lambda r, plus=0.0: LineString(r["points"]).buffer(r["width"] / 2 + plus, quad_segs=4)
@@ -154,14 +192,16 @@ def belag(data, gel):
     fahr = unary_union([puffer(r) for r in strassen])
     fahr = fahr.union(fahr.buffer(3.5, quad_segs=4).buffer(-3.5, quad_segs=4).difference(haus.buffer(0.6)).difference(ufer_breit)).simplify(0.04).intersection(welt)
     feld = unary_union([puffer(r) for r in data["roads"] if r.get("feldweg")]).simplify(0.05).difference(fahr).intersection(welt)
-    geh = unary_union([puffer(r, GEHWEG) for r in strassen if r["width"] >= 5 and r["name"] and r["name"] != "Dorfplatz"])
-    geh = _sauber(geh.simplify(0.04).intersection(ort).difference(unary_union([fahr, haus.buffer(0.05), ufer_breit, feld])).intersection(welt), 0.3, 6.0)
+    geh = unary_union([puffer(r, GEHWEG) for r in strassen if r["width"] >= 5 and r["name"]])
+    platz = unary_union([Polygon(p["points"]).buffer(-1).buffer(1) for p in data["plaetze"]]).difference(unary_union([fahr, haus, ufer_breit]))
+    geh = _sauber(geh.simplify(0.04).intersection(ort).difference(unary_union([fahr, haus.buffer(0.05), ufer_breit, feld, platz])).intersection(welt), 0.3, 6.0)
     # Bordstein, Rinne und Erdsaum nur im Ortskern, weiter draußen sieht man sie kaum und Handys sparen sie
     kern = box(*netz.k0, *netz.k1)
     bord = geh.intersection(kern).intersection(fahr.buffer(BORD, quad_segs=2))
-    rinne = _sauber(fahr.buffer(RINNE, quad_segs=2).difference(unary_union([fahr, geh, haus])).intersection(kern), 0.1, 0.3)
+    rinne = _sauber(fahr.buffer(RINNE, quad_segs=2).difference(unary_union([fahr, geh, haus, platz])).intersection(kern), 0.1, 0.3)
+    hof = _sauber(hoefe.difference(unary_union([fahr, geh, platz, rinne, haus, ufer_breit, feld])).intersection(welt), 0.35, 12.0)
     # Erdsaum mit unruhiger Kante zwischen Randstein und Wiese
-    fest = unary_union([fahr, geh, rinne])
+    fest = unary_union([fahr, geh, rinne, platz, hof])
     zufall = np.random.default_rng(1120)
     unruhig = lambda ring: Polygon(shapely.get_coordinates(ring)[:-1] + zufall.uniform(-0.42, 0.42, (len(ring.coords) - 1, 2))).buffer(0)
     aussen = [unruhig(p.exterior).difference(unary_union([unruhig(i) for i in p.interiors if len(i.coords) > 4]))
@@ -169,11 +209,11 @@ def belag(data, gel):
     saum = _sauber(fest.buffer(1.2).intersection(unary_union(aussen)).difference(unary_union([fest, haus, feld, ufer_breit])), 0.06, 0.4).intersection(kern)
     trocken = unary_union([fest, feld])
     bach = {"ufer": bach_mitte.buffer(BACH + 0.6, quad_segs=3).difference(bach_mitte.buffer(BACH, quad_segs=3)), "wasser": bach_mitte.buffer(BACH, quad_segs=3)}
-    lagen = {"fahrbahn": fahr, "gehweg": geh.difference(bord), "bord": bord, "rinne": rinne, "saum": saum, "feldweg": feld,
+    lagen = {"fahrbahn": fahr, "gehweg": geh.difference(bord), "bord": bord, "rinne": rinne, "saum": saum, "feldweg": feld, "platz": platz, "hof": hof,
              **{k: g.difference(trocken).intersection(welt) for k, g in bach.items()}}
     out = {k: _dreiecke(g, netz) for k, g in lagen.items() if not g.is_empty}
     for k, v in out.items():
-        if k not in ("fahrbahn", "gehweg", "bord", "rinne"):
+        if k not in ("fahrbahn", "gehweg", "bord", "rinne", "platz", "hof"):
             v.pop("k")
     print("Belag, Dreiecke:", {k: len(v["i"]) for k, v in out.items()})
-    return {k: {n: _packen(a) for n, a in v.items()} for k, v in out.items()}
+    return _viertel(out)

@@ -177,7 +177,7 @@ func forest(parent: Node3D, woods: Array) -> void:
 			while z < box.end.y:
 				var p := Vector2(x + rng.randf_range(-0.42, 0.42) * gap, z + rng.randf_range(-0.42, 0.42) * gap)
 				z += gap
-				if not Geometry2D.is_point_in_polygon(p, poly) or w.road_distance(p) < 7.0 or w.in_house(p, 4.0):
+				if not Geometry2D.is_point_in_polygon(p, poly) or w.road_distance(p) < 7.0 or w.in_house(p, 4.0) or w.in_water(p, 3.4):
 					continue
 				var s := rng.randf_range(0.8, 1.2) if scrub else rng.randf_range(1.9, 2.7)
 				var y := w.terrain.surface(p.x, p.y) - (1.9 if scrub else 1.3) * s

@@ -10,7 +10,7 @@ const STONE := Color("#D6CAB4")      # warmer Kalkstein wie auf dem Foto
 var w: WorldBuilder
 var b: Batch
 var tower_top := Vector3.ZERO
-var wall_n: Array = []       # nördlicher Mauerzug, dort liegen Federn
+var wall_n: Array = []       # längster Mauerzug, dort liegen Federn
 
 func _init(world: WorldBuilder, batch: Batch) -> void:
 	w = world
@@ -96,7 +96,7 @@ func build(d: Dictionary, parent: Node3D) -> void:
 	yard.name = "kirchhofmauer"
 	yard.collision_layer = 2
 	parent.add_child(yard)
-	_wall(yard, -60.5, -29.5, -2.4, 9.6)
+	_wall(yard, d["mauer"], d["tor"])
 
 func _cs(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
 	var cs := CollisionShape3D.new()
@@ -180,17 +180,15 @@ func _tower(body: StaticBody3D, c: Vector2, t: Dictionary, base: float) -> void:
 	b.box(stone, Vector3(c.x, ground, c.y + tw * 0.5 + 0.7), Vector3(2.8, 0.34, 1.4), 0.0, Color("#DDD5C2"))
 
 ## Mauer des Wehrkirchhofs: folgt dem Gelände, begehbar, mit zwei Toren
-func _wall(body: StaticBody3D, x0: float, x1: float, z0: float, z1: float) -> void:
-	# Verlauf nach dem Lageplan; im Südwesten schließt das Nachbarhaus die Lücke
-	var L := x0 - 22.5
-	var R := x1 + 10.0
-	var N := z0 - 7.2
-	var S := z1 + 7.9
-	var house_w := x0 - 18.0
-	var house_e := x0 - 7.4
-	var gate := (z0 + z1) * 0.5
-	wall_n = [Vector2(L, N), Vector2(R, N)]
-	for seg in [wall_n, [Vector2(R, N), Vector2(R, gate - 2.6)], [Vector2(R, gate + 2.6), Vector2(R, S)], [Vector2(R, S), Vector2(house_e, S)], [Vector2(house_w, S - 2.2), Vector2(L, S - 2.2)], [Vector2(L, S - 2.2), Vector2(L, gate + 2.6)], [Vector2(L, gate - 2.6), Vector2(L, N)]]:
+## Kirchhofmauer: Linienzüge dort, wo sie im Gelände- und Oberflächenmodell zu erkennen ist
+func _wall(body: StaticBody3D, linien: Array, tor: Array) -> void:
+	var segs := []
+	for l in linien:
+		for i in range(l.size() - 1):
+			segs.append([Vector2(l[i][0], l[i][1]), Vector2(l[i + 1][0], l[i + 1][1])])
+	for seg in segs:
+		if wall_n.is_empty() or seg[0].distance_to(seg[1]) > wall_n[0].distance_to(wall_n[1]):
+			wall_n = seg
 		var a: Vector2 = seg[0]
 		var e: Vector2 = seg[1]
 		var n := maxi(1, roundi(a.distance_to(e) / 3.0))
@@ -213,10 +211,10 @@ func _wall(body: StaticBody3D, x0: float, x1: float, z0: float, z1: float) -> vo
 			cs.position = Vector3(m.x, g + 0.25, m.y)
 			cs.rotation.y = rot
 			body.add_child(cs)
-	for x in [L, R]:    # Torpfeiler
-		for s in [-1.0, 1.0]:
-			var pz: float = gate + s * 2.6
-			var g := w.terrain.surface(x, pz)
-			b.box(w.tex("bruchstein", 3.0), Vector3(x, g + 0.9, pz), Vector3(1.15, 3.6, 1.15), 0.0, STONE)
-			b.box(w.tex("schiefer"), Vector3(x, g + 2.8, pz), Vector3(1.4, 0.2, 1.4))
-			_cs(body, Vector3(x, g + 0.9, pz), Vector3(1.15, 3.6, 1.15))
+	for t in tor:    # Torpfeiler
+		var x: float = t[0]
+		var pz: float = t[1]
+		var g := w.terrain.surface(x, pz)
+		b.box(w.tex("bruchstein", 3.0), Vector3(x, g + 0.9, pz), Vector3(1.15, 3.6, 1.15), 0.0, STONE)
+		b.box(w.tex("schiefer"), Vector3(x, g + 2.8, pz), Vector3(1.4, 0.2, 1.4))
+		_cs(body, Vector3(x, g + 0.9, pz), Vector3(1.15, 3.6, 1.15))

@@ -86,6 +86,7 @@ func _setup_camera() -> void:
 	add_child(cam_pivot)
 	spring = SpringArm3D.new()
 	spring.spring_length = cam_distance
+	spring.collision_mask = 1 | 4        # Ebene 3 hält nur die Kamera auf (Dächer, unter denen man stehen kann)
 	spring.margin = 0.3
 	var ball := SphereShape3D.new()
 	ball.radius = 0.25

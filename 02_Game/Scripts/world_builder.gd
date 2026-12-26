@@ -139,11 +139,13 @@ const LAGEN := {
 	"saum": ["", 0.0, Color("#A5AB66"), 0.02, 130.0],
 	"feldweg": ["", 0.0, Color("#C9B188"), 0.04, 0.0],
 	"fahrbahn": ["pflaster", 3.0, Color.WHITE, 0.05, 0.0],
+	"platz": ["pflaster", 2.2, Color("#F1E6D2"), 0.05, 0.0],
+	"hof": ["pflaster", 1.8, Color("#E9E2D6"), 0.04, 0.0],
 	"rinne": ["bruchstein", 2.2, Color.WHITE, 0.07, 170.0],
 	"gehweg": ["putz_glatt", 2.5, Color("#CFCABF"), 0.17, 0.0],
 	"bord": ["", 0.0, Color("#DAD4C6"), 0.18, 170.0],
 }
-const BEGEHBAR := ["fahrbahn", "gehweg", "bord"]
+const BEGEHBAR := ["fahrbahn", "gehweg", "bord", "platz", "hof"]
 
 static func _zahlen(packed: Array) -> PackedInt32Array:
 	return Marshalls.base64_to_raw(packed[1]).decompress(int(packed[0]), FileAccess.COMPRESSION_DEFLATE).to_int32_array()
@@ -160,24 +162,22 @@ func _lage(batch: Batch, name: String, d: Dictionary) -> void:
 		var x := p[i * 2] * 0.01
 		var z := p[i * 2 + 1] * 0.01
 		v[i] = Vector3(x, terrain.surface(x, z) + art[3], z)
-	var idx := _zahlen(d["i"])
-	var no_uv := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
-	for i in range(0, idx.size(), 3):
-		var a := v[idx[i]]
-		var b := v[idx[i + 1]]
-		var c := v[idx[i + 2]]
-		batch.tri(m, a, b, c, Vector3.UP, no_uv, tint)
-		if solid:
+	var idx := _zahlen(d["i"]) if d.has("i") else PackedInt32Array()
+	batch.flaechen(m, v, idx, tint)
+	if solid:
+		for i in range(0, idx.size(), 3):
+			var a := v[idx[i]]
 			var key := Vector2i(floori(a.x / Batch.CELL), floori(a.z / Batch.CELL))
 			if not _road_faces.has(key):
 				_road_faces[key] = PackedVector3Array()
-			_road_faces[key].append_array([a, b, c])
+			_road_faces[key].append_array([a, v[idx[i + 1]], v[idx[i + 2]]])
 	if not d.has("k"):
 		return
 	# freie Kanten bis in den Boden ziehen: Bordstein statt schwebender Platte
 	var down := Vector3.DOWN * (float(art[3]) + 0.12)
 	var k := _zahlen(d["k"])
 	var side := tint.darkened(0.45)
+	var no_uv := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 	for i in range(0, k.size(), 2):
 		var a := v[k[i]]
 		var b := v[k[i + 1]]
@@ -190,9 +190,10 @@ var _road_segs: Array = []
 var _seg_cells := {}             # Suchraster: Feld -> Nummern der Straßenstücke
 var _road_faces := {}
 var _brook: Array = []
+var _brook_cells := {}
 const SUCH := 30.0
 
-func build_roads(roads: Array, water: Array, belag: Dictionary) -> void:
+func build_roads(roads: Array, water: Array, belag: Dictionary, mitte: Vector2) -> void:
 	for r in roads:
 		var pts: Array = r["points"]
 		for i in range(pts.size() - 1):
@@ -213,13 +214,27 @@ func build_roads(roads: Array, water: Array, belag: Dictionary) -> void:
 	for w in water:
 		for i in range(w["points"].size() - 1):
 			_brook.append([Vector2(w["points"][i][0], w["points"][i][1]), Vector2(w["points"][i + 1][0], w["points"][i + 1][1])])
+	_strassen = node
+	for key: String in belag:
+		var k := key.split("|")
+		var c := (Vector2(int(k[0]), int(k[1])) + Vector2(0.5, 0.5)) * VIERTEL
+		if c.distance_to(mitte) < SOFORT + VIERTEL * 0.4:
+			_belag(belag[key])
+		else:
+			_belag_offen.append([c.distance_to(mitte), belag[key]])
+	_belag_offen.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+
+var _strassen: Node3D
+var _belag_offen: Array = []     # Gebiete am Ortsrand, das nächste liegt hinten
+
+func _belag(d: Dictionary) -> void:
 	var fern := Batch.new()
 	var nah := Batch.new()
 	for name in LAGEN:
-		if belag.has(name):
-			_lage(nah if LAGEN[name][4] > 0.0 else fern, name, belag[name])
-	fern.flush(node, false)
-	nah.flush(node, false, 0.0, 170.0)
+		if d.has(name):
+			_lage(nah if LAGEN[name][4] > 0.0 else fern, name, d[name])
+	fern.flush(_strassen, false)
+	nah.flush(_strassen, false, 0.0, 170.0)
 	for key in _road_faces:
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
@@ -228,35 +243,79 @@ func build_roads(roads: Array, water: Array, belag: Dictionary) -> void:
 		sh.backface_collision = true
 		cs.shape = sh
 		body.add_child(cs)
-		node.add_child(body)
+		_strassen.add_child(body)
 	_road_faces.clear()
 
 # ---------------------------------------------------------------- Gebäude
 ## Alle Gebäude eines Ortsteils: Kirche und Häuser aus gezeichneten Kacheln, als wenige Netze gebündelt.
-func build_buildings(list: Array) -> void:
-	var node := Node3D.new()
-	node.name = "Gebaeude"
-	root.add_child(node)
-	var batch := Batch.new()
-	var far := Batch.new()
+## Häuser rund um den Ortskern sofort, die Ortsränder danach stückweise mit nachbauen()
+const SOFORT := 270.0            # Umkreis in Metern
+const VIERTEL := 240.0           # Kantenlänge der später gebauten Stücke
+var _offen: Array = []           # noch zu bauende Viertel, jeweils eine Liste von Häusern
+var _bau: Array = []             # angefangenes Viertel: [Häuser, nächstes, Batch nah, Batch fern]
+var _haeuser: Node3D
+
+func build_buildings(list: Array, mitte: Vector2) -> void:
+	_haeuser = Node3D.new()
+	_haeuser.name = "Gebaeude"
+	root.add_child(_haeuser)
+	var gleich := []
+	var viertel := {}
+	for b in list:
+		var p := Vector2(b["footprint"][0][0], b["footprint"][0][1])
+		if p.distance_to(mitte) < SOFORT:
+			gleich.append(b)
+			continue
+		var key := Vector2i((p / VIERTEL).floor())
+		if not viertel.has(key):
+			viertel[key] = []
+		viertel[key].append(b)
+	_offen = viertel.values()
+	var weit := func(l: Array) -> float: return Vector2(l[0]["footprint"][0][0], l[0]["footprint"][0][1]).distance_to(mitte)
+	_offen.sort_custom(func(x: Array, y: Array) -> bool: return weit.call(x) > weit.call(y))   # das nächste liegt hinten
+	_bau = [gleich, 0, Batch.new(), Batch.new()]
+	while not _bau.is_empty():
+		_baue_weiter(1 << 30)
+
+## Baut höchstens usec Mikrosekunden lang an den Ortsrändern weiter. Gibt true zurück, solange etwas offen ist.
+func nachbauen(usec: int) -> bool:
+	if _bau.is_empty():
+		if not _belag_offen.is_empty():
+			_belag(_belag_offen.pop_back()[1])
+			return true
+		if _offen.is_empty():
+			return false
+		_bau = [_offen.pop_back(), 0, Batch.new(), Batch.new()]
+	_baue_weiter(usec)
+	return true
+
+func _baue_weiter(usec: int) -> void:
+	var ende := Time.get_ticks_usec() + usec
+	var batch: Batch = _bau[2]
+	var far: Batch = _bau[3]
 	var haus := Haus.new(self, batch, far)
 	var echt := Echthaus.new(self, batch, far)
-	for b in list:
+	while _bau[1] < _bau[0].size():
+		var b: Dictionary = _bau[0][_bau[1]]
+		_bau[1] += 1
 		if b["id"] == "kirche":
 			var tower := Batch.new()             # die Kirche bleibt von überall zu sehen
 			var k := Kirche.new(self, tower)
-			k.build(b, node)
+			k.build(b, _haeuser)
 			church_tip = k.tower_top
 			church_wall = k.wall_n
-			tower.flush(node)
+			tower.flush(_haeuser)
 		else:
 			if b.has("waende"):
-				echt.build(b, node)
+				echt.build(b, _haeuser)
 			else:
-				haus.build(b, node)
-			_facade(b, node)
-	batch.flush(node, true, 0.0, 200.0)
-	far.flush(node, false, 125.0, 0.0)      # ferne Häuser vereinfacht und ohne Kontur
+				haus.build(b, _haeuser)
+			_facade(b, _haeuser)
+		if Time.get_ticks_usec() > ende:
+			return
+	batch.flush(_haeuser, true, 0.0, 200.0)
+	far.flush(_haeuser, false, 125.0, 0.0)      # ferne Häuser vereinfacht und ohne Kontur
+	_bau = []
 
 ## Liegt unter 03_World/Buildings/<id>/fassade.png eine Zeichnung, wird sie auf die Straßenseite gelegt.
 func _facade(b: Dictionary, node: Node3D) -> void:
@@ -328,7 +387,20 @@ func marks(batch: Batch) -> Wahrzeichen:
 	return Wahrzeichen.new(self, batch)
 
 func in_water(p: Vector2, gap: float) -> bool:
-	for s in _brook:
+	# Suchraster von 10 m, reicht für Abstände bis 5 m
+	if _brook_cells.is_empty():
+		for s in _brook:
+			var n := maxi(1, ceili(s[0].distance_to(s[1]) / 5.0))
+			for k in range(n + 1):
+				var c := Vector2i((s[0].lerp(s[1], float(k) / n) / 10.0).floor())
+				for dx in [-1, 0, 1]:
+					for dy in [-1, 0, 1]:
+						var key := c + Vector2i(dx, dy)
+						if not _brook_cells.has(key):
+							_brook_cells[key] = []
+						if not s in _brook_cells[key]:
+							_brook_cells[key].append(s)
+	for s in _brook_cells.get(Vector2i((p / 10.0).floor()), []):
 		if _dist_seg(p, s[0], s[1]) < gap:
 			return true
 	return false

@@ -17,15 +17,22 @@ Braucht numpy, pillow, rasterio und shapely.
 import io
 import json
 import math
+import multiprocessing
 import os
 import sys
 import zipfile
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from xml.etree import ElementTree
 
 import numpy as np
+import shapely
 from PIL import Image
+from rasterio.features import shapes
 from rasterio.io import MemoryFile
-from shapely.geometry import LineString, MultiLineString, Point, Polygon
+from rasterio.transform import Affine
+from shapely.geometry import LineString, MultiLineString, Point, Polygon, shape
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 import strassen
@@ -399,7 +406,7 @@ def hash_(n):
 
 
 # ------------------------------------------------------------------ Bäume
-def baeume(dgm, dom, liste, data):
+def baeume(dgm, dom, liste, data, hof):
     """Baumkronen als Hochpunkte im Oberflächenmodell: [x, z, Höhe]"""
     h = glatt(np.nan_to_num(dom.z - dgm.z), 0.8)
     ho = np.max([np.roll(h, (i, j), (0, 1)) for i in range(-2, 3) for j in range(-2, 3) if i * i + j * j <= 5], 0)
@@ -407,6 +414,8 @@ def baeume(dgm, dom, liste, data):
     haus = STRtree([b["p"].buffer(1.2) for b in liste])
     wald = STRtree([Polygon(w["points"]).buffer(2) for w in data["waelder"]])
     weg = STRtree([LineString(r["points"]).buffer(r["width"] / 2 + 2.1) for r in data["roads"]] + [LineString(w["points"]).buffer(1.8) for w in data["water"]])
+    # niedrige Hochpunkte auf Höfen und Parkplätzen sind Autos, keine Büsche
+    pflaster = STRtree(list(shapely.get_parts(unary_union([hof.buffer(1.5)] + [Polygon(p["points"]) for p in data["plaetze"]]))))
     pts = sorted(((float(h[i, j]), j + 0.5 + dom.x0 - OST, NORD - (dom.y1 - i - 0.5)) for i, j in hoch), reverse=True)
     netz, out = {}, []
     for hh, x, z in pts:
@@ -419,9 +428,70 @@ def baeume(dgm, dom, liste, data):
         pt = Point(x, z)
         if any(t.geometries[i].contains(pt) for t in (haus, wald, weg) for i in t.query(pt)):
             continue
+        if hh < 2.8 and any(pflaster.geometries[i].contains(pt) for i in pflaster.query(pt)):
+            continue
         netz.setdefault(key, []).append((x, z, ab))
         out.append([round(x, 1), round(z, 1), round(hh, 1)])
     return out
+
+
+MODELLE = {}                                    # dgm und dom für die Unterprozesse
+
+
+def _graue(datei, n):
+    """Graue, ebene Flächen einer Luftbildkachel (1 km)"""
+    dgm, dom = MODELLE["dgm"], MODELLE["dom"]
+    s = 2.5                                     # Bildpunkte je Meter
+    e, m = (int(v) * 1000 for v in n.split("_")[2:4])
+    gx, gz = e - OST, NORD - m - 1000           # linke obere Ecke im Spiel
+    if gx > HALB or gz > HALB or gx + 1000 < -HALB or gz + 1000 < -HALB:
+        return []
+    with zipfile.ZipFile(datei) as f:
+        a = np.asarray(Image.open(io.BytesIO(f.read(n))).convert("RGB").resize((int(1000 * s),) * 2, Image.BOX)).astype(np.float32)
+    r, g, b = a.transpose(2, 0, 1)
+    summe = r + g + b + 1
+    mitte = (np.arange(int(1000 * s)) + 0.5) / s
+    x, z = np.meshgrid(np.clip(mitte + gx, -HALB, HALB), np.clip(mitte + gz, -HALB, HALB))
+    grau = (np.abs(2 * g - r - b) / summe < 0.035) & (np.abs(r - b) / summe < 0.09) & (summe > 225)
+    grau &= (np.abs(x) < HALB) & (np.abs(z) < HALB)
+    grau[grau] = dom.at(x[grau], z[grau]) - dgm.at(x[grau], z[grau]) < 0.5
+    q = [shape(q).buffer(0) for q, v in shapes(grau.astype(np.uint8), mask=grau, transform=Affine(1 / s, 0, gx, 0, 1 / s, gz)) if v]
+    return [p for p in q if p.area > 6]
+
+
+def hoefe(datei, dgm, dom, haeuser):
+    """Gepflasterte Höfe und Plätze: graue, ebene Flächen im Luftbild rund um die Häuser"""
+    nah = unary_union([Polygon(b["footprint"]).buffer(20, quad_segs=2) for b in haeuser])
+    with zipfile.ZipFile(datei) as f:
+        namen = [n for n in f.namelist() if n.endswith(".jpg")]
+    MODELLE.update(dgm=dgm, dom=dom)
+    # fork: die Höhenmodelle liegen schon im Speicher und werden nicht kopiert
+    with ProcessPoolExecutor(3, mp_context=multiprocessing.get_context("fork")) as pool:
+        flaechen = [p for l in pool.map(partial(_graue, datei), namen) for p in l]
+    h = unary_union(flaechen).intersection(nah)
+    h = h.buffer(0.7, quad_segs=2).buffer(-1.7, quad_segs=2).buffer(1.0, quad_segs=2)
+    return unary_union([Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > 12]) for p in h.geoms if p.area > 30]).simplify(0.4)
+
+
+def bach_ins_bett(baeche, dgm):
+    """Bachläufe auf die tiefste Linie im Geländemodell rücken, höchstens 6 m zur Seite"""
+    fein = glatt(dgm.z, 1.0)
+    for w in baeche:
+        ln = LineString(w["points"])
+        n = max(2, int(ln.length / 4) + 1)
+        p = np.array([ln.interpolate(v).coords[0] for v in np.linspace(0, ln.length, n)])
+        t = np.gradient(p, axis=0)
+        q = np.stack([-t[:, 1], t[:, 0]], 1) / np.maximum(np.hypot(*t.T), 1e-6)[:, None]
+        ab = np.arange(-6, 6.1, 0.5)
+        ort = p[:, None] + q[:, None] * ab[None, :, None]
+        h = dgm.at(np.clip(ort[..., 0], -HALB, HALB), np.clip(ort[..., 1], -HALB, HALB), fein)
+        v = ab[np.argmin(h + 0.012 * ab ** 2, 1)]
+        for _ in range(6):                      # Ausreißer (Brücken, Durchlässe) weg und glätten
+            v[1:-1] = np.median(np.stack([v[:-2], v[1:-1], v[2:]]), 0)
+        for _ in range(4):
+            v[1:-1] = (v[:-2] + 2 * v[1:-1] + v[2:]) / 4
+        neu = LineString(p + q * v[:, None]).simplify(0.3)
+        w["points"] = [[round(x, 2), round(z, 2)] for x, z in neu.coords]
 
 
 def wege_freihalten(wege, haeuser):
@@ -464,9 +534,11 @@ def main():
     neu = haeuser(liste, alt, dgm, dom, data["roads"], data.get("aussehen", []))
     data["buildings"] = [b for b in alt if b["id"] == "kirche"] + neu
     wege_freihalten(data["roads"], neu)
-    strassen.einebnen(gel, data["roads"])
-    data["belag"] = strassen.belag(data, gel)
-    data["baeume"] = baeume(dgm, dom, liste, data)
+    bach_ins_bett(data["water"], dgm)
+    strassen.einebnen(gel, data["roads"], data["water"])
+    hof = hoefe(pfad("dop"), dgm, dom, neu)
+    data["belag"] = strassen.belag(data, gel, hof)
+    data["baeume"] = baeume(dgm, dom, liste, data, hof)
     data["source"] = ("Gelände, Gebäude mit Dachformen, Baumstandorte und Dachfarben: Geobasisdaten der Hessischen Verwaltung für Bodenmanagement und "
                       "Geoinformation (HVBG), DGM1, DOM1, LoD2 und DOP20, Open Data. Straßen und Wirme im Ortskern nach dem Lageplan 1:500 (HVBG, Stand 2011). "
                       "Übrige Straßen, Bäche und Wald: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps. Umrisse leicht vereinfacht; Fachwerk, Fenster und Türen sind Gestaltung.")
