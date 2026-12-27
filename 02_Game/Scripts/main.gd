@@ -115,6 +115,9 @@ func _build_world() -> void:
 		free_spots.append([a[0], a[1], 2.5])
 	for p in [dp["telefonzelle"], dp["wegweiser"], dp["bank"], dp["bergmann"], data["ehrenmal"], data["muehlrad"]] + data["schilder"]:
 		free_spots.append([p[0], p[1], 1.8])
+	var gast: Dictionary = data["gasthaus"]
+	for p in gast["schirme"] + [gast["schild"]]:
+		free_spots.append([p[0], p[1], 2.5])
 	for a in data["parkplatz"]:
 		free_spots.append([a[0], a[1], 2.5])
 	for p in data["weiden"]:
@@ -127,6 +130,8 @@ func _build_world() -> void:
 	wz.bank(_v2(dp["bank"]), self)
 	wz.bergmann(_v2(dp["bergmann"]), Vector2(-53, -46), self)
 	wz.muehlrad(_v2(data["muehlrad"]), Vector2(-211.9, -70.9), self)
+	wz.gasthaus(gast, self)
+	wz.kapelle(_v2(data["kapelle"]["pos"]), _v2(data["kapelle"]["raus"]), self)
 	for s in data["schilder"]:
 		wz.schild(Vector2(s[0], s[1]), s[2], self)
 	wz.ehrenmal(_v2(data["ehrenmal"]), Vector2(-86, 2), self)

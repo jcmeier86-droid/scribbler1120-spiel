@@ -559,6 +559,114 @@ func dachturm(_ring: Array[Vector2], _cen: Vector2, _y0: float, _top: float, _pa
 		var e := c + o * 1.6 + Vector3.UP * 1.1
 		b.tri(w.mat(DUNKEL, true), e - u * 1.6, e + u * 1.6, c + Vector3.UP * 2.5, o + Vector3.UP)
 
+## Katholische Kapelle St. Marien: Portal mit Rundbogen unter einem kleinen Giebel, darüber der verschieferte
+## Dachreiter mit roten Schalläden und spitzem Helm. p = Mitte des Portals an der Wand, o = von der Wand weg.
+func kapelle(p: Vector2, o: Vector2, parent: Node3D) -> void:
+	o = o.normalized()
+	var u := Vector2(-o.y, o.x)
+	var on := v3(o, 0.0)
+	var ur := v3(u, 0.0)
+	var rot := -atan2(u.y, u.x)
+	var y := w.terrain.surface(p.x + o.x, p.y + o.y)
+	var stein := w.tex("bruchstein", 3.0)
+	var weiss := w.mat(Color("#F4F1E8"), true)
+	var ziegel := w.tex("dachziegel")
+	# Vorbau
+	var m := p + o * 0.7
+	b.box(weiss, v3(m, y + 1.7), Vector3(3.6, 3.4, 1.4), rot)
+	var f := v3(p + o * 1.42, y)
+	var l := f - ur * 1.8 + Vector3.UP * 3.4
+	var r := f + ur * 1.8 + Vector3.UP * 3.4
+	var spitze := f + Vector3.UP * 5.2
+	b.tri(weiss, l, r, spitze, on)
+	for e in [l, r]:
+		var seit: Vector3 = (e - (f + Vector3.UP * 3.4)).normalized()
+		b.slope(ziegel, [e + seit * 0.25 + on * 0.2, spitze + on * 0.2 + Vector3.UP * 0.15, spitze - on * 1.6 + Vector3.UP * 0.15, e + seit * 0.25 - on * 1.6], Vector3.UP * 2.0 + seit, 2.4)
+	# Gewände aus Sandstein mit Rundbogen, darin die Tür
+	for k in [-1.0, 1.0]:
+		b.box(stein, v3(p + o * 1.45 + u * k * 0.95, y + 1.05), Vector3(0.4, 2.1, 0.18), rot, SANDSTEIN)
+	var c := f + on * 0.06 + Vector3.UP * 2.1
+	for i in range(10):
+		var a0 := PI * i / 10.0
+		var a1 := PI * (i + 1) / 10.0
+		var d0 := ur * cos(a0) + Vector3.UP * sin(a0)
+		var d1 := ur * cos(a1) + Vector3.UP * sin(a1)
+		b.quad(w.mat(SANDSTEIN, true), c + d0 * 0.75 + on * 0.04, c + d1 * 0.75 + on * 0.04, c + d1 * 1.15 + on * 0.04, c + d0 * 1.15 + on * 0.04, on)
+		b.tri(w.mat(Color("#5A2E24"), false), c, c + d0 * 0.75, c + d1 * 0.75, on)
+	var t := f + on * 0.06
+	b.quad(w.mat(Color("#5A2E24"), true), t - ur * 0.75, t + ur * 0.75, t + ur * 0.75 + Vector3.UP * 2.1, t - ur * 0.75 + Vector3.UP * 2.1, on)
+	_sperre(v3(m, y + 1.7), Vector3(3.6, 3.4, 1.5), rot, parent)
+	# Dachreiter
+	var mitte := v3(p - o * 1.6, y + 8.2)
+	b.box(w.tex("schiefer"), mitte, Vector3(2.3, 3.6, 2.3), rot)
+	for k in range(4):
+		var n := on.rotated(Vector3.UP, k * PI * 0.5)
+		var q := n.cross(Vector3.UP)
+		var s := mitte + n * 1.17 + Vector3.UP * 0.4
+		b.quad(w.mat(Color("#8A2F2A"), true), s - q * 0.45, s + q * 0.45, s + q * 0.45 + Vector3.UP * 1.0, s - q * 0.45 + Vector3.UP * 1.0, n)
+		var e := mitte + n * 1.4 + Vector3.UP * 1.8
+		b.tri(w.mat(Color("#4A4E58"), true), e - q * 1.4, e + q * 1.4, mitte + Vector3.UP * 5.6, n + Vector3.UP)
+	var kreuz := mitte + Vector3.UP * 6.1
+	b.box(w.mat(DUNKEL, false), kreuz, Vector3(0.1, 1.1, 0.1), rot)
+	b.box(w.mat(DUNKEL, false), kreuz + Vector3.UP * 0.2, Vector3(0.55, 0.1, 0.1), rot)
+
+## Landgasthaus in der Alten Mühle: weißer Staketenzaun, ovales Wirtshausschild, Sonnenschirme mit Tischen
+func gasthaus(g: Dictionary, parent: Node3D) -> void:
+	var weiss := w.mat(Color("#FAF9F6"), true)
+	var holz := w.mat(Color("#5A4238"), true)
+	var gruen := w.mat(Color("#2E6B3E"), true)
+	for stueck: Array in g["zaun"]:
+		var a := Vector2(stueck[0][0], stueck[0][1])
+		var e := Vector2(stueck[1][0], stueck[1][1])
+		var u := (e - a).normalized()
+		var rot := -atan2(u.y, u.x)
+		var ln := a.distance_to(e)
+		for k in range(int(ln / 0.3) + 1):
+			var p := a + u * (k * 0.3)
+			b.box(weiss, v3(p, w.terrain.surface(p.x, p.y) + 0.55), Vector3(0.12, 1.1, 0.05), rot)
+		for k in range(ceili(ln / 2.0)):
+			var p := a + u * minf(k * 2.0 + 1.0, ln - 0.5)
+			var y := w.terrain.surface(p.x, p.y)
+			for h in [0.35, 0.85]:
+				b.box(weiss, v3(p, y + h), Vector3(minf(2.05, ln), 0.09, 0.08), rot)
+			_sperre(v3(p, y + 0.6), Vector3(minf(2.0, ln), 1.2, 0.25), rot, parent)
+	# Schild an grünem Mast, zur Straße
+	var sp := Vector2(g["schild"][0], g["schild"][1])
+	var o := (w.nearest_road(sp) - sp).normalized()
+	var u := Vector2(-o.y, o.x)
+	var y := w.terrain.surface(sp.x, sp.y)
+	b.box(gruen, v3(sp - u * 1.6, y + 2.1), Vector3(0.18, 4.2, 0.18), -atan2(u.y, u.x))
+	b.box(gruen, v3(sp - u * 0.7, y + 4.15), Vector3(1.9, 0.1, 0.1), -atan2(u.y, u.x))
+	var c := v3(sp, y + 3.35)
+	var ur := v3(u, 0.0)
+	for seite_: float in [1.0, -1.0]:
+		var n := v3(o, 0.0) * seite_
+		for i in range(24):
+			var a0 := TAU * i / 24.0
+			var a1 := TAU * (i + 1) / 24.0
+			var d0 := ur * cos(a0) * 1.45 + Vector3.UP * sin(a0) * 0.72
+			var d1 := ur * cos(a1) * 1.45 + Vector3.UP * sin(a1) * 0.72
+			b.tri(gruen, c + n * 0.04, c + n * 0.04 + d0, c + n * 0.04 + d1, n)
+			b.tri(w.mat(Color("#FAF9F6"), false), c + n * 0.06, c + n * 0.06 + d0 * 0.9, c + n * 0.06 + d1 * 0.9, n)
+		_schrift("Landgasthaus", v3(sp + o * 0.1 * seite_, y + 3.56), o * seite_, 46, Color("#1E1E1C"), parent)
+		_schrift("Alte Mühle", v3(sp + o * 0.1 * seite_, y + 3.18), o * seite_, 62, Color("#2E6B3E"), parent)
+	# Sonnenschirme mit runden Tischen und Bänken
+	for s: Array in g["schirme"]:
+		var p := Vector2(s[0], s[1])
+		var gy := w.terrain.surface(p.x, p.y)
+		b.box(holz, v3(p, gy + 1.15), Vector3(0.08, 2.3, 0.08), 0.0)
+		b.box(holz, v3(p, gy + 0.74), Vector3(1.0, 0.06, 1.0), 0.6)
+		for k: float in [-0.85, 0.85]:
+			b.box(holz, v3(p + Vector2(k, 0), gy + 0.45), Vector3(0.4, 0.08, 1.1), 0.0)
+		var top := v3(p, gy + 2.75)
+		for i in range(8):
+			var a0 := v3(Vector2.from_angle(TAU * i / 8.0) * 1.5, 0.0)
+			var a1 := v3(Vector2.from_angle(TAU * (i + 1) / 8.0) * 1.5, 0.0)
+			var h := v3(p, gy + 2.25)
+			b.tri(weiss, h + a0, h + a1, top, Vector3.UP + (a0 + a1) * 0.3)
+			b.tri(weiss, h + a0, h + a1, v3(p, gy + 2.5), Vector3.DOWN)
+		_sperre(v3(p, gy + 0.5), Vector3(1.4, 1.0, 1.4), 0.0, parent)
+
 ## Schild an zwei Pfosten, zur Straße gedreht
 func schild(p: Vector2, text: String, parent: Node3D) -> void:
 	var o := (w.nearest_road(p) - p).normalized()
